@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='1fdc4f1b00'</script>
+<script>window.KC_V='67d092492c'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1961,8 +1961,9 @@ function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;KLw
   for(const[i,j]of ij){const key=zz+'/'+i+'/'+j;KLwant.add(key);let t=KLT.get(key);if(t){t.u=now;continue}
    t={z:zz,i,j,u:now,ok:false,full:false,dirty:true,vec:null,vs:0,ss:0,sh:{im:new Image(),ok:false}};KLT.set(key,t);
    const im=t.sh.im;im.crossOrigin='anonymous';im.decoding='async';
-   im.onload=()=>{t.sh.ok=true;t.ss=1;t.dirty=true;KLqueue()};im.onerror=()=>{t.ss=-1;t.dirty=true;KLqueue()};im.src=KLshUrl(zz,i,j);
-   fetch(KLvUrl(zz,i,j)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(KLT.get(key)!==t)return;t.vec=KLmvt(b);t.vs=1;t.dirty=true;KLqueue()},()=>{t.vs=-1;t.dirty=true;KLqueue()})}}
+   let tries=0;   // a picture or a vector tile that did not come is asked again, once, a few seconds later
+   im.onload=()=>{t.sh.ok=true;t.ss=1;t.dirty=true;KLqueue()};im.onerror=()=>{if(!tries++&&KLT.get(key)===t){setTimeout(()=>{if(KLT.get(key)===t)im.src=KLshUrl(zz,i,j)+'&r=1'},3000);return}t.ss=-1;t.dirty=true;KLqueue()};im.src=KLshUrl(zz,i,j);
+   const vget=n=>fetch(KLvUrl(zz,i,j)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(KLT.get(key)!==t)return;t.vec=KLmvt(b);t.vs=1;t.dirty=true;KLqueue()},()=>{if(!n&&KLT.get(key)===t){setTimeout(()=>vget(1),3000);return}t.vs=-1;t.dirty=true;KLqueue()});vget(0)}}
  if(KLT.size>140){const a=[...KLT].filter(([k])=>!KLwant.has(k)).sort((p,q)=>p[1].u-q[1].u);
   for(const[key,t]of a.slice(0,KLT.size-110)){t.sh.im.onload=t.sh.im.onerror=null;t.sh.im.src='';t.cv=null;KLT.delete(key)}}
  KLqueue();KLlabs();drawTiles()}
