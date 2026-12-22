@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='70c59fb615'</script>
+<script>window.KC_V='1fdc4f1b00'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1876,46 +1876,114 @@ async function KLdeps(g){try{const r=await fetch('fr/deps1.json');if(!r.ok)retur
 async function KLchefs(g){try{const r=await fetch('fr/chefs1.json');if(!r.ok)return;const L=g.live,m=1024,own=new Map(g.communes.map(c=>[c.c,c])),A=g.anchors||(g.anchors=[]);
  const CH=await r.json();KLCH=CH;for(const[c,n,p,X,Y,st]of CH){const z=own.get(c);if(z){if(z.st==null)z.st=st;if(z.dn==null)z.dn=KLdepOf(c);continue}if(c.startsWith('97'))continue;const x=+(X-L.ox).toFixed(1),y=+(Y-L.oy).toFixed(1);if(x<-m||y<-m||x>L.ext+m||y>L.ext+m)continue;
   const same=A.find(a=>a.n===n&&Math.hypot(a.x-x,a.y-y)<20);if(same)same.k=st;else A.push({n,p,x,y,k:st})}}catch(e){}}
-const KLL=[['ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW','estompage_grayscale','PM_0_15'],['HYDROGRAPHY.HYDROGRAPHY','normal','PM_6_18']];
-const KLTINT=['#d2e3f6','#dcebc9','#dfd7f6','#c8eaec','#f8d5db','#ebe4cf'];
-const KLT=new Map();let KLdt=null,KLzo=null,KLz=8;
-const KLurl=(k,z,x,y)=>'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+KLL[k][0]+'&STYLE='+KLL[k][1]+'&TILEMATRIXSET='+KLL[k][2]+'&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/png';
+/* ---------- the live map: the territory's relief map (quiz3/render.py), made in the browser for any zone of France.
+   One picture per IGN tile (256 px), made once from the IGN vector tile (PLAN.IGN: woods, built-up areas, water, roads) and the
+   hillshade, with the colours of the départements, their dashed borders, a veil outside the zone and its outline.
+   While the map moves, only these pictures are drawn: nothing is recomputed. */
+const KLTINT=['#d2e3f6','#dcebc9','#dfd7f6','#c8eaec','#f8d5db','#ebe4cf'],KLOUT='#eceee9',KLWATER='#9fcbf2',KLRIV='#6aaee6';
+const KLT=new Map();let KLdt=null,KLzo=null,KLz=8,KLwant=new Set(),KLqT=0;
+const KLshUrl=(z,x,y)=>'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW&STYLE=estompage_grayscale&TILEMATRIXSET=PM_0_15&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/png';
+const KLvUrl=(z,x,y)=>'https://data.geopf.fr/tms/1.0.0/PLAN.IGN/'+z+'/'+x+'/'+y+'.pbf';
+/* widths in tile pixels (render.py: CSS px x 2), by zoom: roads [fill, casing], rivers by width class */
+const KLRW={mw:{8:[1.9,.9],9:[2.3,1],10:[2.7,1.1],11:[3.3,1.2],12:[4,1.3],13:[4.8,1.4]},main1:{8:[1.1,.6],9:[1.5,.7],10:[2,.8],11:[2.6,.9],12:[3.2,1],13:[3.9,1.1]},
+ main2:{8:[.55,0],9:[1,.55],10:[1.7,.7],11:[2.3,.8],12:[2.9,.9],13:[3.5,1]},sec:{10:[1,.55],11:[1.7,.65],12:[2.3,.75],13:[2.9,.85]},min:{11:[.8,.45],12:[1.4,.55],13:[2,.65]},loc:{13:[1.05,.45]}};
+const KLRCOL={loc:['#ffffff','#a9aaa5'],mw:['#f7b24a','#c87a14'],main1:['#fde08c','#cf9d2b'],main2:['#fde08c','#cf9d2b'],sec:['#ffffff','#8f908b'],min:['#ffffff','#a3a49f']};
+const KLRIVW=[{8:1.5,9:1.9,10:2.3,11:2.9,12:3.6,13:4.4},{8:.9,9:1.2,10:1.6,11:2.1,12:2.7,13:3.4},{9:.6,10:.9,11:1.3,12:1.8,13:2.4}];
+function KLroadClass(s){if(!s)return null;const ramp=s.startsWith('BRET_');
+ const c=s.startsWith('AUTOROU')||s.startsWith('BRET_AUTO')?'mw':s==='PRINCIPALE_1'?'main1':s.startsWith('PRINCIPALE')||s==='BRET_PRINCIPALE'?'main2':s.startsWith('REGIONALE')||s==='BRET_REGIONALE'?'sec'
+  :s.startsWith('LOCALE')||s==='BRET_LOCALE'?'min':s==='NON_CLASSEE'?'loc':null;return c&&(ramp?c+'*':c)}
+/* a Mapbox vector tile, read just enough: for each layer we use, one Path2D per class, in tile pixels (0..256) */
+const KLTD=new TextDecoder();
+function KLmvt(buf){const b=new Uint8Array(buf),G_={};let p=0;
+ const vi=()=>{let r=0,m=1,c;do{c=b[p++];r+=(c&127)*m;m*=128}while(c&128);return r};
+ const skip=w=>{if(w===0)vi();else if(w===1)p+=8;else if(w===2)p+=vi();else if(w===5)p+=4};
+ const str=()=>{const l=vi(),s=KLTD.decode(b.subarray(p,p+l));p+=l;return s};
+ const path=k=>G_[k]||(G_[k]=new Path2D());
+ const want={ocs_vegetation_surf:1,bati_zone_surf:1,hydro_surf:1,hydro_reseau:1,routier_route:1};
+ while(p<b.length){const t=vi();if((t>>3)!==3||(t&7)!==2){skip(t&7);continue}
+  const end=vi()+p;let name='',ext=4096;const keys=[],vals=[],feats=[];
+  while(p<end){const t2=vi(),f=t2>>3,w=t2&7;
+   if(f===1&&w===2)name=str();else if(f===2&&w===2){const l=vi();feats.push(p,p+l);p+=l}else if(f===3&&w===2)keys.push(str());
+   else if(f===4&&w===2){const ve=vi()+p;let v=null;while(p<ve){const t3=vi();if((t3>>3)===1&&(t3&7)===2)v=str();else skip(t3&7)}vals.push(v);p=ve}
+   else if(f===5&&w===0)ext=vi();else skip(w)}
+  p=end;if(!want[name])continue;const ks=keys.indexOf('symbo'),sc=256/ext;
+  for(let n=0;n<feats.length;n+=2){p=feats[n];const fe=feats[n+1];let sym=null,g0=0,g1=0;
+   while(p<fe){const t4=vi(),f=t4>>3,w=t4&7;
+    if(f===2&&w===2){const te=vi()+p;while(p<te){const k=vi(),v=vi();if(k===ks)sym=vals[v]}}
+    else if(f===4&&w===2){const l=vi();g0=p;g1=p+l;p+=l}else skip(w)}
+   let key=null;
+   if(name==='ocs_vegetation_surf')key='veg';else if(name==='bati_zone_surf')key='bati';else if(name==='hydro_surf')key='water';
+   else if(name==='hydro_reseau')key=sym==='COURS_D_EAU_LAR'?'riv0':sym==='COURS_D_EAU_MOY'?'riv1':sym==='COURS_D_EAU_TEMP'?'rivt':'riv2';
+   else{const c=KLroadClass(sym);if(c)key='r:'+c}
+   if(!key)continue;const P=path(key);let x=0,y=0;p=g0;
+   while(p<g1){const c=vi(),id=c&7,cnt=c>>3;if(id===7){P.closePath();continue}
+    for(let m=0;m<cnt;m++){const dx=vi(),dy=vi();x+=(dx>>>1)^-(dx&1);y+=(dy>>>1)^-(dy&1);if(id===1)P.moveTo(x*sc,y*sc);else P.lineTo(x*sc,y*sc)}}
+   p=fe}
+  p=end}
+ return G_}
+/* one picture: made again each time one of its sources arrives */
+function KLcompose(t){const L=G.live;if(!t.cv){t.cv=document.createElement('canvas');t.cv.width=t.cv.height=256}
+ const c=t.cv.getContext('2d'),T=256*Math.pow(2,10-t.z),s=256/T,gx=t.i*T-L.ox,gy=t.j*T-L.oy,z=Math.min(13,Math.max(8,t.z)),V_=t.vec;
+ const inT=b=>b&&b.x<gx+T&&b.x+b.w>gx&&b.y<gy+T&&b.y+b.h>gy,tile=()=>c.setTransform(1,0,0,1,0,0),map=()=>c.setTransform(s,0,0,s,-gx*s,-gy*s);
+ tile();c.globalAlpha=1;c.setLineDash([]);c.fillStyle=KLOUT;c.fillRect(0,0,256,256);c.lineCap=c.lineJoin='round';
+ // the départements, each in its colour (all of France, so they show beyond the zone too)
+ map();if(KLD)for(const d of KLD){if(!d.om&&inT(d.bx)){c.fillStyle=KLTINT[d.k%6];c.fill(d.p,'evenodd')}}
+ else for(const d of KLdt){c.fillStyle=KLTINT[d.k%6];c.fill(d.p,'evenodd')}
+ tile();if(V_){if(V_.veg){c.fillStyle='rgba(77,140,77,.13)';c.fill(V_.veg,'evenodd')}if(V_.bati&&z>=9){c.fillStyle='rgba(115,102,92,.24)';c.fill(V_.bati,'evenodd')}}
+ // the relief: the IGN hillshade, softened a little and multiplied, so the colours keep their hue (render.py)
+ if(t.sh&&t.sh.ok){try{c.globalCompositeOperation='multiply';c.filter='blur(0.7px)';c.drawImage(t.sh.im,0,0,256,256)}catch(e){}c.filter='none';c.globalCompositeOperation='source-over'}
+ if(V_){if(V_.water){c.fillStyle=KLWATER;c.fill(V_.water,'evenodd')}c.strokeStyle=KLRIV;
+  if(V_.rivt&&z>=13){c.lineWidth=1.6;c.setLineDash([6,4]);c.stroke(V_.rivt);c.setLineDash([])}
+  for(const k of[2,1,0]){const w=KLRIVW[k][z],P=V_['riv'+k];if(w&&P){c.lineWidth=2*w;c.stroke(P)}}}
+ // the borders of the départements, dashed, under the roads
+ map();c.strokeStyle='rgba(77,77,97,.85)';c.lineWidth=2/s;c.setLineDash([7/s,5/s]);
+ if(KLD){for(const d of KLD)if(!d.om&&inT(d.bx))c.stroke(d.p)}else for(const d of KLdt)c.stroke(d.p);
+ c.setLineDash([]);tile();
+ if(V_)for(const k of['loc','min','sec','main2','main1','mw']){const st=KLRW[k][z];if(!st)continue;const[w,cas]=st,[fill,edge]=KLRCOL[k];
+  for(const ramp of[true,false]){const P=V_['r:'+k+(ramp?'*':'')];if(!P)continue;const ww=w*(ramp?.6:1);
+   if(cas){c.strokeStyle=edge;c.lineWidth=2*(ww+cas);c.stroke(P)}c.strokeStyle=cas?fill:edge;c.lineWidth=2*ww;c.stroke(P)}}
+ // outside the zone: a light veil; then its outline
+ map();const out=new Path2D();out.rect(gx-1,gy-1,T+2,T+2);out.addPath(KLzo);c.fillStyle='rgba(255,255,255,.34)';c.fill(out,'evenodd');
+ c.strokeStyle='rgba(36,36,60,.62)';c.lineWidth=2.2/s;c.stroke(KLzo);
+ t.ok=true;t.full=t.vs!==0&&t.ss!==0}
+/* the pictures still to make or to remake: the wanted level first, from the middle of the view; a few milliseconds per frame */
+function KLqueue(){if(KLqT)return;KLqT=requestAnimationFrame(()=>{KLqT=0;const t0=performance.now(),todo=[...KLT.values()].filter(t=>t.dirty);if(!todo.length)return;
+ const T=z=>256*Math.pow(2,10-z),L=G.live;todo.sort((a,b)=>(b.z===KLz)-(a.z===KLz)||Math.hypot((a.i+.5)*T(a.z)-L.ox-V.cx,(a.j+.5)*T(a.z)-L.oy-V.cy)-Math.hypot((b.i+.5)*T(b.z)-L.ox-V.cx,(b.j+.5)*T(b.z)-L.oy-V.cy));
+ let n=0;for(const t of todo){if(n&&performance.now()-t0>6)break;t.dirty=false;try{KLcompose(t)}catch(e){t.ok=true}n++}
+ if(n)drawSoon();if(todo.length>n)KLqueue()})}
 function KLrange(z){const r=rect(),T=256*Math.pow(2,10-z),w=r.width*V.s,h=r.height*V.s,ox=G.live.ox,oy=G.live.oy;
  return[Math.floor((V.cx-w/2+ox)/T),Math.floor((V.cx+w/2+ox)/T),Math.floor((V.cy-h/2+oy)/T),Math.floor((V.cy+h/2+oy)/T)]}
-/* the wanted level, and three levels coarser to stand in while it arrives */
-function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;
- for(const zz of z>9?[z-3,z]:[z]){const[i0,i1,j0,j1]=KLrange(zz);
-  for(let k=0;k<KLL.length;k++)for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const key=k+'/'+zz+'/'+i+'/'+j;let t=KLT.get(key);if(t){t.u=now;continue}
-   t={k,z:zz,i,j,u:now,ok:false,im:new Image()};t.im.crossOrigin='anonymous';t.im.decoding='async';
-   t.im.onload=()=>{t.ok=true;drawSoon()};t.im.onerror=()=>{KLT.delete(key)};t.im.src=KLurl(k,zz,i,j);KLT.set(key,t)}}
- if(KLT.size>420){const a=[...KLT].sort((p,q)=>p[1].u-q[1].u);for(const[key,t]of a.slice(0,KLT.size-320)){t.im.onload=t.im.onerror=null;t.im.src='';KLT.delete(key)}}
- KLroads();KLlabs();drawTiles()}
+/* the wanted level, and two levels coarser to stand in while it arrives */
+function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;KLwant=new Set();
+ if(!KLdt){const L=G.live;KLdt=(L.dt||[]).map(t=>({d:t.d,k:t.k,p:new Path2D(t.s)}));KLzo=new Path2D(G.out||'')}
+ for(const zz of z>9?[z-2,z]:[z]){const[i0,i1,j0,j1]=KLrange(zz),T=256*Math.pow(2,10-zz),cx=(V.cx+G.live.ox)/T-.5,cy=(V.cy+G.live.oy)/T-.5,ij=[];
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)ij.push([i,j]);ij.sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy));   // from the middle of the view outwards
+  for(const[i,j]of ij){const key=zz+'/'+i+'/'+j;KLwant.add(key);let t=KLT.get(key);if(t){t.u=now;continue}
+   t={z:zz,i,j,u:now,ok:false,full:false,dirty:true,vec:null,vs:0,ss:0,sh:{im:new Image(),ok:false}};KLT.set(key,t);
+   const im=t.sh.im;im.crossOrigin='anonymous';im.decoding='async';
+   im.onload=()=>{t.sh.ok=true;t.ss=1;t.dirty=true;KLqueue()};im.onerror=()=>{t.ss=-1;t.dirty=true;KLqueue()};im.src=KLshUrl(zz,i,j);
+   fetch(KLvUrl(zz,i,j)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(KLT.get(key)!==t)return;t.vec=KLmvt(b);t.vs=1;t.dirty=true;KLqueue()},()=>{t.vs=-1;t.dirty=true;KLqueue()})}}
+ if(KLT.size>140){const a=[...KLT].filter(([k])=>!KLwant.has(k)).sort((p,q)=>p[1].u-q[1].u);
+  for(const[key,t]of a.slice(0,KLT.size-110)){t.sh.im.onload=t.sh.im.onerror=null;t.sh.im.src='';t.cv=null;KLT.delete(key)}}
+ KLqueue();KLlabs();drawTiles()}
+/* a frame: the pictures of the wanted level; where one has no roads, woods and water yet, a coarser one that has them stands in */
 function KLdraw(){const r=rect();if(!r.width||!r.height)return;const d=Math.min(window.devicePixelRatio||1,2)*(coarse2?resK:1),Wd=Math.max(1,Math.round(r.width*d)),Hd=Math.max(1,Math.round(r.height*d));
  if(cv.width!==Wd||cv.height!==Hd){cv.width=Wd;cv.height=Hd}
  const k=Wd/r.width/V.s,ox=Wd/2-V.cx*k,oy=Hd/2-V.cy*k,L=G.live;
  if(!KLdt){KLdt=(L.dt||[]).map(t=>({d:t.d,k:t.k,p:new Path2D(t.s)}));KLzo=new Path2D(G.out||'')}
- c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#eceee9';c2.fillRect(0,0,Wd,Hd);
- // the zone takes the colour of its departments; around it, the map stays grey
- c2.setTransform(k,0,0,k,ox,oy);
- if(KLD){c2.save();const out=new Path2D();out.rect(V.cx-r.width*V.s,V.cy-r.height*V.s,r.width*V.s*2,r.height*V.s*2);out.addPath(KLzo);c2.clip(out,'evenodd');c2.globalAlpha=.42;
-  for(const t of KLD)if(!t.om){c2.fillStyle=KLTINT[t.k%6];c2.fill(t.p,'evenodd')}c2.restore()}
- c2.save();c2.clip(KLzo,'evenodd');for(const t of KLdt){c2.fillStyle=KLTINT[t.k%6];c2.fill(t.p,'evenodd')}if(KLD)for(const t of KLD)if(!t.om&&!KLdt.some(u=>u.d===t.d)){c2.fillStyle=KLTINT[t.k%6];c2.fill(t.p,'evenodd')}c2.restore();
- c2.setTransform(1,0,0,1,0,0);
+ c2.setTransform(1,0,0,1,0,0);c2.globalAlpha=1;c2.fillStyle=KLOUT;c2.fillRect(0,0,Wd,Hd);c2.imageSmoothingQuality='high';
  const z=KLz,x0=V.cx-r.width*V.s/2,x1=V.cx+r.width*V.s/2,y0=V.cy-r.height*V.s/2,y1=V.cy+r.height*V.s/2;
- for(let n=0;n<KLL.length;n++){
-  const fine=new Set();for(const t of KLT.values())if(t.ok&&t.k===n&&t.z===z)fine.add(t.i+'_'+t.j);
-  const list=[...KLT.values()].filter(t=>t.ok&&t.k===n&&t.z<=z).sort((a,b)=>a.z-b.z);
-  for(const t of list){const T=256*Math.pow(2,10-t.z),gx=t.i*T-L.ox,gy=t.j*T-L.oy;if(gx+T<x0||gx>x1||gy+T<y0||gy>y1)continue;
-   if(t.z<z){   // a coarse picture is drawn only where the fine ones in view are not there yet (else the relief would be shaded twice)
-    const f=Math.pow(2,z-t.z),T2=T/f;let all=true;
-    for(let a=0;a<f&&all;a++)for(let b=0;b<f;b++){const fx=gx+a*T2,fy=gy+b*T2;if(fx+T2<x0||fx>x1||fy+T2<y0||fy>y1)continue;if(!fine.has((t.i*f+a)+'_'+(t.j*f+b))){all=false;break}}
-    if(all)continue}
-   const X1=Math.round(gx*k+ox),Y1=Math.round(gy*k+oy),X2=Math.round((gx+T)*k+ox),Y2=Math.round((gy+T)*k+oy);try{c2.drawImage(t.im,X1,Y1,X2-X1,Y2-Y1)}catch(e){}}}
- c2.setTransform(k,0,0,k,ox,oy);KLdrawRoads(k,d);c2.lineJoin='round';c2.strokeStyle='rgba(70,70,80,.45)';c2.lineWidth=1.1/k*d;for(const t of KLdt)c2.stroke(t.p);
- if(KLD){c2.save();const out=new Path2D();out.rect(V.cx-r.width*V.s,V.cy-r.height*V.s,r.width*V.s*2,r.height*V.s*2);out.addPath(KLzo);c2.clip(out,'evenodd');
-  for(const t of KLD)if(!t.om&&!KLdt.some(u=>u.d===t.d))c2.stroke(t.p);c2.restore()}
- c2.strokeStyle='rgba(40,40,60,.7)';c2.lineWidth=1.8/k*d;c2.stroke(KLzo);
- KLeditDraw(k,d);KLinsets(k,ox,oy,d);c2.setTransform(k,0,0,k,ox,oy);KLqDraw(k,d);c2.setTransform(1,0,0,1,0,0);
+ const put=t=>{const T=256*Math.pow(2,10-t.z),gx=t.i*T-L.ox,gy=t.j*T-L.oy;if(gx+T<x0||gx>x1||gy+T<y0||gy>y1)return;
+  const X1=Math.round(gx*k+ox),Y1=Math.round(gy*k+oy),X2=Math.round((gx+T)*k+ox),Y2=Math.round((gy+T)*k+oy);try{c2.drawImage(t.cv,X1,Y1,X2-X1,Y2-Y1)}catch(e){}};
+ for(const t of KLT.values())if(t.full&&t.cv&&t.z>z)put(t);   // zooming out: the finer pictures stand in until the new ones come
+ const all=[...KLT.values()].filter(t=>t.ok&&t.cv&&t.z<=z),good=t=>t.vs!==0,fine=new Set(all.filter(t=>t.z===z&&good(t)).map(t=>t.i+'_'+t.j));
+ for(const t of all)if(t.z===z&&!good(t))put(t);
+ for(const t of all.filter(t=>t.z<z&&good(t)).sort((a,b)=>a.z-b.z)){   // a coarse picture only where the fine ones in view are not complete yet
+  const f=Math.pow(2,z-t.z),T=256*Math.pow(2,10-t.z),T2=T/f,gx=t.i*T-L.ox,gy=t.j*T-L.oy;let need=false;
+  for(let a=0;a<f&&!need;a++)for(let b=0;b<f;b++){const fx=gx+a*T2,fy=gy+b*T2;if(fx+T2<x0||fx>x1||fy+T2<y0||fy>y1)continue;if(!fine.has((t.i*f+a)+'_'+(t.j*f+b))){need=true;break}}
+  if(need)put(t)}
+ for(const t of all)if(t.z===z&&good(t))put(t);
+ c2.setTransform(k,0,0,k,ox,oy);KLeditDraw(k,d);KLinsets(k,ox,oy,d);c2.setTransform(k,0,0,k,ox,oy);KLqDraw(k,d);c2.setTransform(1,0,0,1,0,0);
  drawn={cx:V.cx,cy:V.cy,s:V.s}}
 /* the map editor: touch a commune of the zone to take it out, or one around it to bring it in; the app (kc.js) rebuilds the zone.
    The communes around come from the department files (fr/dXX.json), drawn thin so the player sees what can be touched */
@@ -2022,16 +2090,6 @@ function KLinsets(k,ox,oy,d){const I=G.live.insets;if(!I||!I.length)return;
   if(KLD){const t=KLD.find(t=>t.d===i.d);if(t){c2.fillStyle=KLTINT[t.k%6];c2.fill(t.p,'evenodd');c2.strokeStyle='rgba(70,70,80,.6)';c2.lineWidth=1.1/k*d;c2.stroke(t.p)}}
   c2.setTransform(1,0,0,1,0,0);const fs=Math.max(10,Math.min(16,i.w*k/d/9))*d;if(i.w*k/d>80){c2.font='700 '+fs+'px Nunito,system-ui,sans-serif';c2.fillStyle='#2b2d42';c2.textAlign='left';c2.textBaseline='top';c2.fillText(i.n,(i.x+24)*k+ox,(i.y+16)*k+oy)}}}
 /* the main roads (IGN BD CARTO, france/build_roads.py): one file per square of 1024 units, loaded as the view needs them */
-const KLRC=[['#c87a14','#f7b24a'],['#cf9d2b','#fde08c'],['#8f908b','#ffffff']],KLR=new Map();let KLRI=null;
-function KLroads(){if(KLRI===null){KLRI=false;fetch('fr/routes/index.json').then(r=>r.json()).then(j=>{KLRI=new Set(j);KLroads();drawSoon()},()=>{KLRI=new Set()});return}
- if(!KLRI)return;const r=rect(),w=r.width*V.s,h=r.height*V.s,L=G.live;
- for(let cx=Math.floor((V.cx-w/2+L.ox)/1024);cx<=Math.floor((V.cx+w/2+L.ox)/1024);cx++)for(let cy=Math.floor((V.cy-h/2+L.oy)/1024);cy<=Math.floor((V.cy+h/2+L.oy)/1024);cy++){
-  const key=cx+'_'+cy;if(!KLRI.has(key)||KLR.has(key))continue;KLR.set(key,null);
-  fetch('fr/routes/r_'+key+'.json').then(r=>r.json()).then(j=>{const P=[new Path2D(),new Path2D(),new Path2D()],q=j.q||4;
-   for(const[c,,f]of j.l){let x=f[0],y=f[1];P[c].moveTo(x/q-L.ox,y/q-L.oy);for(let k=2;k<f.length;k+=2){x+=f[k];y+=f[k+1];P[c].lineTo(x/q-L.ox,y/q-L.oy)}}
-   KLR.set(key,P);drawSoon()},()=>KLR.delete(key))}}
-function KLdrawRoads(k,d){const sv=V.s,wide=sv<.5?1.4:1,cls=sv<3?[2,1,0]:sv<10?[1,0]:[0],W_=[[4,2.6],[3.4,2.2],[2.4,1.4]];c2.lineCap='round';c2.lineJoin='round';
- for(const pass of[0,1])for(const c of cls){c2.strokeStyle=KLRC[c][pass];c2.lineWidth=W_[c][pass]*wide*d/k;for(const P of KLR.values())if(P)c2.stroke(P[c])}}
 /* the names on the map (france/build_labels.py, one file per square of 1024 units): the same two layers as the territory map, filled as the view needs them */
 const KLLY={riv:{id:'riv',name:'Noms des rivières et des lacs',labels:[]},road:{id:'road',name:'Numéros des routes',labels:[]}},KLB=new Map();let KLBI=null;
 function KLlayers(){return[KLLY.riv,KLLY.road]}
@@ -2044,7 +2102,7 @@ function KLlabs(){if(KLBI===null){KLBI=false;fetch('fr/lab1/index.json').then(r=
    for(const[x,y,t,p,z,a,f]of j.w||[]){let d='';for(let i=0;i<f.length;i+=2)d+=(i?'L':'M')+(f[i]-ox).toFixed(1)+' '+(f[i+1]-oy).toFixed(1);W.push({x:x-ox,y:y-oy,t,p,z,k:'lw',a,d})}
    for(const[x,y,t,p,z]of j.k||[])W.push({x:x-ox,y:y-oy,t,p,z,k:'lk'});
    KLB.set(key,1);schedLabels()},()=>KLB.delete(key))}}
-window.KL={home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.ok).length,z:KLz,roads:[...KLR.values()].filter(Boolean).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
+window.KL={home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
 
 /* ---------- load ---------- */
 (async()=>{
