@@ -101,7 +101,11 @@ async function homeTimes(lon, lat, fetchIso, max = 180, onStep) {
 }
 
 /* opts: {home: insee, index, loadDep: d => Promise<dep json>, fetchIso: (lon,lat,seconds) => Promise<geometry>,
-          rings: [[minutes, minimum population], ...], onStep} */
+          rings: [[minutes, minimum population], ...], onStep,
+          chefTiers: {p: prefectures, g: sub-prefectures bigger than their prefecture, s: all sub-prefectures} each '240'…'480' minutes or 'max'
+            (all of France, the overseas départements too), with loadChefs, loadChefShapes, loadDepOutlines, chefTimes(home, points);
+          add, del: communes added or removed by hand} */
+const OVER = { '971': 'en Guadeloupe', '972': 'en Martinique', '973': 'en Guyane', '974': 'à La Réunion', '976': 'à Mayotte' };
 async function build(opts) {
   const rings = opts.rings || [[60, 0], [120, 2000], [180, 10000]];
   const maxMin = Math.max(...rings.map(r => r[0]));
@@ -137,16 +141,68 @@ async function build(opts) {
   const all = []; // every commune of the loaded departments
   for (const d of want) for (const r of deps[d].c) all.push({ c: r[0], n: r[1], p: r[2], X: r[3], Y: r[4], st: r[5], nbc: r[7], d: deps[d].n, dc: d, m: T.m[r[0]] == null ? null : T.m[r[0]] });
   const byCode = new Map(all.map(a => [a.c, a]));
-  const inZone = a => a.c === opts.home || (a.m != null && rings.some(([mm, pp]) => a.m <= mm && a.p >= pp));
+  // prefectures and sub-prefectures, by drive time from home or all of France (the overseas ones only then)
+  const extra = new Set(), tiers = opts.chefTiers || {};
+  if (Object.keys(tiers).length && opts.loadChefs) {
+    const CH = await opts.loadChefs(), prefPop = {};
+    for (const [c, , p, , , st] of CH) if (st >= 2) prefPop[depOf(c)] = p;
+    const lv = v => v === 'max' ? Infinity : +v, lim = {};
+    for (const [c, , p, , , st] of CH) {
+      let m = -1;
+      if (st >= 2 && tiers.p) m = Math.max(m, lv(tiers.p));
+      if (st === 1 && tiers.g && p > (prefPop[depOf(c)] || Infinity)) m = Math.max(m, lv(tiers.g));
+      if (st === 1 && tiers.s) m = Math.max(m, lv(tiers.s));
+      if (m < 0 || (depOf(c).length === 3 && m !== Infinity)) continue;
+      lim[c] = m;
+    }
+    const ask = CH.filter(r => r[0] in lim && lim[r[0]] !== Infinity && T.m[r[0]] == null);
+    let CT = {};
+    if (ask.length && opts.chefTimes) {
+      const pts = ask.map(r => ({ c: r[0], lon: r[3] / W * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * r[4] / W))) * 180 / Math.PI }));
+      pts.home = [hlon, hlat]; pts.onStep = f => say('chefs', f);
+      CT = await opts.chefTimes(opts.home, pts) || {};
+    }
+    let SH = null;
+    for (const [c, n, p, X, Y, st] of CH) {
+      if (!(c in lim)) continue;
+      const t = T.m[c] != null ? T.m[c] : CT[c] != null ? CT[c] : null;
+      if (lim[c] !== Infinity && (t == null || t > lim[c])) continue;
+      if (!byCode.has(c)) {
+        if (!SH) SH = await opts.loadChefShapes();
+        const sh = SH[c]; if (!sh) continue;
+        const a = { c, n, p, X, Y, st, nbc: sh.b, d: sh.d, dc: sh.dc, m: null, s: sh.s };
+        all.push(a); byCode.set(c, a);
+      }
+      const a = byCode.get(c); if (a.m == null && t != null && depOf(c).length === 2) a.tm = t;
+      extra.add(c);
+    }
+  }
+  // the communes added or removed by hand on the map
+  const addS = new Set((opts.add || []).filter(c => byCode.has(c))), delS = new Set((opts.del || []).filter(c => c !== opts.home));
+  const inZone = a => !delS.has(a.c) && (a.c === opts.home || addS.has(a.c) || extra.has(a.c) || (a.m != null && rings.some(([mm, pp]) => a.m <= mm && a.p >= pp)));
   const Z = all.filter(inZone).sort((a, b) => a.dc.localeCompare(b.dc) || a.c.localeCompare(b.c));
   if (Z.length < 10) throw new Error('zone trop petite');
+  // the overseas départements: each in a box at sea, west of France (Bay of Biscay), at its own scale
+  const insets = [], dom = Z.filter(a => a.dc.length === 3);
+  if (dom.length && opts.loadDepOutlines) {
+    const DO = await opts.loadDepOutlines(), [gx, gy] = px(-6.3, 47.0), BOX = 1000, GAP = 110;
+    ['971', '972', '973', '974', '976'].filter(d => dom.some(a => a.dc === d)).forEach((d, k) => {
+      const o = DO.d.find(x => x.d === d); if (!o) return;
+      const [b0, b1, b2, b3] = o.b, TOP = BOX * .17, s = Math.min((BOX * .9) / (b2 - b0), (BOX - TOP - BOX * .06) / (b3 - b1));
+      const x = gx + (k % 2) * (BOX + GAP), y = gy + Math.floor(k / 2) * (BOX + GAP);
+      insets.push({ d, n: o.n, x, y, w: BOX, h: BOX, s, tx: x + (BOX - (b2 - b0) * s) / 2 - b0 * s, ty: y + TOP + (BOX - TOP - (b3 - b1) * s) / 2 - b1 * s });
+    });
+    const byD = new Map(insets.map(i => [i.d, i]));
+    for (const a of dom) { const i = byD.get(a.dc); if (!i) continue; a.ins = i; a.X = a.X * i.s + i.tx; a.Y = a.Y * i.s + i.ty; }
+  }
+  const ringsOf = a => { const r = ringsAbs(a.s || deps[a.dc].s[a.c]); if (!a.ins) return r; const i = a.ins; return r.map(q => q.map(([x, y]) => [Math.round(x * i.s + i.tx * Q), Math.round(y * i.s + i.ty * Q)])); };
   // map units: world pixels at zoom 10 minus an origin on the grid of the zoom-8 tiles, so IGN tiles fall on round numbers
   const xs = Z.map(a => a.X), ys = Z.map(a => a.Y), mx0 = Math.min(...xs), my0 = Math.min(...ys), mx1 = Math.max(...xs), my1 = Math.max(...ys);
   const ox = Math.floor((mx0 - 2 * pad) / 1024) * 1024, oy = Math.floor((my0 - 2 * pad) / 1024) * 1024;
   const ext = Math.ceil((Math.max(mx1 - ox, my1 - oy) + 2 * pad) / 1024) * 1024;
   const idx = new Map(Z.map((a, i) => [a.c, i]));
   const C = Z.map(a => ({ c: a.c, n: a.n, d: a.d, p: a.p, t: a.m != null && a.m <= rings[0][0] ? 1 : 2, L: lvl(a.p), x: +(a.X - ox).toFixed(1), y: +(a.Y - oy).toFixed(1),
-    nb: a.nbc.filter(k => idx.has(k)).map(k => idx.get(k)) }));
+    nb: a.nbc.filter(k => idx.has(k)).map(k => idx.get(k)), ...(a.st ? { st: a.st } : {}), dn: a.dc, ...(a.ins ? { om: 1 } : {}) }));
   const N = C.length, kmi = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * KM;
   const cnt = {}; for (const c of C) cnt[c.n] = (cnt[c.n] || 0) + 1;
   const sh = c => c.n + (cnt[c.n] > 1 ? ' (' + c.d + ')' : '');
@@ -184,8 +240,13 @@ async function build(opts) {
     else { const a = D.reduce((m, a) => (a[0] * (a[4] >= 5000 ? 1 : a[4] >= 2000 ? 1.3 : 1.6) < m[0] * (m[4] >= 5000 ? 1 : m[4] >= 2000 ? 1.3 : 1.6) ? a : m));
       c.pos = 'à ' + Math.max(1, Math.round(a[0])) + ' km ' + direction(a[2], a[3], c.x, c.y) + ' ' + de(a[1]); c.pr = [a[5]]; }
   });
+  C.forEach((c, i) => {
+    if (!c.om) return;
+    const mates = C.map((d, j) => [j, d]).filter(([j, d]) => j !== i && d.dn === c.dn).sort((a, b) => b[1].p - a[1].p);
+    if (mates.length) { const [j, d] = mates[0]; c.pos = OVER[c.dn] + ', ' + direction(d.x, d.y, c.x, c.y) + ' ' + de(sh(d)); c.pr = [j]; } else { c.pos = OVER[c.dn]; c.pr = []; }
+  });
   // drive times from home, for the « minutes de trajet » questions and the order of the packets
-  const TT = Z.map(a => a.m == null ? Math.round(Math.hypot(a.X - hx, a.Y - hy) * KM * 1.1) : a.m);
+  const TT = Z.map(a => a.m != null ? a.m : a.tm != null ? a.tm : a.ins ? 9999 : Math.round(Math.hypot(a.X - hx, a.Y - hy) * KM * 1.1));
   // packets by level, nearest first
   const packets = [];
   for (let L = 1; L <= 5; L++) {
@@ -206,7 +267,12 @@ async function build(opts) {
     if (!small.size || small.size === hubs.length) break;
     hubs = hubs.filter((_, k) => !small.has(k));
   }
-  C.forEach((c, i) => { c.h = own[i]; c.ht = Math.max(1, Math.round(kmi(c, C[hubs[own[i]]]) * 1.1)); });
+  const omI = C.map((c, i) => i).filter(i => C[i].om);
+  if (omI.length && omI.length < C.length) {
+    if (omI.some(i => hubs.includes(i))) { hubs = hubs.filter(h => !C[h].om); own = C.map((c, i) => hubs.reduce((b, h, k) => kmi(c, C[h]) < kmi(c, C[hubs[b]]) ? k : b, 0)); }
+    const big = omI.slice().sort((a, b) => C[b].p - C[a].p)[0]; hubs.push(big); omI.forEach(i => { own[i] = hubs.length - 1; });
+  }
+  C.forEach((c, i) => { c.h = own[i]; c.ht = c.om ? 1 : Math.max(1, Math.round(kmi(c, C[hubs[own[i]]]) * 1.1)); });
   const hubOut = hubs.map((h, k) => {
     const mem = C.map((c, i) => i).filter(i => own[i] === k);
     const cl = (mem.length > 8 ? cluster(mem, C) : [mem]).sort((a, b) => (a.includes(h) ? 0 : 1) - (b.includes(h) ? 0 : 1) || a.reduce((s, i) => s + C[i].ht, 0) / a.length - b.reduce((s, i) => s + C[i].ht, 0) / b.length);
@@ -218,7 +284,7 @@ async function build(opts) {
       else { const mx = ids.reduce((s, i) => s + C[i].x, 0) / ids.length, my = ids.reduce((s, i) => s + C[i].y, 0) / ids.length; subt = direction(C[h].x, C[h].y, mx, my) + ' · ' + (hi > lo ? lo + ' à ' + hi + ' min' : hi + ' min'); }
       return { L: 0, h: k, n: sh(C[h]), sub: subt, ids };
     });
-    return { i: h, n: sh(C[h]), tt: TT[h], pk };
+    return C[h].om ? { i: h, n: 'Outre-mer', tt: 9999, pk: pk.map(q => ({ ...q, n: 'Outre-mer', sub: q.ids.map(i => C[i].n).slice(0, 3).join(', ') })) } : { i: h, n: sh(C[h]), tt: TT[h], pk };
   });
   const ho = hubOut.map((_, k) => k).sort((a, b) => hubOut[a].tt - hubOut[b].tt), remap = new Map(ho.map((k, n) => [k, n]));
   C.forEach(c => { c.h = remap.get(c.h); });
@@ -229,7 +295,7 @@ async function build(opts) {
     HUBS.push({ i: hb.i, n: hb.n, tt: hb.tt, pk: ks });
   }
   // outlines: each commune, the zone, the departments (with tints that never touch the same colour)
-  const zr = Z.map(a => ringsAbs(deps[a.dc].s[a.c]));
+  const zr = Z.map(ringsOf);
   const shapes = zr.map(r => pathOf(r, ox, oy));
   const zo = outline(zr, ox, oy);
   const dadj = {}; for (const a of all) for (const k of a.nbc) { const b = byCode.get(k); if (b && b.dc !== a.dc) { (dadj[a.dc] = dadj[a.dc] || new Set()).add(b.dc); } }
@@ -245,11 +311,12 @@ async function build(opts) {
   const bx = Math.floor(Math.min(...C.map(c => c.x))), by = Math.floor(Math.min(...C.map(c => c.y)));
   const G = { communes: C, packets, hubs: HUBS, anchors: out.map(a => ({ n: a.n, p: a.p, x: a.x, y: a.y })), dl, axes: [], tiles: {},
     box: [bx, by, Math.ceil(Math.max(...C.map(c => c.x))) - bx, Math.ceil(Math.max(...C.map(c => c.y))) - by], kmu: +KM.toFixed(5), out: zo.d,
-    live: { ox, oy, ext, dt, home: opts.home, rings } };
+    live: { ox, oy, ext, dt, home: opts.home, rings, deps: want, insets: insets.map(i => ({ d: i.d, n: i.n, x: +(i.x - ox).toFixed(1), y: +(i.y - oy).toFixed(1), w: 1000, h: 1000, s: i.s, tx: +(i.tx - ox).toFixed(2), ty: +(i.ty - oy).toFixed(2) })) } };
   const home = { id: 'dom', n: 'Domicile', x: +(hx - ox).toFixed(1), y: +(hy - oy).toFixed(1), on: 1, t: TT, tk: C[0].c + '-' + C[N - 1].c + '-' + N };
   return { G, shapes, home };
 }
 
-const KZ = { build, homeTimes, cluster, outline, px, kmPerUnit, depOf };
+const shapePath = (enc, ox, oy) => pathOf(ringsAbs(enc), ox, oy); // a commune's outline in map units (the map editor)
+const KZ = { build, homeTimes, cluster, outline, px, kmPerUnit, depOf, shapePath };
 if (typeof module !== 'undefined' && module.exports) module.exports = KZ; else root.KZ = KZ;
 })(typeof window !== 'undefined' ? window : globalThis);

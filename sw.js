@@ -1,7 +1,7 @@
 /* Oukcé's service worker: keeps the game on the phone so that it opens without network.
-   The game's own files are kept per version (9d2113fa13): a new version is fetched in the background, and the page
+   The game's own files are kept per version (e8400d680c): a new version is fetched in the background, and the page
    takes it the next time it is left. The map tiles are kept apart and stay from one version to the next. */
-const V = '9d2113fa13';
+const V = 'e8400d680c';
 const CORE = ["./", "index.html", "kc.js", "kc.css", "kc-config.js", "zone.js", "manifest.webmanifest", "fr/demo1.json", "fonts/fonts.css", "fonts/fredoka-latin-500-normal.woff2", "fonts/fredoka-latin-600-normal.woff2", "fonts/fredoka-latin-700-normal.woff2", "fonts/fredoka-latin-ext-500-normal.woff2", "fonts/fredoka-latin-ext-600-normal.woff2", "fonts/fredoka-latin-ext-700-normal.woff2", "fonts/nunito-latin-600-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/nunito-latin-ext-600-normal.woff2", "fonts/nunito-latin-ext-700-normal.woff2", "fonts/nunito-latin-ext-800-normal.woff2", "fonts/overpass-latin-800-normal.woff2", "fonts/overpass-latin-900-normal.woff2", "fonts/overpass-latin-ext-800-normal.woff2", "fonts/overpass-latin-ext-900-normal.woff2", "icons/icon.svg", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const WARM = [];
 const C_CORE = 'kc-core-' + V, C_TILES = 'kc-tiles-1', C_IGN = 'kc-ign-1', IGN_MAX = 6000;

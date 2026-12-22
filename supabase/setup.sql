@@ -10,7 +10,7 @@
 
 create table if not exists public.docs (
   uid uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  path text not null check (path in ('cards', 'meta', 'perso', 'patelin')),
+  path text not null check (path in ('cards', 'meta', 'perso', 'patelin', 'zone')),
   data jsonb not null check (jsonb_typeof(data) = 'object' and octet_length(data::text) < 1000000),
   updated_at timestamptz not null default clock_timestamp(),
   primary key (uid, path)
@@ -23,6 +23,10 @@ create table if not exists public.league (
 );
 
 create index if not exists league_updated_at on public.league (updated_at desc);
+
+-- 22/12/2026 : la zone de jeu suit le compte (document « zone ») ; sans effet si c'est déjà fait
+alter table public.docs drop constraint if exists docs_path_check;
+alter table public.docs add constraint docs_path_check check (path in ('cards', 'meta', 'perso', 'patelin', 'zone'));
 
 -- L'heure d'enregistrement est toujours celle du serveur.
 create or replace function public.kc_stamp() returns trigger

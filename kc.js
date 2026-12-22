@@ -119,8 +119,12 @@ function pull() {
     try {
       const rows = await rpc('kc_pull', { p_since: since });
       const got = new Set();
-      for (const r of rows || []) { if (!DOCS.includes(r.path)) continue; got.add(r.path); since[r.path] = r.updated_at; deliver(r.path, r.data); }
-      if (!pulled) { pulled = true; for (const p of DOCS) if (!got.has(p)) deliver(p, null); }
+      const first = !pulled;
+      for (const r of rows || []) {
+        if (r.path === 'zone') { got.add('zone'); since.zone = r.updated_at; if (first) zRemote(r.data); continue; }
+        if (!DOCS.includes(r.path)) continue; got.add(r.path); since[r.path] = r.updated_at; deliver(r.path, r.data);
+      }
+      if (first) { pulled = true; for (const p of DOCS) if (!got.has(p)) deliver(p, null); if (!got.has('zone') && (zInfo() || ls.get('kcZoneOff'))) put('zone', 'set', zRec(zInfo())); }
       lastPull = Date.now();
     } catch (e) {}
     pulling = null; paint();
@@ -326,7 +330,10 @@ const ZRINGS = { 60: [['0', 'toutes les communes'], ['500', 'plus de 500 habitan
   120: [['-', 'rien de plus'], ['2000', 'plus de 2 000 habitants'], ['5000', 'plus de 5 000 habitants'], ['10000', 'plus de 10 000 habitants']],
   180: [['-', 'rien de plus'], ['10000', 'plus de 10 000 habitants'], ['20000', 'plus de 20 000 habitants'], ['50000', 'plus de 50 000 habitants']] };
 const ZDEF = { 60: '0', 120: '2000', 180: '-' };
-let names = null, zPick = null, zBusy = false;
+/* prefectures and sub-prefectures beyond the rings: by drive time, or all of France with the overseas départements */
+const ZCH = [['p', 'Les préfectures'], ['g', 'Les sous-préfectures plus peuplées que leur préfecture'], ['s', 'Toutes les sous-préfectures']];
+const ZCHV = [['-', 'non'], ['240', 'jusqu’à 4 h de route'], ['300', 'jusqu’à 5 h'], ['360', 'jusqu’à 6 h'], ['420', 'jusqu’à 7 h'], ['480', 'jusqu’à 8 h'], ['max', 'toute la France, outre-mer compris']];
+let names = null, zPick = null, zBusy = false, zEdit = null;   // zEdit: {add, del} changed on the map, not yet built
 const zmsg = say('#kzMsg');
 const zInfo = () => ls.get('kcZone');
 const normN = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-'’]/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
@@ -335,20 +342,24 @@ function zoneHtml(wel) {
   const z = wel ? null : zInfo();
   const sel = m => '<label class="kcf">Jusqu’à ' + (m / 60) + ' h de route<select id="kz' + m + '">' + ZRINGS[m].map(([v, t]) => '<option value="' + v + '"' + ((z && z.sel ? z.sel[m] : ZDEF[m]) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
   const field = '<label class="kcf">Ta commune<input id="kzQ" autocomplete="off" placeholder="Tape le nom de ta commune" value="' + esc(zPick ? zPick[1] : '') + '"></label><div id="kzL" class="kzl"></div>';
+  const chs = '<p class="kzh">Ajouter des préfectures et sous-préfectures plus loin</p>' + ZCH.map(([t, l]) => '<label class="kcf">' + l + '<select id="kzc' + t + '">'
+    + ZCHV.map(([v, x]) => '<option value="' + v + '"' + (((z && z.ch && z.ch[t]) || '-') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>').join('');
   if (wel) return field
-    + '<details class="kwmore" id="kzMore"><summary>Régler la taille de la zone</summary>' + sel(60) + sel(120) + sel(180) + '</details>'
+    + '<details class="kwmore" id="kzMore"><summary>Régler la taille de la zone</summary>' + sel(60) + sel(120) + sel(180) + chs + '</details>'
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
     + '<div class="kcrow"><button type="button" id="kzGo" class="go">Préparer ma zone</button></div>';
   return '<p class="sub">' + (z ? 'Ta zone : <b>autour de ' + esc(z.name) + '</b>, ' + z.n.toLocaleString('fr-FR') + ' communes.' : 'Ta zone : la zone d’exemple, autour de Brive-la-Gaillarde.') + '</p>'
-    + field + sel(60) + sel(120) + sel(180)
+    + field + sel(60) + sel(120) + sel(180) + chs
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
     + '<div class="kcrow"><button type="button" id="kzGo" class="go">Construire ma zone</button>' + (z ? '<button type="button" id="kzOff">Revenir à la zone d’exemple</button>' : '') + '</div>'
+    + '<div class="kcrow"><button type="button" id="kzEd">Ajouter ou retirer des communes sur la carte</button></div>'
     + '<p class="sub">Les temps de trajet partent du centre de ta commune ; ta progression est gardée pour les communes que tes zones ont en commun.</p>';
 }
 /* what the zone fields do, in the account window and in the welcome window */
 function zClick(b) {
   if (b.id === 'kzGo') zBuild();
   else if (b.id === 'kzOff') zOff();
+  else if (b.id === 'kzEd') zEditMap();
   else if (b.dataset.kz) { zPick = (names || []).find(a => a[0] === b.dataset.kz) || null; if (zPick) { $('#kzQ').value = zPick[1]; $('#kzL').innerHTML = ''; zmsg(''); } }
 }
 const zInput = e => { if (e.target.id !== 'kzQ') return; zPick = null; loadNames().then(zList, () => zmsg('La liste des communes n’a pas pu être chargée.', 1)); };
@@ -359,42 +370,76 @@ function zList() {
   const hits = []; for (const a of names) { if (a[5].startsWith(q) || (q.length > 3 && a[5].includes(q))) hits.push(a); if (hits.length >= 7) break; }
   L.innerHTML = hits.map(a => '<button type="button" data-kz="' + a[0] + '">' + esc(a[1]) + ' <small>' + esc(a[2]) + ' · ' + a[3].toLocaleString('fr-FR') + ' hab.</small></button>').join('') || '<p class="sub">Aucune commune de ce nom.</p>';
 }
+/* the recipe of a zone (its commune, its settings, the communes added or removed by hand): what the account keeps */
+const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
+const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort()]);
+const zRings = sel => [60, 120, 180].filter(m => sel[m] != null && sel[m] !== '-').map(m => [m, +sel[m]]);
+/* builds a zone from a recipe, keeps it on this device (and in the account), and reloads the game on it */
+async function zRun(rec, msg) {
+  const index = await (await fetch('fr/index.json')).json();
+  const tkey = o => new Request('https://kelcoin.local/trajets/' + o);
+  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [],
+    // drive times already known: on this phone first, else shared by the other players
+    getTimes: async o => {
+      try { const c = await caches.open('kc-iso'), r = await c.match(tkey(o)); if (r) return await r.json(); } catch (e) {}
+      if (S && !lost) { try { const t = await rpc('kc_trajet', { p_origine: o }); if (t) { try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {} return t; } } catch (e) {} }
+      return null;
+    },
+    putTimes: async (o, t) => {
+      try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
+      if (S && !lost) rpc('kc_trajet_put', { p_origine: o, p_data: t }).catch(() => {});
+    },
+    loadDep: async d => { const r = await fetch('fr/d' + d + '.json'); if (!r.ok) throw new Error('département ' + d); return r.json(); },
+    loadChefs: async () => { const r = await fetch('fr/chefs1.json'); if (!r.ok) throw new Error('préfectures'); return r.json(); },
+    loadChefShapes: async () => { const r = await fetch('fr/chefsS1.json'); if (!r.ok) throw new Error('préfectures'); return r.json(); },
+    loadDepOutlines: async () => { const r = await fetch('fr/deps1.json'); if (!r.ok) throw new Error('départements'); return r.json(); },
+    chefTimes: async (o, pts) => zChefTimes(o, pts, tkey),
+    fetchIso: async (lon, lat, sec) => {
+      const u = 'https://data.geopf.fr/navigation/isochrone?point=' + lon.toFixed(5) + ',' + lat.toFixed(5) + '&resource=bdtopo-valhalla&costValue=' + sec + '&costType=time&profile=car&timeUnit=second&direction=departure&geometryFormat=geojson';
+      for (let k = 0; k < 3; k++) { try { const r = await fetch(u); if (r.ok) return (await r.json()).geometry; } catch (e) {} await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+      throw new Error('trajets');
+    },
+    onStep: (what, f) => msg((what === 'trajets' ? 'Calcul des temps de trajet… ' : what === 'chefs' ? 'Trajets vers les préfectures… ' : 'Chargement des communes… ') + Math.round(f * 100) + ' %') });
+  const n = res.G.communes.length;
+  if (n > 4000) throw new Error('trop');
+  const c = await caches.open('kc-zone'); await c.put('zone.json', new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } }));
+  try { window.KCG && (await window.KCG.flush()); } catch (e) {}
+  try { const q = window.__quiz; if (q && q.G1 && q.G1.zone) { const g = q.G1; g.zone = null; q.G1 = g; q.saveG(); } } catch (e) {}
+  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], at: rec.at || Date.now() };
+  ls.set('kcZone', z); localStorage.removeItem('tplSess1'); ls.set('kcZoneOff', null);
+  if (S) { put('zone', 'set', zRec(z)); await drain(3000); }
+  msg('Zone prête : ' + n.toLocaleString('fr-FR') + ' communes. Chargement…'); location.reload();
+  return n;
+}
+/* drive times from home to the prefectures and sub-prefectures (OSRM, 1 departure to 90 arrivals a request), kept on the phone */
+async function zChefTimes(o, pts, tkey) {
+  const key = tkey('chefs-' + o); let have = {};
+  try { const c = await caches.open('kc-iso'), r = await c.match(key); if (r) have = await r.json(); } catch (e) {}
+  const need = pts.filter(p => !(p.c in have));
+  for (let k = 0; k < need.length; k += 90) {
+    const part = need.slice(k, k + 90), src = pts.home;
+    const u = 'https://router.project-osrm.org/table/v1/driving/' + [src, ...part.map(p => [p.lon, p.lat])].map(([a, b]) => a.toFixed(5) + ',' + b.toFixed(5)).join(';') + '?sources=0&annotations=duration';
+    let j = null;
+    for (let t = 0; t < 3 && !j; t++) { try { const r = await fetch(u); if (r.ok) j = await r.json(); } catch (e) {} if (!j) await new Promise(r => setTimeout(r, 1500 * (t + 1))); }
+    if (!j || j.code !== 'Ok') throw new Error('trajets');
+    part.forEach((p, q) => { const d = j.durations[0][q + 1]; have[p.c] = d == null ? null : Math.max(1, Math.round(d / 60)); });
+    if (pts.onStep) pts.onStep((k + part.length) / need.length);
+    await new Promise(r => setTimeout(r, 1100));   // the public OSRM server asks for one request a second at most
+  }
+  try { await (await caches.open('kc-iso')).put(key, new Response(JSON.stringify(have))); } catch (e) {}
+  return have;
+}
 async function zBuild() {
   if (zBusy) return;
   if (!zPick) { zmsg('Choisis d’abord ta commune dans la liste.', 1); return; }
   if (!window.KZ || !window.caches) { zmsg('Ce téléphone ne permet pas de construire une zone.', 1); return; }
-  const sel = {}, rings = [];
-  for (const m of [60, 120, 180]) { const v = $('#kz' + m).value; sel[m] = v; if (v !== '-') rings.push([m, +v]); }
+  const sel = {}; for (const m of [60, 120, 180]) sel[m] = $('#kz' + m).value;
+  const ch = {}; for (const t of ['p', 'g', 's']) { const e = $('#kzc' + t); if (e && e.value !== '-') ch[t] = e.value; }
+  const cur = zInfo(), same = cur && cur.home === zPick[0];
+  const rec = { home: zPick[0], name: zPick[1], sel, ch: Object.keys(ch).length ? ch : null, add: same ? (zEdit ? zEdit.add : cur.add || []) : [], del: same ? (zEdit ? zEdit.del : cur.del || []) : [], at: Date.now() };
   zBusy = true; $('#kzGo').disabled = true; zmsg('Calcul des temps de trajet depuis ' + zPick[1] + '…');
-  try {
-    const index = await (await fetch('fr/index.json')).json();
-    const tkey = o => new Request('https://kelcoin.local/trajets/' + o);
-    const res = await window.KZ.build({ home: zPick[0], index, rings,
-      // drive times already known: on this phone first, else shared by the other players
-      getTimes: async o => {
-        try { const c = await caches.open('kc-iso'), r = await c.match(tkey(o)); if (r) return await r.json(); } catch (e) {}
-        if (S && !lost) { try { const t = await rpc('kc_trajet', { p_origine: o }); if (t) { try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {} return t; } } catch (e) {} }
-        return null;
-      },
-      putTimes: async (o, t) => {
-        try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
-        if (S && !lost) rpc('kc_trajet_put', { p_origine: o, p_data: t }).catch(() => {});
-      },
-      loadDep: async d => { const r = await fetch('fr/d' + d + '.json'); if (!r.ok) throw new Error('département ' + d); return r.json(); },
-      fetchIso: async (lon, lat, sec) => {
-        const u = 'https://data.geopf.fr/navigation/isochrone?point=' + lon.toFixed(5) + ',' + lat.toFixed(5) + '&resource=bdtopo-valhalla&costValue=' + sec + '&costType=time&profile=car&timeUnit=second&direction=departure&geometryFormat=geojson';
-        for (let k = 0; k < 3; k++) { try { const r = await fetch(u); if (r.ok) return (await r.json()).geometry; } catch (e) {} await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
-        throw new Error('trajets');
-      },
-      onStep: (what, f) => zmsg((what === 'trajets' ? 'Calcul des temps de trajet… ' : 'Chargement des communes… ') + Math.round(f * 100) + ' %') });
-    const n = res.G.communes.length;
-    if (n > 4000) throw new Error('trop');
-    const c = await caches.open('kc-zone'); await c.put('zone.json', new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } }));
-    try { window.KCG && (await window.KCG.flush()); } catch (e) {}
-    try { const q = window.__quiz; if (q && q.G1 && q.G1.zone) { const g = q.G1; g.zone = null; q.G1 = g; q.saveG(); } } catch (e) {}
-    ls.set('kcZone', { home: zPick[0], name: zPick[1], n, sel, at: Date.now() }); localStorage.removeItem('tplSess1');
-    zmsg('Zone prête : ' + n.toLocaleString('fr-FR') + ' communes. Chargement…'); location.reload();
-  } catch (e) {
+  try { await zRun(rec, zmsg); }
+  catch (e) {
     if (e.message === 'trop') { const m = $('#kzMore'); if (m) m.open = true; }
     zmsg(e.message === 'trop' ? 'Cette zone compte trop de communes : choisis des seuils d’habitants plus hauts.'
       : e.message === 'trajets' || e.message === 'Failed to fetch' ? 'Le calcul des temps de trajet n’a pas répondu : vérifie le réseau et réessaie.'
@@ -402,7 +447,45 @@ async function zBuild() {
   }
   zBusy = false; const b = $('#kzGo'); if (b) b.disabled = false;
 }
-async function zOff() { await drain(2000); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} location.reload(); }
+/* the map editor (live.js): the communes touched go into the recipe (add, del), and the zone is rebuilt as usual */
+function zEditMap() {
+  if (!window.KLedit || !window.KZ || !window.caches) { zmsg('Ce téléphone ne permet pas de modifier la zone.', 1); return; }
+  const z = zInfo(), b = z || { home: '19031', name: 'Brive-la-Gaillarde', sel: ZDEF, ch: null, add: [], del: [] };
+  const d = $('#kcD'); if (d && d.open) d.close();
+  window.KLedit.start({ home: b.home, add: b.add || [], del: b.del || [], onOk: async (add, del, say) => {
+    if (zBusy) return; zBusy = true; say('Construction de ta zone…');
+    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, at: Date.now() }, say); }
+    catch (e) {
+      zBusy = false;
+      throw new Error(e.message === 'trop' ? 'Cette zone compte trop de communes : retires-en quelques-unes.' : e.message === 'zone trop petite' ? 'Il faut garder au moins 10 communes.'
+        : 'La zone n’a pas pu être construite : vérifie le réseau et réessaie.');
+    }
+  } });
+}
+async function zOff() {
+  const at = Date.now(); ls.set('kcZoneOff', at);
+  if (S) put('zone', 'set', { v: 1, off: 1, at });
+  await drain(3000); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} location.reload();
+}
+/* the zone of the account, when this device opens: rebuilt here if it is newer than this device's one (the drive times are shared, it is quick) */
+let zFromAcc = false;
+function zBanner(t, bad) {
+  let b = $('#kcZb'); if (!b) { b = document.createElement('div'); b.id = 'kcZb'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.textContent = t || ''; b.hidden = !t; b.classList.toggle('bad', !!bad);
+}
+async function zRemote(d) {
+  if (!d || d.v !== 1 || zFromAcc || zBusy) return;
+  const loc = zRec(zInfo());
+  if (zKey(d) === zKey(loc)) return;
+  if ((d.at || 0) <= (loc.at || 0)) { if (loc.at) put('zone', 'set', loc); return; }   // this device chose last: the account follows it
+  zFromAcc = true;
+  if (d.off) { ls.set('kcZoneOff', d.at); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} location.reload(); return; }
+  if (!window.KZ || !window.caches) return;
+  zBusy = true; zBanner('Ta zone autour de ' + d.name + ' arrive depuis ton compte…');
+  try { await zRun(d, t => zBanner(t)); }
+  catch (e) { zBanner('Ta zone autour de ' + d.name + ' n’a pas pu venir de ton compte : elle sera réessayée à la prochaine ouverture.', 1); setTimeout(() => zBanner(''), 8000); }
+  zBusy = false;
+}
 
 function build() {
   if ($('#kcD')) return;
