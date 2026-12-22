@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='e8400d680c'</script>
+<script>window.KC_V='70c59fb615'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -581,6 +581,9 @@ button.ml.lk{display:block;min-height:44px;margin:-8px 0;padding:8px 0;font:800 
 
 /* a setting kept for later (the chantiers): hidden, whatever the checkbox rules say */
 #setD label[hidden]{display:none!important}
+
+/* the wordmark */
+.lg{white-space:nowrap;letter-spacing:-.01em}.lg .lgA{color:var(--pk)}.lg .lgQ{display:inline-block;height:.836em;width:.502em;vertical-align:-.111em;margin-left:.14em}
 </style>
 <script>
 {
@@ -1434,6 +1437,8 @@ function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '
 return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,open,boost,progress,begin,tick,play,useRes,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
 })();
 
+/* the wordmark (logo chosen on 22/12): « Ouk’cé » and a question mark whose dot is the pin */
+const OUKLOGO='<span class="lg" role="img" aria-label="Ouk’cé ?">Ouk<span class="lgA">’</span>cé<svg class="lgQ" viewBox="0 0 108 180" aria-hidden="true"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></svg></span>';
 /* ---------- Patelin: manches of ten questions, XP, chests, streak. The rules themselves are in PR, above. ---------- */
 const LSG='tplPatelin1',PZ={};
 let G1=PR.fresh();try{G1=PR.fix(JSON.parse(localStorage.getItem(LSG)||'null'))}catch(e){}
@@ -1679,7 +1684,7 @@ PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),
  else if(S.no&&S.no.J===T.J&&!S.no.o)nt=N('moon','#ff4d97','Coffre du soir gagné : reviens demain entre 4 h et midi pour l’ouvrir.');
  else if(brk&&!b)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours s’est arrêtée. Une nouvelle commence avec ta prochaine manche.');
  else if(!k.learned)nt='<button type="button" class="pnote hi" data-test="1">'+ico('sparkle',18,'#ffd43b')+'<span>D’abord tester les villes que je connais</span></button>';
- return'<div class="phead"><div class="pt1"><span class="ptitle">Oukcé</span>'+boostChip()+'</div><div class="pt2"><span>Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</span><span><span id="hStat"></span>'+(zc.on?' dans ta zone':' communes')+'</span></div>'+barH(lv.got/lv.need*100,'xp')+'</div>'+nt
+ return'<div class="phead"><div class="pt1"><span class="ptitle">'+OUKLOGO+'</span>'+boostChip()+'</div><div class="pt2"><span>Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</span><span><span id="hStat"></span>'+(zc.on?' dans ta zone':' communes')+'</span></div>'+barH(lv.got/lv.need*100,'xp')+'</div>'+nt
   +'<div class="pcard chs"><div class="ch-h"><h2>Coffres du jour</h2><span>'+nOpen+' sur 3</span></div>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</div>'
   +'<div class="duo"><div class="pcard mo" id="moC" role="group" aria-label="Badge '+deMois(T.mon)+' : '+mo.n+' sur '+mo.g+' coffres">'+badgeSvg(34,mo.ok)+'<div><div class="el"><span>Badge du mois</span><b>'+mo.n+' / '+mo.g+'</b></div>'+barH(mo.n/mo.g*100,'pk')+'</div></div>'
   +(PZ.lgCard()||'<div class="pcard mo" role="group" aria-label="Coffre du dimanche : '+S.wk.ch+' sur 12 coffres">'+chestSvg(34,'argent')+'<div><div class="el"><span>Coffre hebdo</span><b>'+S.wk.ch+' / 12</b></div>'+barH(S.wk.ch/12*100)+'</div></div>')+'</div>'

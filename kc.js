@@ -581,10 +581,12 @@ function welNeeded() {
   return true;
 }
 function welClose() { const w = $('#kcW'); if (!w || zBusy) return; if (w.open) w.close(); w.remove(); }
+/* the wordmark (logo chosen on 22/12), as in the game's header */
+const LOGO = '<span class="lg" role="img" aria-label="Ouk’cé ?">Ouk<span class="lgA">’</span>cé<svg class="lgQ" viewBox="0 0 108 180" aria-hidden="true"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></svg></span>';
 function welcome() {
   if ($('#kcW') || ($('#kcD') && $('#kcD').open) || !welNeeded()) return;
   const w = document.createElement('dialog'); w.id = 'kcW';
-  w.innerHTML = '<form method="dialog" novalidate><div class="kwh"><img src="icons/icon-192.png" alt=""><h2>Bienvenue sur Oukcé</h2></div>'
+  w.innerHTML = '<form method="dialog" novalidate><div class="kwh"><img src="icons/icon-192.png" alt=""><h2>Bienvenue sur ' + LOGO + '</h2></div>'
     + '<p class="sub">Apprends à situer les communes autour de chez toi, sur une carte sans noms : d’abord les villes, puis les bourgs, jusqu’aux plus petits villages.</p>'
     + '<h3>Où habites-tu ?</h3><section id="kwZ">' + zoneHtml(true) + '</section>'
     + '<p class="sub">Ta zone : les communes à moins d’une heure de route, et les villes de plus de 2 000 habitants jusqu’à deux heures. Les temps partent du centre de ta commune : ton adresse n’est jamais demandée.</p>'
