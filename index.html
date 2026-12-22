@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='67d092492c'</script>
+<script>window.KC_V='88ad2cf529'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1949,7 +1949,7 @@ function KLcompose(t){const L=G.live;if(!t.cv){t.cv=document.createElement('canv
 /* the pictures still to make or to remake: the wanted level first, from the middle of the view; a few milliseconds per frame */
 function KLqueue(){if(KLqT)return;KLqT=requestAnimationFrame(()=>{KLqT=0;const t0=performance.now(),todo=[...KLT.values()].filter(t=>t.dirty);if(!todo.length)return;
  const T=z=>256*Math.pow(2,10-z),L=G.live;todo.sort((a,b)=>(b.z===KLz)-(a.z===KLz)||Math.hypot((a.i+.5)*T(a.z)-L.ox-V.cx,(a.j+.5)*T(a.z)-L.oy-V.cy)-Math.hypot((b.i+.5)*T(b.z)-L.ox-V.cx,(b.j+.5)*T(b.z)-L.oy-V.cy));
- let n=0;for(const t of todo){if(n&&performance.now()-t0>6)break;t.dirty=false;try{KLcompose(t)}catch(e){t.ok=true}n++}
+ let n=0;for(const t of todo){if(n&&performance.now()-t0>6)break;t.dirty=false;try{KLcompose(t)}catch(e){t.ok=true;console.warn("KLcompose",t.z,t.i,t.j,String(e&&e.stack||e).slice(0,300))}n++}
  if(n)drawSoon();if(todo.length>n)KLqueue()})}
 function KLrange(z){const r=rect(),T=256*Math.pow(2,10-z),w=r.width*V.s,h=r.height*V.s,ox=G.live.ox,oy=G.live.oy;
  return[Math.floor((V.cx-w/2+ox)/T),Math.floor((V.cx+w/2+ox)/T),Math.floor((V.cy-h/2+oy)/T),Math.floor((V.cy+h/2+oy)/T)]}
@@ -2103,7 +2103,7 @@ function KLlabs(){if(KLBI===null){KLBI=false;fetch('fr/lab1/index.json').then(r=
    for(const[x,y,t,p,z,a,f]of j.w||[]){let d='';for(let i=0;i<f.length;i+=2)d+=(i?'L':'M')+(f[i]-ox).toFixed(1)+' '+(f[i+1]-oy).toFixed(1);W.push({x:x-ox,y:y-oy,t,p,z,k:'lw',a,d})}
    for(const[x,y,t,p,z]of j.k||[])W.push({x:x-ox,y:y-oy,t,p,z,k:'lk'});
    KLB.set(key,1);schedLabels()},()=>KLB.delete(key))}}
-window.KL={home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
+window.KL={dump:()=>[...KLT.values()].filter(t=>t.cv&&t.z===KLz).map(t=>[t.i,t.j,t.cv.toDataURL('image/png')]),want:()=>[...KLwant].map(k=>{const t=KLT.get(k);return t?k+' v'+t.vs+' s'+t.ss+(t.ok?' ok':'')+(t.dirty?' dirty':''):k+' none'}),home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
 
 /* ---------- load ---------- */
 (async()=>{

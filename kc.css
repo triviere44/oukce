@@ -43,3 +43,6 @@ text.la.lap{font-weight:800}
 #kcZb{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:10px 14px;border-radius:14px;background:#2b1d77;color:#fff;font:600 14px/1.35 var(--bd,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #kcZb.bad{background:#7a1630}
 :is(#kcD,#kcW) .kzh{margin:10px 0 2px;font-weight:800;font-size:15px}
+
+/* the live map goes on beyond the zone: no fade at the edges of its box (the territory map ended there) */
+#gE{display:none}
