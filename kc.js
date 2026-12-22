@@ -345,9 +345,7 @@ function zoneHtml(wel) {
   const chs = '<p class="kzh">Ajouter des préfectures et sous-préfectures plus loin</p>' + ZCH.map(([t, l]) => '<label class="kcf">' + l + '<select id="kzc' + t + '">'
     + ZCHV.map(([v, x]) => '<option value="' + v + '"' + (((z && z.ch && z.ch[t]) || '-') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>').join('');
   if (wel) return field
-    + '<details class="kwmore" id="kzMore"><summary>Régler la taille de la zone</summary>' + sel(60) + sel(120) + sel(180) + chs + '</details>'
-    + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
-    + '<div class="kcrow"><button type="button" id="kzGo" class="go">Préparer ma zone</button></div>';
+    + '<details class="kwmore" id="kzMore"><summary>Régler la taille de la zone</summary>' + sel(60) + sel(120) + sel(180) + chs + '</details>';
   return '<p class="sub">' + (z ? 'Ta zone : <b>autour de ' + esc(z.name) + '</b>, ' + z.n.toLocaleString('fr-FR') + ' communes.' : 'Ta zone : la zone d’exemple, autour de Brive-la-Gaillarde.') + '</p>'
     + field + sel(60) + sel(120) + sel(180) + chs
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
@@ -583,19 +581,42 @@ function welNeeded() {
 function welClose() { const w = $('#kcW'); if (!w || zBusy) return; if (w.open) w.close(); w.remove(); }
 /* the wordmark (logo chosen on 22/12), as in the game's header */
 const LOGO = '<span class="lg" role="img" aria-label="Ouk’cé ?">Ouk<span class="lgA">’</span>cé<svg class="lgQ" viewBox="0 0 108 180" aria-hidden="true"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></svg></span>';
+/* the welcome window, in three steps: what Oukcé does, the zone, the order of learning (the order is set once the zone is built) */
+const KWORD = [['lvl', 'Les plus grandes d’abord', 'Les villes, puis les bourgs, puis les villages : le plus utile en premier.'],
+  ['ring', 'En cercles autour de ta commune', 'Les communes les plus proches d’abord, puis de plus en plus loin, toutes tailles mêlées.'],
+  ['agg', 'Ville par ville', 'Une ville et les communes autour d’elle, puis la ville suivante.']];
+const PATH1 = 'kcPath1';
 function welcome() {
   if ($('#kcW') || ($('#kcD') && $('#kcD').open) || !welNeeded()) return;
   const w = document.createElement('dialog'); w.id = 'kcW';
-  w.innerHTML = '<form method="dialog" novalidate><div class="kwh"><img src="icons/icon-192.png" alt=""><h2>Bienvenue sur ' + LOGO + '</h2></div>'
-    + '<p class="sub">Apprends à situer les communes autour de chez toi, sur une carte sans noms : d’abord les villes, puis les bourgs, jusqu’aux plus petits villages.</p>'
-    + '<h3>Où habites-tu ?</h3><section id="kwZ">' + zoneHtml(true) + '</section>'
-    + '<p class="sub">Ta zone : les communes à moins d’une heure de route, et les villes de plus de 2 000 habitants jusqu’à deux heures. Les temps partent du centre de ta commune : ton adresse n’est jamais demandée.</p>'
-    + '<div class="kwalt"><button type="button" id="kwAcc">J’ai déjà une progression</button><button type="button" id="kwDemo">Essayer d’abord sur la zone d’exemple (Brive)</button></div></form>';
+  w.innerHTML = '<form method="dialog" novalidate>'
+    + '<section id="kwS1"><div class="kwh"><img src="icons/icon-192.png" alt=""><h2>Bienvenue sur ' + LOGO + '</h2></div>'
+    + '<p>Ici, tu apprends à situer les communes autour de chez toi, sur une carte sans noms.</p>'
+    + '<p>On commence par définir ta zone : les communes que tu veux connaître. Ensuite, je t’aide à les apprendre le plus vite possible : quelques nouvelles à chaque manche, et je te repose celles que tu oublies au bon moment, jusqu’à ce qu’elles soient bien ancrées.</p>'
+    + '<div class="kcrow"><button type="button" id="kwGo" class="go">Définir ma zone</button></div>'
+    + '<div class="kwalt"><button type="button" id="kwAcc">J’ai déjà une progression</button><button type="button" id="kwDemo">Essayer d’abord sur la zone d’exemple (Brive)</button></div></section>'
+    + '<section id="kwS2" hidden><p class="kwstep">Étape 1 sur 2 · Ta zone</p><h3>Où habites-tu ?</h3>' + zoneHtml(true)
+    + '<p class="sub">Ta zone : les communes à moins d’une heure de route, et les villes de plus de 2 000 habitants jusqu’à deux heures. Tu pourras la changer quand tu veux. Les temps partent du centre de ta commune : ton adresse n’est jamais demandée.</p>'
+    + '<div class="kcrow"><button type="button" id="kwB1">Retour</button><button type="button" id="kwN2" class="go">Suivant</button></div></section>'
+    + '<section id="kwS3" hidden><p class="kwstep">Étape 2 sur 2 · L’ordre</p><h3>Dans quel ordre veux-tu apprendre ?</h3>'
+    + '<fieldset class="kword"><legend>Ordre des nouvelles communes</legend>' + KWORD.map(([v, t, d], k) => '<label class="kwo"><input type="radio" name="kwOrd" value="' + v + '"' + (k ? '' : ' checked') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>').join('') + '</fieldset>'
+    + '<p class="sub">Tu pourras en changer plus tard : Modes › Parcours et paquets.</p>'
+    + '<div class="kcrow"><button type="button" id="kwB2">Retour</button><button type="button" id="kzGo" class="go">Construire ma zone</button></div></section>'
+    + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p></form>';
   document.body.appendChild(w);
+  const step = n => { for (const k of [1, 2, 3]) $('#kwS' + k).hidden = k !== n; if (n !== 3 || !zBusy) zmsg(''); const f = n === 2 ? $('#kzQ') : n === 3 ? $('#kwS3 input:checked') : $('#kwGo'); if (f) f.focus(); };
   w.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || zBusy) return;
     if (b.id === 'kwAcc') openAcc();
     else if (b.id === 'kwDemo') { ls.set(WEL, 1); welClose(); }
+    else if (b.id === 'kwGo') step(2);
+    else if (b.id === 'kwB1') step(1);
+    else if (b.id === 'kwB2') step(2);
+    else if (b.id === 'kwN2') { if (!zPick) zmsg('Choisis d’abord ta commune dans la liste.', 1); else step(3); }
+    else if (b.id === 'kzGo') {
+      const o = $('#kwS3 input[name=kwOrd]:checked'); ls.set(PATH1, o ? o.value : 'lvl');
+      zBuild().then(() => { const m = ($('#kzMsg') || {}).textContent || ''; if (!zBusy && /trop|Moins de 10/.test(m)) { step(2); zmsg(m, 1); } });
+    }
     else zClick(b);
   });
   w.addEventListener('input', zInput); w.addEventListener('keydown', zEnter);
@@ -603,6 +624,15 @@ function welcome() {
   w.addEventListener('close', () => { if (!zBusy && $('#kcW')) { ls.set(WEL, 1); w.remove(); } });
   w.showModal();
 }
+/* after the zone is built (the page has reloaded): the order chosen in the welcome window */
+function applyPath(n) {
+  const v = ls.get(PATH1); if (!v) return;
+  const q = window.__quiz;
+  if (!q || !q.P || !q.P.set || !window.KLsetPath) { if ((n | 0) < 40) setTimeout(() => applyPath((n | 0) + 1), 500); return; }
+  ls.set(PATH1, null);
+  if (window.KLsetPath(v)) toastKC('Ta zone est prête : lance ta première manche !');
+}
+addEventListener('load', () => setTimeout(applyPath, 900));
 addEventListener('load', () => setTimeout(welcome, 700));
 
 window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, pull, push, drain, decode, welcome };

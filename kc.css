@@ -46,3 +46,16 @@ text.la.lap{font-weight:800}
 
 /* the live map goes on beyond the zone: no fade at the edges of its box (the territory map ended there) */
 #gE{display:none}
+/* the welcome window's steps, and the choice of order */
+#kcW section{display:grid;gap:12px}
+#kcW section[hidden]{display:none}
+#kcW .kwstep{font:700 12px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
+#kcW .kword{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+#kcW .kword legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#kcW label.kwo{display:flex;flex-wrap:nowrap;margin:0;min-height:0;font-weight:400;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);cursor:pointer}
+#kcW .kwo:has(input:checked){border-color:var(--y);background:rgba(255,212,59,.12)}
+#kcW .kwo:focus-within{outline:2px solid var(--y);outline-offset:2px}
+#kcW .kwo input{margin:2px 0 0;width:20px;height:20px;accent-color:#ffd43b;flex:none}
+#kcW .kwo span{display:grid;gap:3px}
+#kcW .kwo b{font-size:16px}
+#kcW .kwo small{color:var(--mut);font-size:14px;line-height:1.35}

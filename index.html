@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='88ad2cf529'</script>
+<script>window.KC_V='0dd80afebc'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1124,7 +1124,7 @@ function chooseType(i){const c=getCard(i);if(c.k<KMAX)return{ty:'find',scope:'fr
 const aggOn=()=>P.set.path==='agg'&&HUBS.length>0,curHub=()=>Math.min(HUBS.length-1,Math.max(0,P.set.hub|0));
 const axeOn=()=>P.set.path==='axe'&&AXES.length>0,curAxe=()=>Math.min(AXES.length-1,Math.max(0,P.set.axe|0)),axLab=a=>(/^A/.test(a.n)?"l'":'la ')+a.n,axParts=a=>{const A=AXES[a],o=[];for(const side of A.cut?[A.ids.slice(0,A.cut),A.ids.slice(A.cut)]:[A.ids]){const k=Math.ceil(side.length/8);for(let j=0;j<k;j++)o.push(side.slice(Math.round(j*side.length/k),Math.round((j+1)*side.length/k)))}return o};
 /* where the new communes come from, in order: along the current axis then the next ones, or packet after packet */
-function sources(){if(!axeOn())return pkOrder().map(k=>({ids:PK[k].ids,pk:k}));const o=[];for(let n=0;n<AXES.length;n++){const a=(curAxe()+n)%AXES.length;axParts(a).forEach(ids=>o.push({ids,ax:a}))}return o.concat(PK.map((p,k)=>({ids:p.ids,pk:k})).filter(q=>PK[q.pk].L>0))}
+function sources(){if(typeof KLringSrc==='function'){const r=KLringSrc();if(r)return r}if(!axeOn())return pkOrder().map(k=>({ids:PK[k].ids,pk:k}));const o=[];for(let n=0;n<AXES.length;n++){const a=(curAxe()+n)%AXES.length;axParts(a).forEach(ids=>o.push({ids,ax:a}))}return o.concat(PK.map((p,k)=>({ids:p.ids,pk:k})).filter(q=>PK[q.pk].L>0))}
 function pkOrder(){if(!aggOn())return PK.map((p,k)=>k).filter(k=>PK[k].L>0);const o=[];for(let n=0;n<HUBS.length;n++)o.push(...HUBS[(curHub()+n)%HUBS.length].pk);return o}
 function newGroups(N){const out=[],seen=new Set();let n=0;if(N<=0)return out;const add=(g,q)=>{g.pk=q.pk;g.ax=q.ax;g.forEach(i=>seen.add(i));out.push(g)};for(const q of sources()){const g=q.ids.filter(i=>!P.cards[C[i].c]&&!seen.has(i));if(!g.length)continue;if(n&&n+g.length>N+1){if(N-n>=3)add(g.slice(0,N-n),q);break}add(g.length>N+2?g.slice(0,N):g,q);n+=out[out.length-1].length;if(n>=N-1)break}return out}
 function padGroup(g){if(g.length>=5)return g;const L=C[g[0]].L,m={x:g.reduce((s,i)=>s+C[i].x,0)/g.length,y:g.reduce((s,i)=>s+C[i].y,0)/g.length};
@@ -1224,11 +1224,11 @@ function renderHome(){const k=counts(),p=plan();
  if(axeOn()){let a=curAxe(),n=0;while(n<AXES.length&&AXES[a].ids.every(i=>getCard(i))){a=(a+1)%AXES.length;n++}if(n&&n<AXES.length){P.set.axe=a;P.set.ts=now();rem.dirtyM=true;saveLocal();flushSoon()}}
  const axe=axeOn(),axs=axe?AXES.map((a,n)=>{let l=0,m=0;for(const i of a.ids){const c=getCard(i);if(c){l++;if(c.S>=SOLID)m++}}const t=a.ids.length,cur=n===curAxe();
   return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(a.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="sub">'+esc(a.sub)+' · '+a.km+' km dans le territoire</div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-apk="'+n+'">Voir les tronçons</button>'+(cur?'':'<button data-axe="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
- const tabs=HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe)+'">Par taille</button><button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div><p class="sub" style="margin:0 0 8px">'+(axe?'Les nouvelles communes de tes manches suivent l\'axe en cours, tronçon après tronçon.':agg?'Les nouvelles communes de tes manches viennent de l\'agglomération en cours, de la plus proche de la ville à la plus lointaine.':'Les nouvelles communes de tes manches viennent des plus peuplées d\'abord.')+'</p>':'';
+ const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div><p class="sub" style="margin:0 0 8px">'+(ring?'Les nouvelles communes de tes manches viennent des plus proches de ta commune d\'abord, puis de plus en plus loin, toutes tailles mêlées.':axe?'Les nouvelles communes de tes manches suivent l\'axe en cours, tronçon après tronçon.':agg?'Les nouvelles communes de tes manches viennent de l\'agglomération en cours, de la plus proche de la ville à la plus lointaine.':'Les nouvelles communes de tes manches viennent des plus peuplées d\'abord.')+'</p>':'';
  const pool=filtered().length,hint=pKnown&&!PERSO.places.length?'<div class="hintP"><span>Temps de trajet : ajoute tes lieux (maison, travail…) pour les voir sur chaque fiche.</span><button id="addPl">Ajouter un lieu</button></div>':'';
  homeEl.innerHTML='<div class="hp" data-pg="play">'+PZ.homeTop(k)+'</div><div class="hp" data-pg="modes">'
  +'<h2>Modes de jeu</h2><p class="sub" style="margin:-4px 0 8px">Sélection : '+pl(pool,'commune')+'. <button id="cfgBtn" class="mini">Modifier</button></p><div class="modes"><button data-mode="trouve">Trouve la commune</button><button data-mode="tel">Au téléphone</button><button data-mode="qcm">Quelle commune ?</button><button data-mode="ecris">Écris le nom</button><button data-mode="temps">Temps de trajet</button><button data-mode="dept">Quel département ?</button><button data-mode="chrono">Défi 60 secondes'+(P.best.c60?' · record '+P.best.c60:'')+'</button><button data-mode="remplis">Remplis la carte</button><button data-mode="explore">Explorer la carte</button></div>'
- +PZ.modesFoot()+hint+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(axe?axs:agg?hubs:lv)
+ +PZ.modesFoot()+hint+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(ring?KLringList():axe?axs:agg?hubs:lv)
  +'<h2>Révisions des 7 prochains jours</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
  +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques · progression par type de question</button></div></div></div>';
  {const it=k=>'<span><i style="background:var('+STV[k]+')"></i>'+STN[k]+'</span>';$('#legend').innerHTML='<div>'+STO.slice(0,4).map(it).join('')+'</div><div>'+STO.slice(4).map(it).join('')+'<span id="legCh" hidden><i class="chl"></i>chantier</span><button type="button" class="lq" aria-label="Que veulent dire ces couleurs ?">?</button></div>'}
@@ -1942,9 +1942,6 @@ function KLcompose(t){const L=G.live;if(!t.cv){t.cv=document.createElement('canv
  if(V_)for(const k of['loc','min','sec','main2','main1','mw']){const st=KLRW[k][z];if(!st)continue;const[w,cas]=st,[fill,edge]=KLRCOL[k];
   for(const ramp of[true,false]){const P=V_['r:'+k+(ramp?'*':'')];if(!P)continue;const ww=w*(ramp?.6:1);
    if(cas){c.strokeStyle=edge;c.lineWidth=2*(ww+cas);c.stroke(P)}c.strokeStyle=cas?fill:edge;c.lineWidth=2*ww;c.stroke(P)}}
- // outside the zone: a light veil; then its outline
- map();const out=new Path2D();out.rect(gx-1,gy-1,T+2,T+2);out.addPath(KLzo);c.fillStyle='rgba(255,255,255,.34)';c.fill(out,'evenodd');
- c.strokeStyle='rgba(36,36,60,.62)';c.lineWidth=2.2/s;c.stroke(KLzo);
  t.ok=true;t.full=t.vs!==0&&t.ss!==0}
 /* the pictures still to make or to remake: the wanted level first, from the middle of the view; a few milliseconds per frame */
 function KLqueue(){if(KLqT)return;KLqT=requestAnimationFrame(()=>{KLqT=0;const t0=performance.now(),todo=[...KLT.values()].filter(t=>t.dirty);if(!todo.length)return;
@@ -2025,6 +2022,8 @@ async function KLeditTap(mx,my){if(!POLY)await needPoly();if(!KLE)return;const j
  else{KLE.add.add(o.c);fb(esc(o.n)+' sera ajoutée.')}
  drawSoon()}
 function KLeditDraw(k,d){if(!KLE)return;const r=rect(),m=300/1,x0=V.cx-r.width*V.s/2-m,x1=V.cx+r.width*V.s/2+m,y0=V.cy-r.height*V.s/2-m,y1=V.cy+r.height*V.s/2+m;
+ // the zone shows only here: a light veil around it, and its outline
+ {const out=new Path2D();out.rect(x0,y0,x1-x0,y1-y0);out.addPath(KLzo);c2.fillStyle='rgba(255,255,255,.4)';c2.fill(out,'evenodd');c2.strokeStyle='rgba(26,33,46,.85)';c2.lineWidth=2.2/k*d;c2.lineJoin='round';c2.stroke(KLzo)}
  const vis=KLE.out.filter(o=>o.x>x0&&o.x<x1&&o.y>y0&&o.y<y1),thin=vis.length<1200;c2.lineJoin='round';c2.lineWidth=1.2/k*d;
  for(const o of vis){const inn=KLeditIn(o),out=KLE.del.has(o.c);if(!inn&&!out&&!thin)continue;const p=KLop(o);
   if(inn){c2.fillStyle='rgba(30,150,85,.42)';c2.fill(p,'evenodd');c2.strokeStyle='rgba(15,100,55,.95)'}
@@ -2084,6 +2083,19 @@ function KLqDraw(k,d){if(!KLqOn()||!KLD)return;c2.lineJoin='round';
  if(KLq.all){c2.strokeStyle='rgba(45,40,90,.75)';c2.lineWidth=1.8/k*d;for(const t of KLD)if(!t.om)c2.stroke(t.p)}
  for(const[code,fill,line]of[[KLq.sel,'rgba(91,61,245,.10)','rgba(91,61,245,.85)'],[KLq.ok,'rgba(30,150,85,.34)','rgba(15,110,60,.95)'],[KLq.ko,'rgba(215,45,45,.30)','rgba(160,20,20,.95)']]){
   if(!code)continue;const t=KLdepT(code);if(!t)continue;c2.fillStyle=fill;c2.fill(t.p,'evenodd');c2.strokeStyle=line;c2.lineWidth=2.4/k*d;c2.stroke(t.p)}}
+/* the order « Par cercles »: the communes nearest home first, by bands of ten minutes of road, the most populous first in each band */
+const KLringOk=()=>!!(KLhome&&Array.isArray(KLhome.t)&&KLhome.t.length===C.length);
+const KLringOn=()=>P&&P.set&&P.set.path==='ring'&&KLringOk();
+function KLringSrc(){if(!KLringOn())return null;const t=KLhome.t,ids=C.map((c,i)=>i).sort((a,b)=>Math.floor(t[a]/10)-Math.floor(t[b]/10)||C[b].p-C[a].p),o=[];
+ for(let k=0;k<ids.length;k+=6){const g=ids.slice(k,k+6);o.push({ids:g,pk:C[g[0]].k})}return o}
+function KLringList(){if(!KLringOk())return'';const t=KLhome.t,B=new Map();
+ for(let i=0;i<C.length;i++){const b=t[i]>=9999?999:t[i]>=180?180:Math.floor(t[i]/15)*15;if(!B.has(b))B.set(b,{t:0,l:0,m:0});const x=B.get(b);x.t++;const c=getCard(i);if(c){x.l++;if(c.S>=SOLID)x.m++}}
+ const keys=[...B.keys()].sort((a,b)=>a-b),cur=keys.find(b=>B.get(b).l<B.get(b).t);
+ return keys.map(b=>{const x=B.get(b),hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:''),lab=b===999?'Outre-mer':b===180?'Plus de 3 h':b===0?'Moins de 15 min':'De '+hm(b)+' à '+hm(b+15),on=b===cur;
+  return'<div class="lv'+(on?' cur':'')+'"><div class="lt"><b>'+lab+(on?' · en cours':'')+'</b><span class="sub">'+x.l+' / '+x.t+'</span></div><div class="lb"><i style="width:'+(x.l/x.t*100)+'%"></i><i class="m" style="width:'+(x.m/x.t*100)+'%"></i></div></div>'}).join('')}
+/* the order chosen in the welcome window, set once the game has the player's progress */
+window.KLringSrcT=()=>KLringSrc()||[];   // for the tests
+window.KLsetPath=v=>{if(!P||!P.set||!['lvl','ring','agg'].includes(v))return false;if(v==='ring'&&!KLringOk())v='lvl';P.set.path=v;P.set.ts=now();rem.dirtyM=true;dirty();try{if(app.dataset.view==='home')renderHome()}catch(e){}return true};
 /* the overseas départements of the zone, each in its box at sea: a frame, its name, its outline (its communes are drawn by the game on top) */
 function KLinsets(k,ox,oy,d){const I=G.live.insets;if(!I||!I.length)return;
  for(const i of I){c2.setTransform(k,0,0,k,ox,oy);const p=new Path2D();p.roundRect?p.roundRect(i.x,i.y,i.w,i.h,40):p.rect(i.x,i.y,i.w,i.h);
