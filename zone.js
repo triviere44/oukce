@@ -1,0 +1,255 @@
+/* Oukcé: a play zone anywhere in France, built on the phone from the department files (france/out) and the IGN drive-time zones.
+   KZ.build(opts) gives the same data as the game.json of Patelin (communes, packets, agglomerations, landmarks…), plus `live`
+   (the origin of the map units, its extent, the department outlines for the tints) and the drive times from home.
+   The rules are those of quiz3/prep.py, written for any zone. Runs in the page and in node (tests). */
+(function (root) {
+'use strict';
+const W = 262144, Q = 4;
+const DIRS = ["à l'est", 'au nord-est', 'au nord', 'au nord-ouest', "à l'ouest", 'au sud-ouest', 'au sud', 'au sud-est'];
+const direction = (fx, fy, tx, ty) => DIRS[Math.floor((((Math.atan2(-(ty - fy), tx - fx) * 180 / Math.PI) % 360 + 360 + 22.5) % 360) / 45)];
+const de = n => n.startsWith('Le ') ? 'du ' + n.slice(3) : n.startsWith('Les ') ? 'des ' + n.slice(4) : /^[AEÉÈÊIÎOÔUYH]/.test(n) ? "d'" + n : 'de ' + n;
+const lvl = p => p >= 5000 ? 1 : p >= 2000 ? 2 : p >= 1000 ? 3 : p >= 500 ? 4 : 5;
+const px = (lon, lat) => { const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180; return [(lon + 180) / 360 * W, (1 - Math.asinh(Math.tan(la)) / Math.PI) / 2 * W]; };
+const kmPerUnit = y => 40075.017 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * y / W)))) / W;
+const depOf = code => code.startsWith('97') ? code.slice(0, 3) : code.slice(0, 2);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* rings of a commune: [[x0,y0,dx,dy,...]] at 1/Q unit -> arrays of absolute points (world units) */
+function ringsAbs(enc) { return enc.map(f => { const out = []; let x = f[0], y = f[1]; out.push([x, y]); for (let k = 2; k < f.length; k += 2) { x += f[k]; y += f[k + 1]; out.push([x, y]); } return out; }); }
+function pathOf(rings, ox, oy) { // SVG path in game units, quarters kept as decimals
+  let d = '';
+  for (const r of rings) {
+    let px0 = r[0][0], py0 = r[0][1];
+    d += 'M' + +((px0 / Q - ox).toFixed(2)) + ' ' + +((py0 / Q - oy).toFixed(2));
+    for (let k = 1; k < r.length; k++) { const [x, y] = r[k]; d += 'l' + +((x - px0) / Q).toFixed(2) + ' ' + +((y - py0) / Q).toFixed(2); px0 = x; py0 = y; }
+    d += 'z';
+  }
+  return d;
+}
+/* outline of a set of communes: the borders they share are identical (simplified together), so an edge that
+   appears in both directions is inside; what is left, chained, is the outline */
+function outline(ringLists, ox, oy) {
+  const edges = new Map(), key = (a, b) => a[0] + ',' + a[1] + '>' + b[0] + ',' + b[1];
+  for (const rings of ringLists) for (const r of rings) for (let k = 0; k < r.length; k++) {
+    const a = r[k], b = r[(k + 1) % r.length]; if (a[0] === b[0] && a[1] === b[1]) continue;
+    const back = key(b, a); if (edges.has(back)) edges.delete(back); else edges.set(key(a, b), [a, b]);
+  }
+  const from = new Map(); for (const [k, e] of edges) { const s = e[0][0] + ',' + e[0][1]; if (!from.has(s)) from.set(s, []); from.get(s).push(k); }
+  const used = new Set(), out = [];
+  for (const [k0, e0] of edges) {
+    if (used.has(k0)) continue;
+    const ring = [e0[0]]; let k = k0, e = e0, n = 0;
+    while (k && !used.has(k) && n++ < 1e6) {
+      used.add(k); ring.push(e[1]);
+      const nx = (from.get(e[1][0] + ',' + e[1][1]) || []).find(x => !used.has(x)); k = nx; e = nx && edges.get(nx);
+    }
+    if (ring.length > 3) out.push(ring.slice(0, -1));
+  }
+  return { rings: out, d: pathOf(out, ox, oy) };
+}
+function inPoly(x, y, poly) { // poly: [[x,y],...] world units, even-odd over rings
+  let c = false;
+  for (const r of poly) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+/* capacity k-means (prep.py `cluster`): groups of at most `cap` nearby communes */
+function cluster(ids, P, cap = 8, seed = 7) {
+  const n = ids.length, k = Math.ceil(n / cap);
+  if (k <= 1) return [ids.slice()];
+  const X = ids.map(i => [P[i].x, P[i].y]), r = rng(seed); let best = null;
+  for (let trial = 0; trial < 8; trial++) {
+    let cen = [X[Math.floor(r() * n)]];
+    while (cen.length < k) {
+      const d = X.map(p => Math.min(...cen.map(c => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2))), s = d.reduce((a, b) => a + b, 0);
+      let t = r() * s, q = 0; while (q < n - 1 && (t -= d[q]) > 0) q++; cen.push(X[q]);
+    }
+    let lab = new Array(n).fill(-1);
+    for (let it = 0; it < 20; it++) {
+      const D = X.map(p => cen.map(c => Math.hypot(p[0] - c[0], p[1] - c[1])));
+      const order = [...Array(n).keys()].sort((a, b) => { const sa = D[a].slice().sort((u, v) => u - v), sb = D[b].slice().sort((u, v) => u - v); return (sb[1] - sb[0]) - (sa[1] - sa[0]); });
+      lab = new Array(n).fill(-1); const load = new Array(k).fill(0);
+      for (const p of order) { const cs = [...Array(k).keys()].sort((a, b) => D[p][a] - D[p][b]); for (const c of cs) if (load[c] < cap) { lab[p] = c; load[c]++; break; } }
+      cen = cen.map((c, j) => { const m = X.filter((_, q) => lab[q] === j); return m.length ? [m.reduce((a, b) => a + b[0], 0) / m.length, m.reduce((a, b) => a + b[1], 0) / m.length] : c; });
+    }
+    const cost = X.reduce((a, p, q) => a + Math.hypot(p[0] - cen[lab[q]][0], p[1] - cen[lab[q]][1]), 0);
+    if (!best || cost < best[0]) best = [cost, lab.slice()];
+  }
+  const groups = [];
+  for (let c = 0; c < k; c++) { const g = ids.filter((_, q) => best[1][q] === c); if (g.length) groups.push(g); }
+  return groups;
+}
+
+/* the drive times from home: IGN isochrones every 10 minutes up to `max`, a commune takes the middle of its band */
+async function homeTimes(lon, lat, fetchIso, max = 180, onStep) {
+  const steps = []; for (let m = 10; m <= max; m += 10) steps.push(m);
+  const polys = new Array(steps.length); let done = 0, next = 0;
+  async function worker() {
+    while (next < steps.length) {
+      const k = next++, g = await fetchIso(lon, lat, steps[k] * 60);
+      const rings = g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
+      polys[k] = rings.map(r => r.map(([a, b]) => px(a, b)));
+      if (onStep) onStep(++done, steps.length);
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  const box = polys[polys.length - 1].flat().reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
+  const far = polys[polys.length - 1];
+  return { box, far, minutes(x, y) { for (let k = 0; k < steps.length; k++) if (inPoly(x, y, polys[k])) return Math.max(1, steps[k] - 5); return null; } };
+}
+
+/* opts: {home: insee, index, loadDep: d => Promise<dep json>, fetchIso: (lon,lat,seconds) => Promise<geometry>,
+          rings: [[minutes, minimum population], ...], onStep} */
+async function build(opts) {
+  const rings = opts.rings || [[60, 0], [120, 2000], [180, 10000]];
+  const maxMin = Math.max(...rings.map(r => r[0]));
+  const say = opts.onStep || (() => {});
+  const deps = {}; const getDep = async d => deps[d] || (deps[d] = await opts.loadDep(d));
+  const hd = await getDep(depOf(opts.home)), hrow = hd.c.find(r => r[0] === opts.home);
+  if (!hrow) throw new Error('commune inconnue : ' + opts.home);
+  const [hx, hy] = [hrow[3], hrow[4]];
+  const hlon = hx / W * 360 - 180, hlat = Math.atan(Math.sinh(Math.PI * (1 - 2 * hy / W))) * 180 / Math.PI;
+  // drive times from home: kept per commune of departure (on the phone, and shared between players when signed in),
+  // else computed from 18 IGN zones up to 3 h, once
+  const KM = kmPerUnit(hy), pad = 40 / KM, known = new Set(opts.index.deps.map(d => d.d));
+  let T = null;
+  try { T = opts.getTimes ? await opts.getTimes(opts.home) : null; } catch (e) { T = null; }
+  const valid = t => t && t.v === 1 && Array.isArray(t.deps) && t.deps.length && t.deps.every(d => known.has(d)) && t.m && typeof t.m === 'object' &&
+    Object.values(t.m).every(v => typeof v === 'number' && v >= 1 && v <= 180);
+  if (!valid(T)) {
+    say('trajets', 0);
+    const HT = await homeTimes(hlon, hlat, opts.fetchIso, 180, (a, b) => say('trajets', a / b));
+    // a department is needed when the longest drive zone touches the box of its towns
+    const touches = b => HT.far.some(r => r.some(([x, y]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) ||
+      [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]].some(([x, y]) => inPoly(x, y, HT.far));
+    const deps0 = opts.index.deps.filter(d => d.box[0] < HT.box[2] && d.box[2] > HT.box[0] && d.box[1] < HT.box[3] && d.box[3] > HT.box[1] && touches(d.box)).map(d => d.d);
+    if (!deps0.includes(hd.d)) deps0.push(hd.d);
+    const m = {}; let nd0 = 0;
+    for (const d of deps0) { const dd = await getDep(d); for (const r of dd.c) { const v = HT.minutes(r[3], r[4]); if (v != null) m[r[0]] = v; } say('communes', ++nd0 / deps0.length); }
+    m[opts.home] = 1;
+    T = { v: 1, max: 180, deps: deps0, m };
+    if (opts.putTimes) try { await opts.putTimes(opts.home, T); } catch (e) {}
+  }
+  const want = T.deps.slice();
+  let nd = 0; for (const d of want) { await getDep(d); say('communes', ++nd / want.length); }
+  const all = []; // every commune of the loaded departments
+  for (const d of want) for (const r of deps[d].c) all.push({ c: r[0], n: r[1], p: r[2], X: r[3], Y: r[4], st: r[5], nbc: r[7], d: deps[d].n, dc: d, m: T.m[r[0]] == null ? null : T.m[r[0]] });
+  const byCode = new Map(all.map(a => [a.c, a]));
+  const inZone = a => a.c === opts.home || (a.m != null && rings.some(([mm, pp]) => a.m <= mm && a.p >= pp));
+  const Z = all.filter(inZone).sort((a, b) => a.dc.localeCompare(b.dc) || a.c.localeCompare(b.c));
+  if (Z.length < 10) throw new Error('zone trop petite');
+  // map units: world pixels at zoom 10 minus an origin on the grid of the zoom-8 tiles, so IGN tiles fall on round numbers
+  const xs = Z.map(a => a.X), ys = Z.map(a => a.Y), mx0 = Math.min(...xs), my0 = Math.min(...ys), mx1 = Math.max(...xs), my1 = Math.max(...ys);
+  const ox = Math.floor((mx0 - 2 * pad) / 1024) * 1024, oy = Math.floor((my0 - 2 * pad) / 1024) * 1024;
+  const ext = Math.ceil((Math.max(mx1 - ox, my1 - oy) + 2 * pad) / 1024) * 1024;
+  const idx = new Map(Z.map((a, i) => [a.c, i]));
+  const C = Z.map(a => ({ c: a.c, n: a.n, d: a.d, p: a.p, t: a.m != null && a.m <= rings[0][0] ? 1 : 2, L: lvl(a.p), x: +(a.X - ox).toFixed(1), y: +(a.Y - oy).toFixed(1),
+    nb: a.nbc.filter(k => idx.has(k)).map(k => idx.get(k)) }));
+  const N = C.length, kmi = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) * KM;
+  const cnt = {}; for (const c of C) cnt[c.n] = (cnt[c.n] || 0) + 1;
+  const sh = c => c.n + (cnt[c.n] > 1 ? ' (' + c.d + ')' : '');
+  // landmarks outside the zone: towns near it (prep.py rules)
+  let out = all.filter(a => !idx.has(a.c) && a.p >= 2000).map(a => ({ n: a.n, p: a.p, x: +(a.X - ox).toFixed(1), y: +(a.Y - oy).toFixed(1) }));
+  for (const a of out) a.dm = Math.min(...C.map(c => kmi(a, c)));
+  out = out.filter(a => (a.p >= 20000 && a.dm < 80) || (a.p >= 5000 && a.dm < 40) || (a.p >= 2000 && a.dm < 15)).sort((a, b) => b.p - a.p);
+  const kept = []; for (const a of out) if (!kept.some(b => kmi(a, b) < 8)) kept.push(a); out = kept;
+  // positions: « juste au nord de… », « entre A et B », « à 12 km à l'est de… »
+  const allpts = C.map(c => [c.p, c.x, c.y]).concat(out.map(a => [a.p, a.x, a.y]));
+  const sub = C.map(c => allpts.some(([p, x, y]) => p >= 10000 && p >= 2 * c.p && Math.hypot(x - c.x, y - c.y) * KM < 10));
+  const pen = p => p >= 5000 ? 0 : p >= 2000 ? .25 : .6;
+  const bigTowns = C.map((d, j) => [j, d]).filter(([j, d]) => d.p >= 1000 && !sub[j]);
+  C.forEach((c, i) => {
+    const L = c.L, mi = L === 1 ? Math.max(10000, .25 * c.p) : L === 2 ? 5000 : L === 3 ? 2000 : 1000, mo = L === 1 ? mi : L === 2 ? 5000 : 2000;
+    const A = bigTowns.filter(([j, d]) => j !== i && d.p >= mi).map(([j, d]) => [sh(d), d.x, d.y, d.p, j]).concat(out.map((a, j) => [a.n, a.x, a.y, a.p, -(j + 1)]).filter(a => a[3] >= mo));
+    const D = A.map(([n, x, y, p, r]) => [Math.hypot(x - c.x, y - c.y) * KM, n, x, y, p, r]).sort((a, b) => a[0] - b[0]);
+    if (!D.length) { c.pos = 'dans ' + c.d; c.pr = []; return; }
+    const nbset = new Set(c.nb), adj = D.filter(a => (a[5] >= 0 && nbset.has(a[5])) || a[0] <= 3.5), big = adj.filter(a => a[4] >= 2000);
+    let best = null; const near = D.filter(a => a[0] <= 30).slice(0, 8);
+    for (let u = 0; u < near.length; u++) for (let v = u + 1; v < near.length; v++) {
+      const a = near[u], b = near[v], ab = Math.hypot(b[2] - a[2], b[3] - a[3]) * KM;
+      if (ab > 40 || ab < 4) continue;
+      const t = ((c.x - a[2]) * (b[2] - a[2]) + (c.y - a[3]) * (b[3] - a[3])) / ((ab / KM) ** 2);
+      if (t < .2 || t > .8) continue;
+      const qx = a[2] + t * (b[2] - a[2]), qy = a[3] + t * (b[3] - a[3]);
+      if (Math.hypot(c.x - qx, c.y - qy) * KM > .25 * ab) continue;
+      const cost = ab * (1 + pen(a[4]) + pen(b[4])); if (!best || cost < best[0]) best = [cost, a, b];
+    }
+    const just = a => { c.pos = 'juste ' + direction(a[2], a[3], c.x, c.y) + ' ' + de(a[1]); c.pr = [a[5]]; };
+    if (best && D[0][0] <= .6 * Math.min(best[1][0], best[2][0]) && D[0][4] >= 2000) best = null;
+    if (big.length) just(big[0]);
+    else if (best) { let [, a, b] = best; if (b[4] > a[4]) [a, b] = [b, a]; c.pos = 'entre ' + a[1] + ' et ' + b[1]; c.pr = [a[5], b[5]]; }
+    else if (adj.length) just(adj[0]);
+    else { const a = D.reduce((m, a) => (a[0] * (a[4] >= 5000 ? 1 : a[4] >= 2000 ? 1.3 : 1.6) < m[0] * (m[4] >= 5000 ? 1 : m[4] >= 2000 ? 1.3 : 1.6) ? a : m));
+      c.pos = 'à ' + Math.max(1, Math.round(a[0])) + ' km ' + direction(a[2], a[3], c.x, c.y) + ' ' + de(a[1]); c.pr = [a[5]]; }
+  });
+  // drive times from home, for the « minutes de trajet » questions and the order of the packets
+  const TT = Z.map(a => a.m == null ? Math.round(Math.hypot(a.X - hx, a.Y - hy) * KM * 1.1) : a.m);
+  // packets by level, nearest first
+  const packets = [];
+  for (let L = 1; L <= 5; L++) {
+    const ids = C.map((c, i) => i).filter(i => C[i].L === L); if (!ids.length) continue;
+    const ps = cluster(ids, C).sort((a, b) => a.reduce((s, i) => s + TT[i], 0) / a.length - b.reduce((s, i) => s + TT[i], 0) / b.length);
+    for (const p of ps) { const q = p.slice().sort((a, b) => C[b].p - C[a].p); packets.push({ L, n: C[q[0]].n, ids: q }); }
+  }
+  packets.forEach((p, k) => p.ids.forEach(i => { C[i].k = k; }));
+  // agglomerations: a town and the communes closest to it (straight line, road estimate 1.1 min per km)
+  const order = C.map((c, i) => i).sort((a, b) => C[b].p - C[a].p); let hubs = [];
+  for (const i of order) { if (sub[i]) continue; if (C[i].p >= 5000 || (C[i].p >= 2000 && hubs.every(h => kmi(C[i], C[h]) >= 15))) hubs.push(i); }
+  for (const i of order) if (C[i].p >= 1000 && !sub[i] && !hubs.includes(i) && hubs.every(h => kmi(C[i], C[h]) >= 24)) hubs.push(i);
+  if (!hubs.length) hubs = [order[0]];
+  let own = [];
+  for (let rnd = 0; rnd < 6; rnd++) {
+    own = C.map((c, i) => hubs.includes(i) ? hubs.indexOf(i) : hubs.reduce((b, h, k) => kmi(c, C[h]) < kmi(c, C[hubs[b]]) ? k : b, 0));
+    const size = hubs.map((_, k) => own.filter(o => o === k).length), small = new Set(hubs.map((_, k) => k).filter(k => size[k] < 6));
+    if (!small.size || small.size === hubs.length) break;
+    hubs = hubs.filter((_, k) => !small.has(k));
+  }
+  C.forEach((c, i) => { c.h = own[i]; c.ht = Math.max(1, Math.round(kmi(c, C[hubs[own[i]]]) * 1.1)); });
+  const hubOut = hubs.map((h, k) => {
+    const mem = C.map((c, i) => i).filter(i => own[i] === k);
+    const cl = (mem.length > 8 ? cluster(mem, C) : [mem]).sort((a, b) => (a.includes(h) ? 0 : 1) - (b.includes(h) ? 0 : 1) || a.reduce((s, i) => s + C[i].ht, 0) / a.length - b.reduce((s, i) => s + C[i].ht, 0) / b.length);
+    const pk = cl.map(q => {
+      const ids = q.slice().sort((a, b) => (a !== h) - (b !== h) || C[a].ht - C[b].ht || C[b].p - C[a].p);
+      const others = ids.filter(i => i !== h).map(i => C[i].ht), lo = others.length ? Math.min(...others) : 0, hi = Math.max(...ids.map(i => C[i].ht));
+      let subt;
+      if (ids.includes(h)) subt = 'la ville et ses abords';
+      else { const mx = ids.reduce((s, i) => s + C[i].x, 0) / ids.length, my = ids.reduce((s, i) => s + C[i].y, 0) / ids.length; subt = direction(C[h].x, C[h].y, mx, my) + ' · ' + (hi > lo ? lo + ' à ' + hi + ' min' : hi + ' min'); }
+      return { L: 0, h: k, n: sh(C[h]), sub: subt, ids };
+    });
+    return { i: h, n: sh(C[h]), tt: TT[h], pk };
+  });
+  const ho = hubOut.map((_, k) => k).sort((a, b) => hubOut[a].tt - hubOut[b].tt), remap = new Map(ho.map((k, n) => [k, n]));
+  C.forEach(c => { c.h = remap.get(c.h); });
+  const HUBS = [];
+  for (const k of ho) {
+    const hb = hubOut[k], ks = [];
+    for (const q of hb.pk) { q.h = remap.get(k); ks.push(packets.length); q.ids.forEach(i => { C[i].ka = packets.length; }); packets.push(q); }
+    HUBS.push({ i: hb.i, n: hb.n, tt: hb.tt, pk: ks });
+  }
+  // outlines: each commune, the zone, the departments (with tints that never touch the same colour)
+  const zr = Z.map(a => ringsAbs(deps[a.dc].s[a.c]));
+  const shapes = zr.map(r => pathOf(r, ox, oy));
+  const zo = outline(zr, ox, oy);
+  const dadj = {}; for (const a of all) for (const k of a.nbc) { const b = byCode.get(k); if (b && b.dc !== a.dc) { (dadj[a.dc] = dadj[a.dc] || new Set()).add(b.dc); } }
+  const dcol = {}, cnts = [0, 0, 0, 0, 0, 0];
+  for (const d of want.slice().sort((a, b) => deps[b].c.length - deps[a].c.length)) {
+    const used = new Set([...(dadj[d] || [])].map(e => dcol[e]).filter(v => v != null));
+    const k = [0, 1, 2, 3, 4, 5].filter(k => !used.has(k)).sort((a, b) => cnts[a] - cnts[b] || a - b)[0] ?? 0; dcol[d] = k; cnts[k]++;
+  }
+  // tints only for the departments seen around the zone
+  const zb = [ox, oy, ox + ext, oy + ext], seen = want.filter(d => { const b = opts.index.deps.find(x => x.d === d).box; return b[0] - pad < zb[2] && b[2] + pad > zb[0] && b[1] - pad < zb[3] && b[3] + pad > zb[1]; });
+  const dt = seen.map(d => ({ d, n: deps[d].n, k: dcol[d], s: outline(deps[d].c.map(r => ringsAbs(deps[d].s[r[0]])), ox, oy).d }));
+  const dl = [...new Set(C.map(c => c.d))].map(n => { const m = C.filter(c => c.d === n); return { n, x: Math.round(m.reduce((s, c) => s + c.x, 0) / m.length), y: Math.round(m.reduce((s, c) => s + c.y, 0) / m.length) }; });
+  const bx = Math.floor(Math.min(...C.map(c => c.x))), by = Math.floor(Math.min(...C.map(c => c.y)));
+  const G = { communes: C, packets, hubs: HUBS, anchors: out.map(a => ({ n: a.n, p: a.p, x: a.x, y: a.y })), dl, axes: [], tiles: {},
+    box: [bx, by, Math.ceil(Math.max(...C.map(c => c.x))) - bx, Math.ceil(Math.max(...C.map(c => c.y))) - by], kmu: +KM.toFixed(5), out: zo.d,
+    live: { ox, oy, ext, dt, home: opts.home, rings } };
+  const home = { id: 'dom', n: 'Domicile', x: +(hx - ox).toFixed(1), y: +(hy - oy).toFixed(1), on: 1, t: TT, tk: C[0].c + '-' + C[N - 1].c + '-' + N };
+  return { G, shapes, home };
+}
+
+const KZ = { build, homeTimes, cluster, outline, px, kmPerUnit, depOf };
+if (typeof module !== 'undefined' && module.exports) module.exports = KZ; else root.KZ = KZ;
+})(typeof window !== 'undefined' ? window : globalThis);

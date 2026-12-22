@@ -1,0 +1,525 @@
+/* Oukcé: what the game needs outside Claude. Loaded before the game.
+   - a small Supabase client: sign-in with a code sent by e-mail, and the kc_* functions of supabase/setup.sql;
+   - window.claude.use('db' | 'user'): the calls of Claude's store that the game makes, so the game itself is unchanged;
+   - every write waits in a queue kept on the phone until the network answers: one plays offline and nothing is lost;
+   - the « Compte et sauvegarde » window, the import of a progression, the install button, the service worker. */
+(() => {
+'use strict';
+const CF = window.KC_CONF || {}, BASE = String(CF.url || '').replace(/\/+$/, ''), KEY = String(CF.key || '');
+const ON = !!(BASE && KEY);
+const LSS = 'kcAuth1', LSQ = 'kcQueue1', LSW = 'kcWipe1', LSI = 'kcImport1';
+const GAME_KEYS = ['tplParcours1', 'tplSess1', 'tplQuizCfg', 'tplPatelin1', 'tplPerso1', 'tplPT1', 'tplQuiz1'];
+const IMPORT_KEYS = ['tplParcours1', 'tplQuizCfg', 'tplPatelin1', 'tplPerso1'];
+const ls = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- before the game reads its saved state: a sign-out or an import asked for on the last visit ---------- */
+try {
+  if (localStorage.getItem(LSW)) { for (const k of GAME_KEYS) localStorage.removeItem(k); localStorage.removeItem(LSW); localStorage.removeItem(LSQ); }
+  const imp = ls.get(LSI);
+  if (imp && imp.d) {
+    for (const k of GAME_KEYS) localStorage.removeItem(k);
+    for (const k of IMPORT_KEYS) if (typeof imp.d[k] === 'string') localStorage.setItem(k, imp.d[k]);
+    localStorage.removeItem(LSI);
+    window.KC_IMPORTED = true;
+  }
+} catch (e) {}
+
+/* ---------- the server ---------- */
+class KErr extends Error { constructor(m, status, code) { super(m); this.status = status; this.code = code; } }
+async function call(path, body, bearer, keepalive) {
+  const h = { apikey: KEY, 'Content-Type': 'application/json' };
+  if (bearer) h.Authorization = 'Bearer ' + bearer;
+  let r;
+  try { r = await fetch(BASE + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}), cache: 'no-store', keepalive: !!keepalive }); }
+  catch (e) { throw new KErr('network', 0, 'network'); }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+  if (!r.ok) throw new KErr(String((j && (j.msg || j.message || j.error_description || j.error)) || 'HTTP ' + r.status), r.status, String((j && (j.error_code || j.code)) || ''));
+  return j;
+}
+
+/* the session: {at: access token, rt: refresh token, exp: seconds, id, email} */
+let S = ON ? ls.get(LSS) : null;
+if (S && !(S.at && S.rt && S.id)) S = null;
+let lost = false;
+function setS(j) {
+  S = { at: j.access_token, rt: j.refresh_token, exp: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
+        id: (j.user && j.user.id) || (S && S.id), email: (j.user && j.user.email) || (S && S.email) || '' };
+  ls.set(LSS, S); lost = false;
+}
+let refP = null;
+function fresh() {
+  const s2 = ls.get(LSS); if (s2 && S && s2.id === S.id && s2.at !== S.at && s2.at !== S.bad && s2.exp > S.exp) S = s2;   // another tab renewed it
+  if (!S || lost) return Promise.reject(new KErr('signed out', 401, 'signed_out'));
+  if (S.exp * 1000 - 60000 > Date.now()) return Promise.resolve(S.at);
+  return refP || (refP = call('/auth/v1/token?grant_type=refresh_token', { refresh_token: S.rt })
+    .then(j => { setS(j); return S.at; }, e => { if (e.status >= 400 && e.status < 500) { lost = true; paint(); } throw e; })
+    .finally(() => { refP = null; }));
+}
+async function rpc(fn, args, keepalive) {
+  let at = await fresh();
+  try { return await call('/rest/v1/rpc/' + fn, args, at, keepalive); }
+  catch (e) { if (e.status !== 401 || !S) throw e; S.bad = S.at; S.exp = 0; at = await fresh(); return call('/rest/v1/rpc/' + fn, args, at, keepalive); }
+}
+
+/* ---------- the queue of writes ---------- */
+let Q = ls.get(LSQ);
+if (!Q || !S || Q.id !== S.id || typeof Q.it !== 'object') Q = { id: S && S.id, it: {} };
+const saveQ = () => ls.set(LSQ, Q);
+const plain = o => o && typeof o === 'object' && !Array.isArray(o);
+const merge = (a, b) => { if (!plain(a) || !plain(b)) return b; const r = { ...a }; for (const k in b) r[k] = k in r ? merge(r[k], b[k]) : b[k]; return r; };
+function put(p, op, data) {
+  if (!S) return;
+  data = JSON.parse(JSON.stringify(data));
+  const cur = Q.it[p];
+  Q.it[p] = op === 'patch' && cur ? { op: cur.op, d: merge(cur.d, data) } : { op, d: data };
+  saveQ(); soon(300);
+}
+let busy = false, timer = 0, fails = 0, lastOk = 0, lastErr = '';
+const waiting = () => Object.keys(Q.it).length;
+function soon(ms) { clearTimeout(timer); timer = setTimeout(push, ms); }
+async function push() {
+  if (busy || !S || lost) return;
+  busy = true; let stop = false;
+  for (const p of Object.keys(Q.it)) {
+    const it = Q.it[p]; if (!it) continue;
+    const ka = document.visibilityState === 'hidden' && JSON.stringify(it.d).length < 60000;
+    try {
+      if (p === '@league') await rpc('kc_league_set', { p_data: it.d }, ka);
+      else await rpc(it.op === 'set' ? 'kc_set' : 'kc_patch', it.op === 'set' ? { p_path: p, p_data: it.d } : { p_path: p, p_patch: it.d }, ka);
+      if (Q.it[p] === it) delete Q.it[p];
+      saveQ(); fails = 0; lastOk = Date.now(); lastErr = '';
+    } catch (e) {
+      if (e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status)) {   // refused for good (too big, wrong): dropped, the rest goes on
+        if (Q.it[p] === it) delete Q.it[p];
+        saveQ(); lastErr = e.message;
+      } else { stop = true; fails++; }
+    }
+    if (stop) break;
+  }
+  busy = false; paint();
+  if (waiting() && !lost) soon(stop ? Math.min(120000, 2000 * 2 ** Math.min(fails, 6)) : 300);
+}
+function drain(ms) {
+  const end = Date.now() + ms;
+  return new Promise(res => { const f = () => { if (!waiting() || Date.now() > end || lost) return res(!waiting()); if (!busy) push(); setTimeout(f, 250); }; f(); });
+}
+
+/* ---------- reading: the game's own documents, and the league ---------- */
+const DOCS = ['cards', 'meta', 'perso', 'patelin'], META = Object.freeze({ fromCache: false, hasPendingWrites: false });
+const subs = {}, last = {}; let since = {}, pulled = false, pulling = null, lastPull = 0;
+const snap = (p, d) => ({ id: p, exists: d != null, data: () => (d == null ? undefined : JSON.parse(JSON.stringify(d))), metadata: META });
+function deliver(p, d) { last[p] = { d }; for (const f of (subs[p] || []).slice()) try { f(snap(p, d)); } catch (e) { console.error(e); } }
+function pull() {
+  if (!S || lost) return Promise.resolve();
+  return pulling || (pulling = (async () => {
+    try {
+      const rows = await rpc('kc_pull', { p_since: since });
+      const got = new Set();
+      for (const r of rows || []) { if (!DOCS.includes(r.path)) continue; got.add(r.path); since[r.path] = r.updated_at; deliver(r.path, r.data); }
+      if (!pulled) { pulled = true; for (const p of DOCS) if (!got.has(p)) deliver(p, null); }
+      lastPull = Date.now();
+    } catch (e) {}
+    pulling = null; paint();
+  })());
+}
+const lsubs = []; let lgKey = '', lastLg = 0, lgBusy = false;
+async function pullLeague(force) {
+  if (!S || lost || !lsubs.length || lgBusy) return;
+  lgBusy = true;
+  try {
+    const rows = (await rpc('kc_league', {})) || [];
+    lastLg = Date.now();
+    const key = JSON.stringify(rows);
+    if (force || key !== lgKey) {
+      lgKey = key;
+      const docs = rows.map(r => ({ id: String(r.uid), exists: true, data: () => JSON.parse(JSON.stringify(r.data)), metadata: META }));
+      const qs = { docs, size: docs.length, empty: !docs.length, metadata: META, docChanges: () => [] };
+      for (const f of lsubs.slice()) try { f(qs); } catch (e) { console.error(e); }
+    }
+  } catch (e) {}
+  lgBusy = false;
+}
+function tick() {
+  if (!S || lost || document.visibilityState !== 'visible') return;
+  if (Date.now() - lastPull > 55000) pull();
+  if (lsubs.length && Date.now() - lastLg > 115000) pullLeague();
+  if (waiting() && !busy) push();
+}
+setInterval(tick, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { lastPull = lastLg = 0; tick(); } });
+window.addEventListener('online', () => { lastPull = lastLg = 0; tick(); });
+
+/* ---------- what the game asks for: Claude's store, the same calls ---------- */
+function ref(p, path) {
+  return {
+    id: path.split('/').pop(), path,
+    get: async () => { await pull(); return snap(p, last[p] ? last[p].d : null); },
+    set: async d => put(p, 'set', d),
+    update: async d => put(p, 'patch', d),
+    delete: async () => {},
+    onSnapshot(next) {
+      if (p === '@league') return () => {};
+      (subs[p] || (subs[p] = [])).push(next);
+      if (last[p]) setTimeout(() => next(snap(p, last[p].d)), 0); else setTimeout(pull, 0);
+      return () => { const a = subs[p], i = a.indexOf(next); if (i >= 0) a.splice(i, 1); };
+    },
+    collection() { throw new TypeError('kelcoin: no subcollection'); },
+  };
+}
+const DB = Object.freeze({
+  doc(path) {
+    const m = /^data\/users\/([^/]+)\/(cards|meta|perso|patelin)$/.exec(path);
+    if (m && S && m[1] === S.id) return ref(m[2], path);
+    const l = /^league\/([^/]+)$/.exec(path);
+    if (l && S && l[1] === S.id) return ref('@league', path);
+    throw new TypeError('kelcoin: path not handled ' + path);
+  },
+  collection(path) {
+    if (path !== 'league') throw new TypeError('kelcoin: collection not handled ' + path);
+    return {
+      path,
+      onSnapshot(next) { lsubs.push(next); setTimeout(() => pullLeague(true), 0); return () => { const i = lsubs.indexOf(next); if (i >= 0) lsubs.splice(i, 1); }; },
+      doc: id => DB.doc('league/' + id),
+    };
+  },
+});
+const USER = Object.freeze({ id: async () => (S ? S.id : null), isOwner: async () => false, canEdit: async () => false, can: async () => !!S });
+if (!window.claude) window.claude = { use: n => Promise.resolve(ON && S ? (n === 'db' ? DB : n === 'user' ? USER : null) : null) };
+
+/* ---------- the « Compte et sauvegarde » window ---------- */
+let step = 'email', mail = '', cool = 0, coolT = 0, sure = '';
+const $ = s => document.querySelector(s);
+const say = id => (t, bad) => { const e = $(id); if (e) { e.textContent = t || ''; e.classList.toggle('bad', !!bad); } };
+const msg = say('#kcMsg'), imsg = say('#kcIM');
+function syncLine() {
+  if (!S) return '';
+  if (lost) return 'Connexion expirée : reconnecte-toi pour envoyer tes dernières réponses.';
+  const n = waiting();
+  if (n) return navigator.onLine ? 'Envoi de tes dernières réponses…' : 'Pas de réseau : tes dernières réponses partiront dès qu’il revient.';
+  if (lastErr) return 'Une partie n’a pas pu être enregistrée en ligne (' + lastErr + ').';
+  return pulled ? 'Ta progression est enregistrée en ligne.' : 'Connexion au serveur…';
+}
+function accHtml() {
+  if (!ON) return '<p class="sub">La sauvegarde en ligne arrive bientôt. En attendant, ta progression reste sur cet appareil : exporte-la de temps en temps.</p>';
+  if (S && !lost) return '<p>Connecté avec <b>' + esc(S.email || 'ton adresse') + '</b>.</p><p class="sub" id="kcSy">' + esc(syncLine()) + '</p>'
+    + '<div class="kcrow"><button type="button" id="kcOut">' + (sure === 'out' ? 'Me déconnecter quand même' : 'Se déconnecter') + '</button></div>'
+    + '<details class="kcdel"' + (sure === 'del' ? ' open' : '') + '><summary>Supprimer mon compte</summary><p class="sub">Ta progression en ligne et ta place dans la ligue seront effacées pour de bon, et celle de cet appareil aussi.</p>'
+    + '<button type="button" id="kcDel" class="kcdanger">' + (sure === 'del' ? 'Confirmer la suppression définitive' : 'Supprimer mon compte') + '</button></details>';
+  const intro = lost ? '<p class="sub">Ta connexion a expiré. Reconnecte-toi avec la même adresse : tes dernières réponses partiront ensuite.</p>'
+    : '<p class="sub">Avec un compte, ta progression est gardée en ligne et te suit sur tous tes appareils, et tu rejoins la ligue de tes amis.</p>';
+  if (step === 'code') return '<p class="sub">Code envoyé à <b>' + esc(mail) + '</b>. Il arrive en général en moins d’une minute ; regarde aussi dans les indésirables.</p>'
+    + '<label class="kcf">Code reçu<input id="kcCd" inputmode="numeric" autocomplete="one-time-code" maxlength="10" enterkeyhint="done"></label>'
+    + '<div class="kcrow"><button type="button" id="kcOk" class="go">Valider</button><button type="button" id="kcAgain"' + (cool > Date.now() ? ' disabled' : '') + '>Renvoyer</button><button type="button" id="kcBack">Autre adresse</button></div>';
+  return intro + '<label class="kcf">Ton adresse e-mail<input type="email" id="kcEm" autocomplete="email" inputmode="email" maxlength="200" enterkeyhint="send" value="' + esc(mail || (S && S.email) || '') + '"></label>'
+    + '<div class="kcrow"><button type="button" id="kcSend" class="go">Recevoir un code</button></div>'
+    + '<p class="sub">Pas de mot de passe : un code à usage unique t’est envoyé à chaque connexion. Ton adresse sert seulement à te connecter ; dans la ligue, seul ton pseudo apparaît.</p>';
+}
+function paint() {
+  const a = $('#kcAccS'); if (a && $('#kcD').open) {
+    const html = accHtml();
+    if (a.dataset.h !== html) {   // what was typed, and where, survives the new drawing
+      const f = document.activeElement && a.contains(document.activeElement) ? document.activeElement.id : '', vals = {};
+      for (const i of a.querySelectorAll('input')) vals[i.id] = i.value;
+      a.innerHTML = html; a.dataset.h = html;
+      for (const i of a.querySelectorAll('input')) if (vals[i.id] != null) i.value = vals[i.id];
+      if (f && document.getElementById(f)) document.getElementById(f).focus();
+    }
+  }
+  const sy = document.getElementById('syncNote');
+  if (sy && S && !lost && waiting() && !navigator.onLine) sy.textContent = syncLine();
+}
+async function sendCode() {
+  const e = $('#kcEm'), v = (e ? e.value : mail).trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg('Cette adresse e-mail n’a pas l’air complète.', 1); return; }
+  mail = v; msg('Envoi du code…');
+  try {
+    await call('/auth/v1/otp', { email: v, create_user: true });
+    step = 'code'; cool = Date.now() + 60000; clearTimeout(coolT); coolT = setTimeout(paint, 61000);
+    msg(''); paint(); const c = $('#kcCd'); if (c) c.focus();
+  } catch (err) {
+    msg(err.status === 0 ? 'Pas de réseau : réessaie quand tu es connecté.'
+      : err.status === 429 || /rate.?limit/i.test(err.code + err.message) ? 'Trop de demandes d’un coup : réessaie dans une minute.'
+      : /not.?authori[sz]ed/i.test(err.code + err.message) ? 'Oukcé est encore en test : cette adresse ne peut pas recevoir de code pour l’instant.'
+      : 'Le code n’a pas pu être envoyé (' + err.message + ').', 1);
+  }
+}
+async function checkCode() {
+  const c = $('#kcCd'), v = (c ? c.value : '').replace(/\D/g, '');
+  if (v.length < 6) { msg('Le code a au moins 6 chiffres.', 1); return; }
+  msg('Vérification…');
+  try {
+    const j = await call('/auth/v1/verify', { type: 'email', email: mail, token: v });
+    if (!j || !j.access_token || !j.user) throw new KErr('réponse incomplète', 500, '');
+    const was = S && S.id; setS(j);
+    if (Q.id !== S.id) { Q = { id: S.id, it: was === S.id ? Q.it : {} }; saveQ(); }
+    msg('Connecté. Chargement de ta progression…'); location.reload();
+  } catch (err) {
+    msg(err.status === 0 ? 'Pas de réseau : réessaie quand tu es connecté.'
+      : err.status === 403 || /expired|invalid/i.test(err.code + err.message) ? 'Code faux ou expiré : vérifie-le, ou demande un nouveau code.'
+      : 'La connexion n’a pas marché (' + err.message + ').', 1);
+  }
+}
+async function leave(kind) {
+  if (kind === 'out' && sure !== 'out') {
+    msg('Envoi de tes dernières réponses…');
+    try { if (window.KCG) await window.KCG.flush(); } catch (e) {}
+    const ok = await drain(8000);
+    if (!(ok && pulled && !(window.KCG && window.KCG.pending()))) {
+      sure = 'out'; paint();
+      msg('Une partie de ta progression n’est pas encore en ligne (pas de réseau ?). Te déconnecter maintenant l’effacerait de cet appareil.', 1);
+      return;
+    }
+  }
+  if (kind === 'del') {
+    if (sure !== 'del') { sure = 'del'; paint(); msg('Appuie encore pour tout effacer. Ça ne pourra pas être annulé.', 1); return; }
+    msg('Suppression…');
+    try { await rpc('kc_delete_me', {}); } catch (e) { msg(e.status === 0 ? 'Pas de réseau : la suppression n’a pas pu se faire.' : 'La suppression n’a pas marché (' + e.message + ').', 1); return; }
+  } else { try { if (S) await call('/auth/v1/logout', {}, S.at); } catch (e) {} }
+  try { localStorage.setItem(LSW, '1'); } catch (e) {}
+  ls.set(LSS, null); S = null; Q = { id: null, it: {} };
+  location.reload();
+}
+
+/* importing a progression: the code of « Sauvegarde de ma progression » (here or in Patelin), or its file */
+let pend = null;
+async function decode(txt) {
+  txt = String(txt || '').trim();
+  if (txt.startsWith('{')) return JSON.parse(txt);
+  const m = /^KC1\.([A-Za-z0-9_-]+)$/.exec(txt.replace(/\s+/g, ''));
+  if (!m) throw new Error('format');
+  const b = m[1].replace(/-/g, '+').replace(/_/g, '/'), bin = atob(b + '='.repeat((4 - b.length % 4) % 4));
+  const u = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+async function readImport() {
+  pend = null;
+  let o;
+  try { o = await decode($('#kcCode').value); } catch (e) { imsg('Ce code n’est pas lisible : copie-le en entier, du début (KC1.) jusqu’à la fin.', 1); return; }
+  const d = o && o.k === 'kelcoin-progression' && o.v === 1 && plain(o.d) ? o.d : null;
+  let p = null, g = null;
+  try { p = JSON.parse(d.tplParcours1); g = d.tplPatelin1 ? JSON.parse(d.tplPatelin1) : null; } catch (e) {}
+  if (!p || p.v !== 1 || !plain(p.cards)) { imsg('Ce code ne contient pas de progression Oukcé.', 1); return; }
+  for (const k of IMPORT_KEYS) if (d[k] != null && typeof d[k] !== 'string') { imsg('Ce code est abîmé.', 1); return; }
+  pend = d;
+  const n = Object.keys(p.cards).length, xp = g && typeof g.xp === 'number' ? Math.round(g.xp) : 0;
+  const when = o.at ? new Date(o.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const what = [n ? n + ' commune' + (n > 1 ? 's' : '') + ' apprise' + (n > 1 ? 's' : '') : '', xp ? xp.toLocaleString('fr-FR') + ' XP' : ''].filter(Boolean).join(', ');
+  imsg('Progression' + (when ? ' du ' + when : '') + (what ? ' : ' + what : '') + '. Elle remplacera celle de cet appareil'
+    + (S ? ', puis sera fusionnée avec celle de ton compte' : '') + '. Appuie sur « Confirmer l’import ».');
+  $('#kcGo').textContent = 'Confirmer l’import';
+}
+async function doImport() {
+  if (!pend) return readImport();
+  try { window.KCG && (await window.KCG.flush()); } catch (e) {}
+  await drain(3000);
+  ls.set(LSI, { d: pend, at: Date.now() });
+  location.reload();
+}
+
+
+/* ---------- the play zone: anywhere in France (zone.js), kept in the Cache Storage, the page reloads on it ---------- */
+const ZRINGS = { 60: [['0', 'toutes les communes'], ['500', 'plus de 500 habitants'], ['1000', 'plus de 1 000 habitants'], ['2000', 'plus de 2 000 habitants']],
+  120: [['-', 'rien de plus'], ['2000', 'plus de 2 000 habitants'], ['5000', 'plus de 5 000 habitants'], ['10000', 'plus de 10 000 habitants']],
+  180: [['-', 'rien de plus'], ['10000', 'plus de 10 000 habitants'], ['20000', 'plus de 20 000 habitants'], ['50000', 'plus de 50 000 habitants']] };
+const ZDEF = { 60: '0', 120: '2000', 180: '-' };
+let names = null, zPick = null, zBusy = false;
+const zmsg = say('#kzMsg');
+const zInfo = () => ls.get('kcZone');
+const normN = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-'’]/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
+async function loadNames() { if (!names) { const r = await fetch('fr/noms.json'); if (!r.ok) throw new Error('noms'); names = (await r.json()).map(a => [...a, normN(a[1])]); } return names; }
+function zoneHtml(wel) {
+  const z = wel ? null : zInfo();
+  const sel = m => '<label class="kcf">Jusqu’à ' + (m / 60) + ' h de route<select id="kz' + m + '">' + ZRINGS[m].map(([v, t]) => '<option value="' + v + '"' + ((z && z.sel ? z.sel[m] : ZDEF[m]) === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
+  const field = '<label class="kcf">Ta commune<input id="kzQ" autocomplete="off" placeholder="Tape le nom de ta commune" value="' + esc(zPick ? zPick[1] : '') + '"></label><div id="kzL" class="kzl"></div>';
+  if (wel) return field
+    + '<details class="kwmore" id="kzMore"><summary>Régler la taille de la zone</summary>' + sel(60) + sel(120) + sel(180) + '</details>'
+    + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
+    + '<div class="kcrow"><button type="button" id="kzGo" class="go">Préparer ma zone</button></div>';
+  return '<p class="sub">' + (z ? 'Ta zone : <b>autour de ' + esc(z.name) + '</b>, ' + z.n.toLocaleString('fr-FR') + ' communes.' : 'Ta zone : la zone d’exemple, autour de Brive-la-Gaillarde.') + '</p>'
+    + field + sel(60) + sel(120) + sel(180)
+    + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
+    + '<div class="kcrow"><button type="button" id="kzGo" class="go">Construire ma zone</button>' + (z ? '<button type="button" id="kzOff">Revenir à la zone d’exemple</button>' : '') + '</div>'
+    + '<p class="sub">Les temps de trajet partent du centre de ta commune ; ta progression est gardée pour les communes que tes zones ont en commun.</p>';
+}
+/* what the zone fields do, in the account window and in the welcome window */
+function zClick(b) {
+  if (b.id === 'kzGo') zBuild();
+  else if (b.id === 'kzOff') zOff();
+  else if (b.dataset.kz) { zPick = (names || []).find(a => a[0] === b.dataset.kz) || null; if (zPick) { $('#kzQ').value = zPick[1]; $('#kzL').innerHTML = ''; zmsg(''); } }
+}
+const zInput = e => { if (e.target.id !== 'kzQ') return; zPick = null; loadNames().then(zList, () => zmsg('La liste des communes n’a pas pu être chargée.', 1)); };
+const zEnter = e => { if (e.key === 'Enter' && e.target.id === 'kzQ') { e.preventDefault(); const f = $('#kzL [data-kz]'); if (f) f.click(); } };
+function zList() {
+  const q = normN($('#kzQ').value), L = $('#kzL'); if (!L) return;
+  if (q.length < 2 || !names) { L.innerHTML = ''; return; }
+  const hits = []; for (const a of names) { if (a[5].startsWith(q) || (q.length > 3 && a[5].includes(q))) hits.push(a); if (hits.length >= 7) break; }
+  L.innerHTML = hits.map(a => '<button type="button" data-kz="' + a[0] + '">' + esc(a[1]) + ' <small>' + esc(a[2]) + ' · ' + a[3].toLocaleString('fr-FR') + ' hab.</small></button>').join('') || '<p class="sub">Aucune commune de ce nom.</p>';
+}
+async function zBuild() {
+  if (zBusy) return;
+  if (!zPick) { zmsg('Choisis d’abord ta commune dans la liste.', 1); return; }
+  if (!window.KZ || !window.caches) { zmsg('Ce téléphone ne permet pas de construire une zone.', 1); return; }
+  const sel = {}, rings = [];
+  for (const m of [60, 120, 180]) { const v = $('#kz' + m).value; sel[m] = v; if (v !== '-') rings.push([m, +v]); }
+  zBusy = true; $('#kzGo').disabled = true; zmsg('Calcul des temps de trajet depuis ' + zPick[1] + '…');
+  try {
+    const index = await (await fetch('fr/index.json')).json();
+    const tkey = o => new Request('https://kelcoin.local/trajets/' + o);
+    const res = await window.KZ.build({ home: zPick[0], index, rings,
+      // drive times already known: on this phone first, else shared by the other players
+      getTimes: async o => {
+        try { const c = await caches.open('kc-iso'), r = await c.match(tkey(o)); if (r) return await r.json(); } catch (e) {}
+        if (S && !lost) { try { const t = await rpc('kc_trajet', { p_origine: o }); if (t) { try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {} return t; } } catch (e) {} }
+        return null;
+      },
+      putTimes: async (o, t) => {
+        try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
+        if (S && !lost) rpc('kc_trajet_put', { p_origine: o, p_data: t }).catch(() => {});
+      },
+      loadDep: async d => { const r = await fetch('fr/d' + d + '.json'); if (!r.ok) throw new Error('département ' + d); return r.json(); },
+      fetchIso: async (lon, lat, sec) => {
+        const u = 'https://data.geopf.fr/navigation/isochrone?point=' + lon.toFixed(5) + ',' + lat.toFixed(5) + '&resource=bdtopo-valhalla&costValue=' + sec + '&costType=time&profile=car&timeUnit=second&direction=departure&geometryFormat=geojson';
+        for (let k = 0; k < 3; k++) { try { const r = await fetch(u); if (r.ok) return (await r.json()).geometry; } catch (e) {} await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+        throw new Error('trajets');
+      },
+      onStep: (what, f) => zmsg((what === 'trajets' ? 'Calcul des temps de trajet… ' : 'Chargement des communes… ') + Math.round(f * 100) + ' %') });
+    const n = res.G.communes.length;
+    if (n > 4000) throw new Error('trop');
+    const c = await caches.open('kc-zone'); await c.put('zone.json', new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } }));
+    try { window.KCG && (await window.KCG.flush()); } catch (e) {}
+    try { const q = window.__quiz; if (q && q.G1 && q.G1.zone) { const g = q.G1; g.zone = null; q.G1 = g; q.saveG(); } } catch (e) {}
+    ls.set('kcZone', { home: zPick[0], name: zPick[1], n, sel, at: Date.now() }); localStorage.removeItem('tplSess1');
+    zmsg('Zone prête : ' + n.toLocaleString('fr-FR') + ' communes. Chargement…'); location.reload();
+  } catch (e) {
+    if (e.message === 'trop') { const m = $('#kzMore'); if (m) m.open = true; }
+    zmsg(e.message === 'trop' ? 'Cette zone compte trop de communes : choisis des seuils d’habitants plus hauts.'
+      : e.message === 'trajets' || e.message === 'Failed to fetch' ? 'Le calcul des temps de trajet n’a pas répondu : vérifie le réseau et réessaie.'
+      : e.message === 'zone trop petite' ? 'Moins de 10 communes avec ces réglages : ouvre un peu la zone.' : 'La zone n’a pas pu être construite (' + e.message + ').', 1);
+  }
+  zBusy = false; const b = $('#kzGo'); if (b) b.disabled = false;
+}
+async function zOff() { await drain(2000); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} location.reload(); }
+
+function build() {
+  if ($('#kcD')) return;
+  const d = document.createElement('dialog'); d.id = 'kcD';
+  d.innerHTML = '<form method="dialog" id="kcF" novalidate><h2>Compte et sauvegarde</h2><section id="kcAccS"></section>'
+    + '<p class="sub" id="kcMsg" role="status" aria-live="polite"></p>'
+    + '<h3>Ma zone de jeu</h3><section id="kzS"></section>'
+    + '<h3>Sauvegarde</h3><p class="sub">Un code qui contient toute ta progression : pour la garder de côté, ou la reprendre sur un autre appareil ou depuis le jeu dans Claude.</p>'
+    + '<div class="kcrow"><button type="button" id="kcExp">Exporter ma progression</button><button type="button" id="kcImpB" aria-expanded="false">Importer une progression</button></div>'
+    + '<div id="kcImp" hidden><textarea id="kcCode" rows="4" placeholder="Colle ici le code (il commence par KC1.)" aria-label="Code d’une progression"></textarea>'
+    + '<p class="sub" id="kcIM" role="status" aria-live="polite"></p><div class="kcrow"><label class="kcfile"><span>Depuis un fichier</span><input type="file" id="kcFile" accept=".txt,.json,text/plain,application/json"></label><button type="button" id="kcGo" class="go">Importer</button></div></div>'
+    + '<div id="kcInst" hidden><h3>Sur ton téléphone</h3><div class="kcrow"><button type="button" id="kcInstB" class="go">Installer Oukcé</button></div></div>'
+    + '<p class="sub kcsrc">Oukcé · version ' + esc(window.KC_V || 'locale') + '. Communes : © IGN, Insee. Fond de carte : © IGN. Bourgs et temps de trajet : © les contributeurs d’OpenStreetMap (calcul OSRM).</p>'
+    + '<div class="act"><button class="go" value="x">Fermer</button></div></form>';
+  document.body.appendChild(d);
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.id;
+    if (id !== 'kcOut' && id !== 'kcDel' && sure) { sure = ''; paint(); }
+    if (id === 'kcSend') sendCode();
+    else if (id === 'kcOk') checkCode();
+    else if (id === 'kcAgain') { if (cool <= Date.now()) sendCode(); }
+    else if (id === 'kcBack') { step = 'email'; msg(''); paint(); }
+    else if (id === 'kcOut') leave('out');
+    else if (id === 'kcDel') leave('del');
+    else if (id === 'kcExp') { const bk = document.getElementById('bkBtn'); if (bk) bk.click(); }
+    else if (id === 'kcImpB') { const w = $('#kcImp'); w.hidden = !w.hidden; b.setAttribute('aria-expanded', String(!w.hidden)); if (!w.hidden) $('#kcCode').focus(); }
+    else if (id === 'kcGo') doImport();
+    else if (id === 'kcInstB') install();
+    else zClick(b);
+  });
+  d.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    if (e.target.id === 'kcEm') sendCode(); else if (e.target.id === 'kcCd') checkCode(); else zEnter(e);
+  });
+  d.addEventListener('input', e => { if (e.target.id === 'kcCode' && pend) { pend = null; $('#kcGo').textContent = 'Importer'; imsg(''); } });
+  d.addEventListener('input', zInput);
+  $('#kcFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (f.size > 3e6) { imsg('Ce fichier est trop gros pour être une progression.', 1); return; }
+    $('#kcCode').value = (await f.text()).trim(); pend = null; readImport();
+  });
+  d.addEventListener('close', () => { sure = ''; pend = null; });
+}
+function openAcc() {
+  welClose(); build(); sure = ''; msg('');
+  const d = $('#kcD'); if (!d.open) d.showModal();
+  $('#kcInst').hidden = !bip; $('#kcAccS').dataset.h = ''; paint();
+  const zs = $('#kzS'); if (zs && !zBusy) zs.innerHTML = zoneHtml();
+  if (S && !lost) { pull(); if (!busy) push(); }
+}
+document.addEventListener('click', e => { if (e.target.closest('#kcAcc,[data-kcacc]')) { e.preventDefault(); const s = document.getElementById('setD'); if (s && s.open) s.close(); openAcc(); } });
+setInterval(() => { const d = $('#kcD'); if (d && d.open) paint(); }, 2000);
+
+/* ---------- installing on the phone ---------- */
+let bip = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; const h = document.getElementById('kcInstH'); if (h) h.hidden = false; const k = $('#kcInst'); if (k) k.hidden = false; });
+window.addEventListener('appinstalled', () => { bip = null; const h = document.getElementById('kcInstH'); if (h) h.hidden = true; const k = $('#kcInst'); if (k) k.hidden = true; });
+async function install() { if (!bip) return; const e = bip; bip = null; try { await e.prompt(); await e.userChoice; } catch (x) {} const h = document.getElementById('kcInstH'); if (h) h.hidden = true; const k = $('#kcInst'); if (k) k.hidden = true; }
+document.addEventListener('click', e => { if (e.target.closest('#kcInstH')) install(); });
+
+/* ---------- the service worker: the game opens without network, and updates itself between two visits ---------- */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !CF.noSW) {
+  const had = !!navigator.serviceWorker.controller; let upd = false, reg = null;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(r => { reg = r; }, () => {});
+    navigator.serviceWorker.ready.then(r => setTimeout(() => { if (r.active) r.active.postMessage('warm'); }, 4000)).catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) upd = true; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && upd) setTimeout(() => { if (document.visibilityState === 'hidden') location.reload(); }, 1500);
+    if (document.visibilityState === 'visible' && reg) reg.update().catch(() => {});
+  });
+}
+
+/* inviting a friend: the phone's share sheet, or the link copied */
+const toastKC = t => { const e = document.getElementById('toast'); if (!e) return; e.textContent = t; e.hidden = false; clearTimeout(toastKC.t); toastKC.t = setTimeout(() => { e.hidden = true; }, 3500); };
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-kcshare]')) return;
+  const url = location.origin + location.pathname.replace(/index\.html$/, '');
+  try { if (navigator.share) { await navigator.share({ title: 'Oukcé', text: 'Viens apprendre les communes du coin avec moi sur Oukcé :', url }); return; } }
+  catch (x) { if (x && x.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toastKC('Lien copié : ' + url); } catch (x) { toastKC(url); }
+});
+
+/* ---------- first visit: the player chooses the commune their zone is built around ---------- */
+const WEL = 'kcWel1';
+function welNeeded() {
+  if (CF.welcome === false && localStorage.getItem('kcWelTest') !== '1') return false;
+  if (zInfo() || ls.get(WEL) || S || localStorage.getItem(LSI) || localStorage.getItem(LSW) || window.KC_IMPORTED) return false;
+  try { const q = window.__quiz, P = q && q.P, g = q && q.G1; if ((P && P.cards && Object.keys(P.cards).length) || (g && g.xp > 0)) return false; } catch (e) { return false; }
+  return true;
+}
+function welClose() { const w = $('#kcW'); if (!w || zBusy) return; if (w.open) w.close(); w.remove(); }
+function welcome() {
+  if ($('#kcW') || ($('#kcD') && $('#kcD').open) || !welNeeded()) return;
+  const w = document.createElement('dialog'); w.id = 'kcW';
+  w.innerHTML = '<form method="dialog" novalidate><div class="kwh"><img src="icons/icon-192.png" alt=""><h2>Bienvenue sur Oukcé</h2></div>'
+    + '<p class="sub">Apprends à situer les communes autour de chez toi, sur une carte sans noms : d’abord les villes, puis les bourgs, jusqu’aux plus petits villages.</p>'
+    + '<h3>Où habites-tu ?</h3><section id="kwZ">' + zoneHtml(true) + '</section>'
+    + '<p class="sub">Ta zone : les communes à moins d’une heure de route, et les villes de plus de 2 000 habitants jusqu’à deux heures. Les temps partent du centre de ta commune : ton adresse n’est jamais demandée.</p>'
+    + '<div class="kwalt"><button type="button" id="kwAcc">J’ai déjà une progression</button><button type="button" id="kwDemo">Essayer d’abord sur la zone d’exemple (Brive)</button></div></form>';
+  document.body.appendChild(w);
+  w.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'kwAcc') openAcc();
+    else if (b.id === 'kwDemo') { ls.set(WEL, 1); welClose(); }
+    else zClick(b);
+  });
+  w.addEventListener('input', zInput); w.addEventListener('keydown', zEnter);
+  w.addEventListener('cancel', e => { if (zBusy) e.preventDefault(); });
+  w.addEventListener('close', () => { if (!zBusy && $('#kcW')) { ls.set(WEL, 1); w.remove(); } });
+  w.showModal();
+}
+addEventListener('load', () => setTimeout(welcome, 700));
+
+window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, pull, push, drain, decode, welcome };
+if (window.KC_IMPORTED) addEventListener('load', () => setTimeout(() => toastKC('Progression importée.'), 1500));
+})();

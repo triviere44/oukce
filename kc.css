@@ -1,0 +1,41 @@
+/* Oukcé: the « Compte et sauvegarde » window and the install button, in the game's look */
+:is(#kcD,#kcW) h3{margin:6px 0 0;font:600 17px var(--hd)}
+:is(#kcD,#kcW) p{margin:0}
+#kcAccS{display:grid;gap:10px}
+:is(#kcD,#kcW) .kcrow{display:flex;flex-wrap:wrap;gap:8px}
+:is(#kcD,#kcW) .kcrow button{flex:1 1 auto;min-height:44px}
+:is(#kcD,#kcW) .kcf{display:grid;gap:4px;margin:0;font-weight:600}
+:is(#kcD,#kcW) .kcf input{font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%;box-sizing:border-box}
+:is(#kcD,#kcW) .kcf input:focus{outline:2px solid var(--y);outline-offset:1px}
+#kcCd{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+#kcMsg,#kcIM{min-height:1.2em;font-size:14px}
+#kcMsg:empty,#kcIM:empty{display:none}
+#kcMsg.bad,#kcIM.bad{color:#ff8f96}
+#kcImp{display:grid;gap:8px}
+#kcImp[hidden],#kcInst[hidden]{display:none}
+#kcCode{width:100%;box-sizing:border-box;min-height:84px;max-height:28dvh;resize:none;font:12px/1.35 ui-monospace,monospace;word-break:break-all;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
+:is(#kcD,#kcW) .kcfile{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;margin:0;padding:0 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);font-weight:700;cursor:pointer}
+:is(#kcD,#kcW) .kcfile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+:is(#kcD,#kcW) .kcfile:focus-within{outline:2px solid var(--y)}
+:is(#kcD,#kcW) .kcdel summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
+:is(#kcD,#kcW) .kcdel[open]{display:grid;gap:8px}
+:is(#kcD,#kcW) .kcdanger{background:#5c1030;border-color:#ff4d97;color:#fff}
+:is(#kcD,#kcW) .kcsrc{font-size:12px;opacity:.85}
+#kcInstH{height:36px;min-height:0;padding:0 12px;border-radius:18px;font:600 14px var(--hd);background:var(--y);color:#2a1466;border:0;flex:none}
+#kcAcc{width:100%;margin-top:4px}
+:is(#kcD,#kcW) select{font-size:16px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%}
+:is(#kcD,#kcW) .kzl{display:grid;gap:4px}
+:is(#kcD,#kcW) .kzl:empty{display:none}
+:is(#kcD,#kcW) .kzl button{text-align:left;min-height:40px;padding:6px 12px}
+:is(#kcD,#kcW) .kzl small{opacity:.75;font-weight:600}
+#kzMsg{min-height:1.2em;font-size:14px}#kzMsg:empty{display:none}#kzMsg.bad{color:#ff8f96}
+/* prefectures among the landmarks of the live map */
+text.la.lap{font-weight:800}
+/* the welcome of a new player: choose one's commune */
+#kcW .kwh{display:flex;align-items:center;gap:12px}
+#kcW .kwh img{width:52px;height:52px;border-radius:14px;flex:none}
+#kcW h2{margin:0;font:700 26px/1.1 var(--hd)}
+#kcW .kwmore summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
+#kcW .kwmore[open]{display:grid;gap:8px}
+#kcW .kwalt{display:grid;gap:8px}
+#kcW .kwalt button{min-height:44px}
