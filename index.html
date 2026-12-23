@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='c7aa5c0fdc'</script>
+<script>window.KC_V='1a13b9ee68'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -587,6 +587,9 @@ button.ml.lk{display:block;min-height:44px;margin:-8px 0;padding:8px 0;font:800 
 
 /* the header's streak and coins are buttons */
 button.chip{height:44px;min-height:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}button.chip:active{background:rgba(255,255,255,.16)}
+
+/* « J’habite à … » asks with the logo */
+#fb .lg{font:700 24px/1.2 var(--hd)}
 </style>
 <script>
 {
@@ -1011,7 +1014,7 @@ function posOptions(i){const c=C[i],A=new Set(c.pr),pool=[];for(let j=0;j<C.leng
  shuffle(pool);const out=[],seen=new Set([c.pos]);for(const j of pool){if(!seen.has(C[j].pos)){seen.add(C[j].pos);out.push(C[j].pos)}if(out.length===3)break}return shuffle([c.pos,...out])}
 function exPhone(it,done){const i=it.i,c=C[i];let over=false;const opts=posOptions(i);
  setup(i,{});
- setQ(qHead(it,'Au téléphone')+'<div class="big">« J\'habite à '+esc(nm(i))+'. » '+sayBtn("J'habite à "+c.n+'.')+'</div><div class="fb" id="fb">C\'est où ?</div>');
+ setQ(qHead(it,'Au téléphone')+'<div class="big">« J\'habite à '+esc(nm(i))+'. » '+sayBtn("J'habite à "+c.n+'.')+'</div><div class="fb" id="fb">'+(typeof OUKLOGO!=='undefined'?OUKLOGO:'Ouk’cé ?')+'</div>');
  setSheet('<div class="opts">'+opts.map((o,x)=>'<button data-o="'+x+'">'+esc(cap(o))+'</button>').join('')+'</div>');
  go(base,.04);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=opts[+b.dataset.o]===c.pos;done({ok,first:ok,wrong:[],grade:ok?3:1})})}
