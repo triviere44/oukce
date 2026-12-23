@@ -65,3 +65,7 @@ text.la.lap{font-weight:800}
 #kcW select:disabled,#kcZ select:disabled,#kcD select:disabled{opacity:.45}
 /* the zone window: its parts as stacked groups */
 #kcZ form{display:grid;gap:12px}#kcZ #kzS,#kcZ #kzO{display:grid;gap:10px}
+
+/* the opening: a violet cover from the first paint, animated by kc.js (OUKsp), never longer than 7 s even if the script fails */
+#oukSp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;display:block;background:none;touch-action:none;animation:oukSpOff 0s 7s forwards}
+@keyframes oukSpOff{to{visibility:hidden;pointer-events:none}}

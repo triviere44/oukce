@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='4744cbf649'</script>
+<script>window.KC_V='c7aa5c0fdc'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 </head>
 <body>
+<svg id="oukSp" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100%" height="100%" fill="#1d0f5c"/></svg><script>try{if(sessionStorage.getItem('kcNoSp')){sessionStorage.removeItem('kcNoSp');document.getElementById('oukSp').remove()}}catch(e){}</script>
 <style>
 #app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
 #hdr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
@@ -211,8 +212,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <dialog id="setD"><form method="dialog">
 <h2>Réglages</h2>
 <fieldset><legend>Questions</legend>
-<label>Réponse sur la carte <select name="quick"><option value="0">précise · 3 essais</option><option value="1">rapide · 1 toucher, noté à la distance</option></select></label>
-<label>Après une bonne réponse <select name="adv"><option value="0">j'appuie sur Continuer</option><option value="1500">suite après 1,5 s</option><option value="3000">suite après 3 s</option><option value="5000">suite après 5 s</option><option value="8000">suite après 8 s</option></select></label></fieldset>
+<label>Réponse sur la carte <select name="quick"><option value="0">précise · 3 essais</option><option value="1">rapide · 1 toucher, noté à la distance</option></select></label></fieldset>
 <fieldset><legend>Types de questions</legend><div id="qtOpts"></div>
 <p class="sub" style="margin:4px 0 2px">« Temps de trajet » et « département » sont des questions bonus : elles ne déplacent pas les dates de révision.</p></fieldset>
 <fieldset><legend>Mes lieux</legend><div id="plList"></div>
@@ -619,7 +619,7 @@ const SET0={min:10,write:1,auto:1,adv:3000,refs:1,pins:1,ch:1,lay:{},ts:0,quick:
 /* kinds of questions; « find » (touch the place) is always there, the others can be switched off in the settings */
 const QT=[['find','Toucher l\'endroit sur la carte'],['mcq','Quelle commune ? (un point, quatre noms)'],['phone','Au téléphone : « J\'habite à… »'],['phoneRev','Au téléphone : « C\'est entre… »'],['write','Écrire le nom'],['time','Combien de minutes de trajet'],['dept','Quel département'],['duel','Duels entre communes confondues']];
 const qtOn=t=>t==='find'||(t==='write'?!!P.set.write:(P.set.qt||{})[t]!==0);
-const advMs=()=>P.set.adv!=null?+P.set.adv:(P.set.auto===0?0:3000),chOn=()=>P.set.ch!==0;
+const advMs=()=>0,chOn=()=>P.set.ch!==0;
 let P={v:1,cards:{},conf:{},notes:{},days:{},set:{...SET0},resetAt:0,ty:{},tyT:{},best:{}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.v===1){Object.assign(P,j);P.set=Object.assign({...SET0},j.set||{})}}catch(e){}
 for(const k of['ty','tyT','best'])if(!P[k]||typeof P[k]!=='object'||Array.isArray(P[k]))P[k]={};if(!P.set.qt||typeof P.set.qt!=='object')P.set.qt={};
@@ -1275,7 +1275,7 @@ function openCfg(){F.ter.value=cfg.ter;F.pop.value=cfg.pop;F.hint.checked=cfg.hi
 F.addEventListener('change',poolN);
 $('#cfgD').addEventListener('close',()=>{if($('#cfgD').returnValue!=='go')return;const d=new FormData(F),ds=d.getAll('dep');cfg={ter:+d.get('ter'),pop:+d.get('pop'),len:10,hint:!!d.get('hint'),deps:ds.length===DEPS.length?null:ds};try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}renderHome()});
 const SF=$('#setD form');
-$('#setBtn').onclick=()=>{SF.adv.value=advMs();SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','fs','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
+$('#setBtn').onclick=()=>{SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','fs','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
  $('#qtOpts').innerHTML=QT.map(([t,l])=>'<label><input type="checkbox" data-qt="'+t+'"'+(qtOn(t)?' checked':'')+(t==='find'?' disabled':'')+'> '+esc(l)+'</label>').join('');
  $('#layerOpts').innerHTML=LAYERS.map((l,x)=>'<label><input type="checkbox" data-ly="'+x+'"'+(l.on?' checked':'')+'> '+esc(l.name)+'</label>').join('');
  plDraft=PERSO.places.map(p=>({...p}));plRender();
@@ -1286,7 +1286,7 @@ $('#plList').addEventListener('change',e=>{const t=e.target;if(t.dataset.plon!=n
 $('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-pld]');if(b){plDraft.splice(+b.dataset.pld,1);plRender()}});
 $('#plAdd').onclick=()=>$('#setD').close('pick');
 function placesChanged(){PERSO.pts=now();for(const k in PT)if(!PERSO.places.some(p=>p.id===k))delete PT[k];savePerso();flushPerso();refreshPlaces()}
-$('#setD').addEventListener('close',()=>{P.set.adv=+SF.adv.value;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','fs','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
+$('#setD').addEventListener('close',()=>{P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','fs','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
  if(!P.set.qt||typeof P.set.qt!=='object')P.set.qt={};$('#qtOpts').querySelectorAll('[data-qt]').forEach(x=>{const t=x.dataset.qt;if(t==='find')return;if(t==='write')P.set.write=x.checked?1:0;else P.set.qt[t]=x.checked?1:0});
  $('#layerOpts').querySelectorAll('[data-ly]').forEach(x=>{const l=LAYERS[+x.dataset.ly];l.on=x.checked;P.set.lay[l.id]=x.checked?1:0});
  $('#plList').querySelectorAll('[data-pln]').forEach(x=>{const v=x.value.trim().slice(0,24),p=plDraft[+x.dataset.pln];if(v&&p)p.n=v});
@@ -1859,7 +1859,7 @@ let KLhome=null;
 async function KLgame(){try{let j=null;
  if(localStorage.getItem('kcZone')&&window.caches){const c=await caches.open('kc-zone'),f=await c.match('zone-full.json');
   // the full zone made while the player played on the first one: it takes its place now, before any saved manche is read
-  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));localStorage.removeItem('tplSess1');const n=j.G.communes.length;setTimeout(()=>{try{toast('Ta zone complète est chargée : '+fmtN(n)+' communes.')}catch(e){}},2500)}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
+  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));localStorage.removeItem('tplSess1');const n=j.G.communes.length;(window.OUKsp||Promise.resolve()).then(()=>setTimeout(()=>{try{toast('Ta zone complète est chargée : '+fmtN(n)+' communes.')}catch(e){}},700))}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
   if(!j){const r=await c.match('zone.json');if(r)j=await r.json()}}
  if(!j||!j.G){const r=await fetch('fr/demo1.json');if(!r.ok)return null;j=await r.json();j.demo=1;
   if(!localStorage.getItem('kcDemo1')){localStorage.removeItem('tplSess1');try{if(G1&&G1.zone){G1.zone=null;saveG()}}catch(e){}localStorage.setItem('kcDemo1','1')}}

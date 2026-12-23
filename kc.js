@@ -260,7 +260,7 @@ async function checkCode() {
     if (!j || !j.access_token || !j.user) throw new KErr('réponse incomplète', 500, '');
     const was = S && S.id; setS(j);
     if (Q.id !== S.id) { Q = { id: S.id, it: was === S.id ? Q.it : {} }; saveQ(); }
-    msg('Connecté. Chargement de ta progression…'); location.reload();
+    msg('Connecté. Chargement de ta progression…'); reloadQuiet();
   } catch (err) {
     msg(err.status === 0 ? 'Pas de réseau : réessaie quand tu es connecté.'
       : err.status === 403 || /expired|invalid/i.test(err.code + err.message) ? 'Code faux ou expiré : vérifie-le, ou demande un nouveau code.'
@@ -285,7 +285,7 @@ async function leave(kind) {
   } else { try { if (S) await call('/auth/v1/logout', {}, S.at); } catch (e) {} }
   try { localStorage.setItem(LSW, '1'); } catch (e) {}
   ls.set(LSS, null); S = null; Q = { id: null, it: {} };
-  location.reload();
+  reloadQuiet();
 }
 
 /* importing a progression: the code of « Sauvegarde de ma progression » (here or in Patelin), or its file */
@@ -321,7 +321,7 @@ async function doImport() {
   try { window.KCG && (await window.KCG.flush()); } catch (e) {}
   await drain(3000);
   ls.set(LSI, { d: pend, at: Date.now() });
-  location.reload();
+  reloadQuiet();
 }
 
 
@@ -444,7 +444,7 @@ async function zRun(rec, msg, mode) {
   try { const q = window.__quiz; if (q && q.G1 && q.G1.zone) { const g = q.G1; g.zone = null; q.G1 = g; q.saveG(); } } catch (e) {}
   ls.set('kcZone', z); localStorage.removeItem('tplSess1'); ls.set('kcZoneOff', null);
   if (S && mode !== 'quick') { put('zone', 'set', zRec(z)); await drain(3000); }
-  msg(mode === 'quick' ? 'C’est parti ! Chargement…' : 'Zone prête : ' + n.toLocaleString('fr-FR') + ' communes. Chargement…'); location.reload();
+  msg(mode === 'quick' ? 'C’est parti ! Chargement…' : 'Zone prête : ' + n.toLocaleString('fr-FR') + ' communes. Chargement…'); reloadQuiet();
   return n;
 }
 /* drive times from home to the prefectures and sub-prefectures (OSRM, 1 departure to 90 arrivals a request), kept on the phone */
@@ -505,7 +505,7 @@ function zEditMap() {
 async function zOff() {
   const at = Date.now(); ls.set('kcZoneOff', at);
   if (S) put('zone', 'set', { v: 1, off: 1, at });
-  await drain(3000); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} location.reload();
+  await drain(3000); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} reloadQuiet();
 }
 /* the zone of the account, when this device opens: rebuilt here if it is newer than this device's one (the drive times are shared, it is quick) */
 let zFromAcc = false;
@@ -519,7 +519,7 @@ async function zRemote(d) {
   if (zKey(d) === zKey(loc)) return;
   if ((d.at || 0) <= (loc.at || 0)) { if (loc.at) put('zone', 'set', loc); return; }   // this device chose last: the account follows it
   zFromAcc = true;
-  if (d.off) { ls.set('kcZoneOff', d.at); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} location.reload(); return; }
+  if (d.off) { ls.set('kcZoneOff', d.at); localStorage.removeItem('kcZone'); localStorage.removeItem('tplSess1'); try { await caches.delete('kc-zone'); } catch (e) {} reloadQuiet(); return; }
   if (!window.KZ || !window.caches) return;
   zBusy = true; zBanner('Ta zone autour de ' + d.name + ' arrive depuis ton compte…');
   try { await zRun(d, t => zBanner(t)); }
@@ -632,7 +632,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !CF.n
 }
 
 /* inviting a friend: the phone's share sheet, or the link copied */
-const toastKC = t => { const e = document.getElementById('toast'); if (!e) return; e.textContent = t; e.hidden = false; clearTimeout(toastKC.t); toastKC.t = setTimeout(() => { e.hidden = true; }, 3500); };
+const toastKC = t => (window.OUKsp || Promise.resolve()).then(() => toastNow(t));
+const toastNow = t => { const e = document.getElementById('toast'); if (!e) return; e.textContent = t; e.hidden = false; clearTimeout(toastKC.t); toastKC.t = setTimeout(() => { e.hidden = true; }, 3500); };
 document.addEventListener('click', async e => {
   if (!e.target.closest('[data-kcshare]')) return;
   const url = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -710,6 +711,7 @@ function applyPath(n) {
   const z = zInfo();
   if (window.KLsetPath(v)) toastKC(z && z.prov ? 'C’est parti avec ' + z.name + ' et ses grandes voisines ! Le reste de ta zone arrive pendant que tu joues.' : 'Ta zone est prête : lance ta première manche !');
 }
+const reloadQuiet = () => { try { sessionStorage.setItem('kcNoSp', '1'); } catch (e) {} location.reload(); };
 /* ---------- the full zone, made while a new player plays on the first one; shown on the home panel (live.js: PZ.extNote) ---------- */
 let zbg = null;
 function zbgSet(v) {
@@ -732,7 +734,7 @@ async function zFull(k) {
 }
 addEventListener('load', () => setTimeout(zFull, 5000));
 document.addEventListener('click', e => {
-  if (e.target.closest('#kcFullGo')) { localStorage.removeItem('tplSess1'); location.reload(); }
+  if (e.target.closest('#kcFullGo')) { localStorage.removeItem('tplSess1'); reloadQuiet(); }
   else if (e.target.closest('#kcFullSet')) { const z = zInfo(); if (z) zPick = [z.home, z.name]; openZone(); }
 });
 addEventListener('load', () => setTimeout(applyPath, 900));
@@ -741,3 +743,72 @@ addEventListener('load', () => setTimeout(welcome, 700));
 window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, full: () => zbg, pull, push, drain, decode, welcome };
 if (window.KC_IMPORTED) addEventListener('load', () => setTimeout(() => toastKC('Progression importée.'), 1500));
 })();
+
+/* ---------- the opening (app only): the logo comes in, its pin drops into the « ? », then a zoom through the pin's hole
+   opens onto the home screen. 2 to 2.6 s; a tap goes straight to the zoom. Dialogs asked meanwhile wait for the end.
+   The violet cover (#oukSp) is in the page from the first paint (build_kelcoin.py). ---------- */
+window.OUKsp = new Promise(res => {
+  let ended = false;
+  const sm0 = HTMLDialogElement.prototype.showModal, cl0 = HTMLDialogElement.prototype.close, q = [];
+  const done = () => {
+    if (ended) return; ended = true;
+    const sv = document.getElementById('oukSp'); if (sv) sv.remove();
+    HTMLDialogElement.prototype.showModal = sm0; HTMLDialogElement.prototype.close = cl0;
+    for (const d of q) if (d.isConnected && !d.open) try { sm0.call(d); } catch (e) {}
+    res();
+  };
+  const go = async () => {
+    const sv = document.getElementById('oukSp'); if (!sv) return done();
+    HTMLDialogElement.prototype.showModal = function () { if (!q.includes(this)) q.push(this); };
+    HTMLDialogElement.prototype.close = function (v) { const i = q.indexOf(this); if (i >= 0) { q.splice(i, 1); return; } return cl0.call(this, v); };
+    setTimeout(done, 5000);   // whatever happens
+    try { await Promise.race([document.fonts.load('700 60px Fredoka'), new Promise(r => setTimeout(r, 600))]); } catch (e) {}
+    try {
+      const vw = innerWidth, vh = innerHeight, F = Math.min(vw * 0.2, 96), k = 0.836 * F / 180, NS = sv.namespaceURI;
+      sv.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+      sv.innerHTML = '<defs><mask id="oukSpM" maskUnits="userSpaceOnUse" x="0" y="0" width="' + vw + '" height="' + vh + '"><rect width="' + vw + '" height="' + vh + '" fill="#fff"/><circle id="oukSpH" r="0" fill="#000"/></mask></defs>'
+        + '<rect width="' + vw + '" height="' + vh + '" fill="#1d0f5c" mask="url(#oukSpM)"/>'
+        + '<g id="oukSpZ"><g id="oukSpL" opacity="0"><text id="oukSpT" font-family="Fredoka,\'Trebuchet MS\',system-ui,sans-serif" font-weight="700" font-size="' + F + '" letter-spacing="' + (-0.01 * F) + '" fill="#fff">Ouk<tspan fill="#ff4d97">’</tspan>cé</text>'
+        + '<g id="oukSpQ"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<ellipse id="oukSpS" cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><g id="oukSpP"><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/>'
+        + '<path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></g></g></g></g>';
+      const $s = id => document.getElementById(id), L = $s('oukSpL'), Z = $s('oukSpZ'), P = $s('oukSpP'), S = $s('oukSpS'), H = $s('oukSpH');
+      const W = $s('oukSpT').getComputedTextLength(), tot = W + 0.642 * F, lx = (vw - tot) / 2, ly = vh * 0.46 + 0.31 * F;
+      $s('oukSpQ').setAttribute('transform', 'translate(' + (W + 0.14 * F) + ',' + (-0.725 * F) + ') scale(' + k + ')');
+      const hx = lx + W + 0.14 * F + 52 * k, hy = ly - 0.725 * F + 135 * k, r0 = 8 * k;
+      const smax = Math.max(Math.hypot(hx, hy), Math.hypot(vw - hx, hy), Math.hypot(hx, vh - hy), Math.hypot(vw - hx, vh - hy)) / r0 * 1.06;
+      H.setAttribute('cx', hx); H.setAttribute('cy', hy);
+      const cl = x => Math.max(0, Math.min(1, x)), out3 = x => 1 - Math.pow(1 - x, 3);
+      const bounce = x => { const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + 0.75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + 0.9375 : n * (x -= 2.625 / d) * x + 0.984375; };
+      const ready = () => { const z = window.__quiz, a = document.getElementById('app'); return !!(z && z.C && z.C.length && a && a.dataset.view); };
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let skip = false, tz = 0; const t0 = performance.now();
+      sv.addEventListener('pointerdown', () => { skip = true; });
+      const frame = now => {
+        if (ended) return;
+        try {
+          const t = now - t0, a = calm ? 1 : cl(t / 450), sc = 0.9 + 0.1 * out3(a);
+          L.setAttribute('opacity', out3(a));
+          L.setAttribute('transform', 'translate(' + (lx + tot / 2) + ',' + (ly - 0.31 * F) + ') scale(' + sc + ') translate(' + (-tot / 2) + ',' + (0.31 * F) + ')');
+          const p = calm ? 1 : cl((t - 300) / 650), b = bounce(p);
+          P.setAttribute('transform', 'translate(0,' + (-260 * (1 - b)) + ')'); P.setAttribute('opacity', p > 0 ? 1 : 0);
+          S.setAttribute('transform', 'translate(52,174) scale(' + (0.35 + 0.65 * b) + ') translate(-52,-174)');
+          if (!tz && (skip && t > 150 || t >= 1250 && (ready() || t >= 1800))) tz = now;
+          if (tz) {
+            const u = cl((now - tz) / (calm ? 300 : 800));
+            if (calm) { sv.style.opacity = 1 - u; }
+            else {
+              const s = Math.exp(Math.log(smax) * u * u * (3 - 2 * u));
+              Z.setAttribute('transform', 'translate(' + hx + ',' + hy + ') scale(' + s + ') translate(' + (-hx) + ',' + (-hy) + ')');
+              H.setAttribute('r', Math.max(0, r0 * s - 0.4));
+            }
+            if (u >= 1) return done();
+          }
+        } catch (e) { return done(); }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    } catch (e) { done(); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+});
