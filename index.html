@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='48c2d30f95'</script>
+<script>window.KC_V='2fd306c947'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -600,8 +600,11 @@ html[data-vt=next]::view-transition-new(root){animation:vtInR .38s cubic-bezier(
 html[data-vt=prev]::view-transition-old(root){animation:vtOutR .38s cubic-bezier(.22,.8,.24,1) both}
 html[data-vt=prev]::view-transition-new(root){animation:vtInL .38s cubic-bezier(.22,.8,.24,1) both}
 ::view-transition-group(ouknav){animation:none}
-::view-transition-old(ouknav){animation:none;opacity:0}
-::view-transition-new(ouknav){animation:none}
+::view-transition-old(ouknav){animation:vtNavOut .38s linear both}
+::view-transition-new(ouknav){animation:vtNavIn .38s linear both}
+@keyframes vtNavOut{to{opacity:0}}@keyframes vtNavIn{from{opacity:0}}
+/* under the finger (league.js): the pages follow it exactly, the easing comes from the finger */
+html[data-vtd]::view-transition-old(root),html[data-vtd]::view-transition-new(root){animation-timing-function:linear}
 @keyframes vtOutL{to{transform:translateX(calc(-100% - var(--vtx,0px)));filter:brightness(.7)}}
 @keyframes vtOutR{to{transform:translateX(calc(100% - var(--vtx,0px)));filter:brightness(.7)}}
 @keyframes vtInR{from{transform:translateX(calc(100% + var(--vtx,0px)))}}
@@ -2073,36 +2076,66 @@ const tabFn=k=>{if(k==='play'||k==='modes'){LG.open='';if(!$('#scr').hidden)PZ.s
 const goTab=k=>PZ.slide(k,()=>tabFn(k));
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('.pnav [data-nav]');if(!b)return;goTab(b.dataset.nav)});
 homeEl.addEventListener('click',e=>{const b=e.target.closest('[data-nav],#lgBtn');if(!b)return;goTab(b.id==='lgBtn'?'league':b.dataset.nav)});
-/* swiping between the bottom tabs: the page follows the finger, then slides on to the next tab (left: next, right: previous).
-   Not on the map, a field, a dialog or anything that scrolls sideways; not within 18 px of the screen's edges (system back gesture). */
-{let S=null,until=0;const root=document.documentElement;
+/* swiping between the bottom tabs, like turning pages: the next tab is there beside the current one and both follow the finger
+   (a view transition started under the finger, its animations driven by it); let go past a quarter of the screen, or with a flick,
+   and it goes on to the next tab, else back. Left: next, right: previous. Not on the map, a field, a dialog or anything that
+   scrolls sideways; not within 18 px of the screen's edges (system back gesture). Past the first or last tab, the page only gives a little. */
+{let S=null,until=0;const root=document.documentElement,D=380;
  const sideScroll=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
- // what moves under the finger: everything but the tab bar, which stays put (moving its scrolling parent would clip it)
+ // without view transitions (and past the ends): what moves under the finger, everything but the tab bar
  const movers=()=>{const kids=e=>e?[...e.children].filter(c=>!c.classList.contains('pnav')):[];return !$('#scr').hidden?kids($('#scr')):[$('#hdr'),...kids($('main')).filter(c=>c!==homeEl),...kids(homeEl)]};
- const paint1=s=>{const x=s.vx;for(const m of s.mv)m.style.transform=x?'translate3d('+x+'px,0,0)':''},paint=()=>{if(!S)return;S.raf=0;paint1(S)};
+ const paint1=s=>{const x=s.vx;for(const m of s.mv)m.style.transform=x?'translate3d('+x+'px,0,0)':''},paint=()=>{if(!S)return;S.raf=0;if(S.mode==='vt')setP(S);else paint1(S)};
  const clear=(back,s=S)=>{if(s===S)S=null;if(!s)return;if(s.raf)cancelAnimationFrame(s.raf);s.raf=0;const els=s.mv.filter(Boolean);
   if(back&&s.vx){for(const e of els)e.style.transition='transform .24s cubic-bezier(.2,.8,.3,1)';requestAnimationFrame(()=>{for(const e of els)e.style.transform=''});setTimeout(()=>{for(const e of els){e.style.transition='';e.style.willChange=''}},300)}
   else for(const e of els){e.style.transition='';e.style.transform='';e.style.willChange=''}};
+ // the two pages side by side: the transition's animations, paused, at the finger's place
+ const vtAnims=()=>root.getAnimations({subtree:true}).filter(a=>a.effect&&a.effect.pseudoElement&&a.effect.pseudoElement.startsWith('::view-transition'));
+ const setP=s=>{if(!s.an)return;const t=Math.max(0,Math.min(1,s.p))*D;for(const a of s.an)try{a.currentTime=t}catch(e){}};
+ const drag=(s,k,dir)=>{const o=navEl();if(o)o.style.viewTransitionName='ouknav';root.dataset.vt=dir;root.dataset.vtd='1';root.style.removeProperty('--vtx');
+  let tr;try{tr=document.startViewTransition(()=>{if(o)o.style.viewTransitionName='';tabFn(k);const n=navEl();if(n)n.style.viewTransitionName='ouknav'})}catch(e){if(o)o.style.viewTransitionName='';delete root.dataset.vt;delete root.dataset.vtd;return false}
+  s.tr=tr;vtBusy=tr;tr.updateCallbackDone.catch(()=>{});
+  tr.ready.then(()=>{s.an=vtAnims();for(const a of s.an)a.pause();setP(s);if(s.fin)s.fin()},()=>{s.dead=1;if(s.fin)s.fin()});
+  tr.finished.catch(()=>{}).finally(()=>{if(vtBusy===tr)vtBusy=null;const n=navEl();if(n)n.style.viewTransitionName='';if(o)o.style.viewTransitionName='';if(!vtBusy){delete root.dataset.vt;delete root.dataset.vtd}});
+  return true};
+ // let go: on to the new tab, or back to the old one, put back under the cover of the transition before it ends
+ const settle=(s,go,v)=>{const run=()=>{s.fin=null;
+   if(s.dead||!s.an){if(!go)tabFn(TABS[s.i]);return}
+   const p0=Math.max(0,Math.min(1,s.p)),p1=go?1:0,T=Math.max(120,Math.min(340,Math.abs(p1-p0)*s.w/Math.max(.9,Math.abs(v)))),t0=performance.now();
+   const step=now=>{const u=Math.min(1,(now-t0)/T),e=1-Math.pow(1-u,3);s.p=p0+(p1-p0)*e;setP(s);
+    if(u<1){requestAnimationFrame(step);return}
+    if(!go)tabFn(TABS[s.i]);
+    try{s.tr.skipTransition()}catch(e){}};
+   requestAnimationFrame(step)};
+  if(s.an||s.dead)run();else s.fin=run};
  document.addEventListener('touchstart',e=>{if(S||e.touches.length!==1)return;const t=e.touches[0],w=innerWidth;
   if($('#app').dataset.view!=='home'||vtBusy||document.querySelector('dialog[open]'))return;
   const k=PZ.curTab(),i=TABS.indexOf(k);if(i<0||t.clientX<18||t.clientX>w-18)return;
   const g=e.target;if(!g.closest||g.closest('#mapBox,#map,canvas,input,select,textarea,[contenteditable],.pnav,[data-noswipe]')||sideScroll(g))return;
-  S={x0:t.clientX,y0:t.clientY,t0:performance.now(),i,lock:0,vx:0,dx:0,raf:0,mv:[],w,h:[]}},{passive:true});
- document.addEventListener('touchmove',e=>{if(!S)return;const t=e.touches[0];if(!t)return;const dx=t.clientX-S.x0,dy=t.clientY-S.y0;
-  if(!S.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.3){S=null;return}
-   S.lock=1;S.mv=movers().filter(Boolean);for(const m of S.mv){m.style.transition='';m.style.willChange='transform'}}
+  S={x0:t.clientX,y0:t.clientY,t0:performance.now(),i,lock:0,mode:'',sg:0,p:0,vx:0,dx:0,raf:0,mv:[],w,h:[],tg:g};
+  // on the touched element itself: the new tab replaces it under the finger, and a removed element's events no longer reach the document
+  g.addEventListener('touchmove',move,{passive:false});g.addEventListener('touchend',end,{passive:true});g.addEventListener('touchcancel',end,{passive:true})},{passive:true});
+ const off=s=>{if(!s||!s.tg)return;s.tg.removeEventListener('touchmove',move);s.tg.removeEventListener('touchend',end);s.tg.removeEventListener('touchcancel',end);s.tg=null};
+ function move(e){if(!S)return;const t=e.touches[0];if(!t)return;const dx=t.clientX-S.x0,dy=t.clientY-S.y0;
+  if(!S.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.3){off(S);S=null;return}
+   S.lock=1;S.sg=Math.sign(dx);const j=S.i-S.sg,still=reduce||!P.set.ani;
+   if(still)S.mode='none';
+   else if(j>=0&&j<TABS.length&&document.startViewTransition&&drag(S,TABS[j],S.sg<0?'next':'prev'))S.mode='vt';
+   else{S.mode='move';S.mv=movers().filter(Boolean);for(const m of S.mv){m.style.transition='';m.style.willChange='transform'}}}
   if(e.cancelable)e.preventDefault();S.dx=dx;const tn=performance.now();S.h.push([tn,dx]);while(S.h.length>2&&tn-S.h[0][0]>120)S.h.shift();   // speed of the last 120 ms
-  const edge=(dx>0&&S.i===0)||(dx<0&&S.i===TABS.length-1),still=reduce||!P.set.ani;
-  S.vx=still?0:edge?Math.sign(dx)*Math.min(70,Math.abs(dx)*.3):dx;
-  if(!S.raf)S.raf=requestAnimationFrame(paint)},{passive:false});
- const end=e=>{if(!S)return;if(!S.lock){S=null;return}
+  if(S.mode==='vt'){S.p=dx*S.sg>0?Math.abs(dx)/S.w:0;setP(S);return}   // straight away: a paused animation costs nothing to move
+  else if(S.mode==='move'){const edge=(dx>0&&S.i===0)||(dx<0&&S.i===TABS.length-1);S.vx=edge?Math.sign(dx)*Math.min(70,Math.abs(dx)*.3):dx}
+  if(S.mode!=='none'&&!S.raf)S.raf=requestAnimationFrame(paint)}
+ function end(e){if(!S)return;off(S);if(!S.lock){S=null;return}
   const s=S,h0=s.h[0]||[s.t0,0],v=(s.dx-h0[1])/Math.max(16,performance.now()-h0[0]),j=s.i+(s.dx<0?1:-1);
-  const go=e.type==='touchend'&&j>=0&&j<TABS.length&&(Math.abs(s.dx)>s.w*.28||(Math.abs(s.dx)>40&&Math.abs(v)>.3&&Math.sign(v)===Math.sign(s.dx)));
+  const fling=Math.abs(s.dx)>40&&((Math.abs(v)>.3&&Math.sign(v)===Math.sign(s.dx))||performance.now()-s.t0<300);   // fast at the end, or a short quick gesture
   until=performance.now()+400;
+  if(s.mode==='vt'){S=null;if(s.raf){cancelAnimationFrame(s.raf);s.raf=0}
+   const go=e.type==='touchend'&&(s.p>.25||(s.p>.06&&fling&&s.dx*s.sg>0));settle(s,go,v);return}
+  const go=e.type==='touchend'&&j>=0&&j<TABS.length&&(Math.abs(s.dx)>s.w*.28||fling);
+  if(s.mode==='none'){S=null;if(go)goTab(TABS[j]);return}
   if(!go){clear(true);return}
-  // the old page is captured where the finger left it, and only put back once the new page is drawn: no jump
-  S=null;if(s.raf){cancelAnimationFrame(s.raf);s.raf=0;paint1(s)}if(s.vx)root.style.setProperty('--vtx',s.vx+'px');const k=TABS[j];PZ.slide(k,()=>{clear(false,s);tabFn(k)})};
- document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+  // no view transitions here: the old page goes on from where the finger left it
+  S=null;if(s.raf){cancelAnimationFrame(s.raf);s.raf=0;paint1(s)}if(s.vx)root.style.setProperty('--vtx',s.vx+'px');const k=TABS[j];PZ.slide(k,()=>{clear(false,s);tabFn(k)})}
  document.addEventListener('click',e=>{if(performance.now()<until&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);   // no stray tap at the end of a swipe
  PZ.swiping=()=>!!S}
 
