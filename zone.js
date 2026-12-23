@@ -85,19 +85,21 @@ function cluster(ids, P, cap = 8, seed = 7) {
 /* the drive times from home: IGN isochrones every 10 minutes up to `max`, a commune takes the middle of its band */
 async function homeTimes(lon, lat, fetchIso, max = 180, onStep) {
   const steps = []; for (let m = 10; m <= max; m += 10) steps.push(m);
-  const polys = new Array(steps.length); let done = 0, next = 0;
-  async function worker() {
-    while (next < steps.length) {
-      const k = next++, g = await fetchIso(lon, lat, steps[k] * 60);
+  const polys = new Array(steps.length), bb = new Array(steps.length), queue = steps.map((m, k) => k).reverse(); let done = 0;
+  async function worker() {   // the biggest zones first: they take the server the longest
+    while (queue.length) {
+      const k = queue.shift(), g = await fetchIso(lon, lat, steps[k] * 60);
       const rings = g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
       polys[k] = rings.map(r => r.map(([a, b]) => px(a, b)));
+      bb[k] = polys[k].flat().reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
       if (onStep) onStep(++done, steps.length);
     }
   }
   await Promise.all([worker(), worker(), worker()]);
-  const box = polys[polys.length - 1].flat().reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
-  const far = polys[polys.length - 1];
-  return { box, far, minutes(x, y) { for (let k = 0; k < steps.length; k++) if (inPoly(x, y, polys[k])) return Math.max(1, steps[k] - 5); return null; } };
+  const L = steps.length - 1, box = bb[L], far = polys[L];
+  const inK = (x, y, k) => x >= bb[k][0] && x <= bb[k][2] && y >= bb[k][1] && y <= bb[k][3] && inPoly(x, y, polys[k]);
+  // the zones are nested: outside the biggest, no time; else the smallest that holds the point, by halves
+  return { box, far, minutes(x, y) { if (!inK(x, y, L)) return null; let lo = 0, hi = L; while (lo < hi) { const m = (lo + hi) >> 1; if (inK(x, y, m)) hi = m; else lo = m + 1; } return Math.max(1, steps[lo] - 5); } };
 }
 
 /* opts: {home: insee, index, loadDep: d => Promise<dep json>, fetchIso: (lon,lat,seconds) => Promise<geometry>,
@@ -107,7 +109,7 @@ async function homeTimes(lon, lat, fetchIso, max = 180, onStep) {
           add, del: communes added or removed by hand} */
 const OVER = { '971': 'en Guadeloupe', '972': 'en Martinique', '973': 'en Guyane', '974': 'à La Réunion', '976': 'à Mayotte' };
 async function build(opts) {
-  const rings = opts.rings || [[60, 0], [120, 2000], [180, 10000]];
+  let rings = opts.rings || [[60, 0], [120, 2000], [180, 10000]];
   const maxMin = Math.max(...rings.map(r => r[0]));
   const say = opts.onStep || (() => {});
   const deps = {}; const getDep = async d => deps[d] || (deps[d] = await opts.loadDep(d));
@@ -119,12 +121,27 @@ async function build(opts) {
   // else computed from 18 IGN zones up to 3 h, once
   const KM = kmPerUnit(hy), pad = 40 / KM, known = new Set(opts.index.deps.map(d => d.d));
   let T = null;
-  try { T = opts.getTimes ? await opts.getTimes(opts.home) : null; } catch (e) { T = null; }
-  const valid = t => t && t.v === 1 && Array.isArray(t.deps) && t.deps.length && t.deps.every(d => known.has(d)) && t.m && typeof t.m === 'object' &&
+  if (opts.quick) {
+    // a first zone in a few seconds, to play while the drive times are computed: home and its biggest neighbours in a straight line
+    // (minutes estimated at 1.3 per km, never kept nor shared)
+    const R = opts.quick.km || 35, n = opts.quick.n || 24, r = R / KM, b = [hx - r, hy - r, hx + r, hy + r];
+    const deps0 = opts.index.deps.filter(d => d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1]).map(d => d.d);
+    if (!deps0.includes(hd.d)) deps0.push(hd.d);
+    const m = {}, pops = [];
+    for (const d of deps0) { const dd = await getDep(d); for (const q of dd.c) { const km = Math.hypot(q[3] - hx, q[4] - hy) * KM; if (km <= R && q[0] !== opts.home) { m[q[0]] = Math.max(1, Math.min(180, Math.round(km * 1.3))); pops.push(q[2]); } } }
+    m[opts.home] = 1; pops.sort((x, y) => y - x);
+    T = { v: 1, max: 180, deps: deps0, m }; rings = [[180, pops.length ? pops[Math.min(n, pops.length) - 1] : 0]];
+    opts = { ...opts, chefTiers: null, add: [], del: [] };
+  }
+  else try { T = opts.getTimes ? await opts.getTimes(opts.home) : null; } catch (e) { T = null; }
+  // drive times to 2 h (what the usual zones need, so that the times shared between players serve them), 3 h only for a 3 h ring:
+  // 12 IGN zones instead of 18, and the slowest ones left out
+  const need = Math.min(180, Math.max(120, Math.ceil(maxMin / 10) * 10));
+  const valid = t => t && t.v === 1 && (t.max || 180) >= need && Array.isArray(t.deps) && t.deps.length && t.deps.every(d => known.has(d)) && t.m && typeof t.m === 'object' &&
     Object.values(t.m).every(v => typeof v === 'number' && v >= 1 && v <= 180);
   if (!valid(T)) {
     say('trajets', 0);
-    const HT = await homeTimes(hlon, hlat, opts.fetchIso, 180, (a, b) => say('trajets', a / b));
+    const HT = await homeTimes(hlon, hlat, opts.fetchIso, need, (a, b) => say('trajets', a / b));
     // a department is needed when the longest drive zone touches the box of its towns
     const touches = b => HT.far.some(r => r.some(([x, y]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) ||
       [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]].some(([x, y]) => inPoly(x, y, HT.far));
@@ -133,7 +150,7 @@ async function build(opts) {
     const m = {}; let nd0 = 0;
     for (const d of deps0) { const dd = await getDep(d); for (const r of dd.c) { const v = HT.minutes(r[3], r[4]); if (v != null) m[r[0]] = v; } say('communes', ++nd0 / deps0.length); }
     m[opts.home] = 1;
-    T = { v: 1, max: 180, deps: deps0, m };
+    T = { v: 1, max: need, deps: deps0, m };
     if (opts.putTimes) try { await opts.putTimes(opts.home, T); } catch (e) {}
   }
   const want = T.deps.slice();

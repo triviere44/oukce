@@ -1,12 +1,12 @@
 /* Oukcé: the « Compte et sauvegarde » window and the install button, in the game's look */
-:is(#kcD,#kcW) h3{margin:6px 0 0;font:600 17px var(--hd)}
-:is(#kcD,#kcW) p{margin:0}
+:is(#kcD,#kcW,#kcZ) h3{margin:6px 0 0;font:600 17px var(--hd)}
+:is(#kcD,#kcW,#kcZ) p{margin:0}
 #kcAccS{display:grid;gap:10px}
-:is(#kcD,#kcW) .kcrow{display:flex;flex-wrap:wrap;gap:8px}
-:is(#kcD,#kcW) .kcrow button{flex:1 1 auto;min-height:44px}
-:is(#kcD,#kcW) .kcf{display:grid;gap:4px;margin:0;font-weight:600}
-:is(#kcD,#kcW) .kcf input{font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%;box-sizing:border-box}
-:is(#kcD,#kcW) .kcf input:focus{outline:2px solid var(--y);outline-offset:1px}
+:is(#kcD,#kcW,#kcZ) .kcrow{display:flex;flex-wrap:wrap;gap:8px}
+:is(#kcD,#kcW,#kcZ) .kcrow button{flex:1 1 auto;min-height:44px}
+:is(#kcD,#kcW,#kcZ) .kcf{display:grid;gap:4px;margin:0;font-weight:600}
+:is(#kcD,#kcW,#kcZ) .kcf input{font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%;box-sizing:border-box}
+:is(#kcD,#kcW,#kcZ) .kcf input:focus{outline:2px solid var(--y);outline-offset:1px}
 #kcCd{letter-spacing:.3em;font-variant-numeric:tabular-nums}
 #kcMsg,#kcIM{min-height:1.2em;font-size:14px}
 #kcMsg:empty,#kcIM:empty{display:none}
@@ -14,20 +14,20 @@
 #kcImp{display:grid;gap:8px}
 #kcImp[hidden],#kcInst[hidden]{display:none}
 #kcCode{width:100%;box-sizing:border-box;min-height:84px;max-height:28dvh;resize:none;font:12px/1.35 ui-monospace,monospace;word-break:break-all;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink)}
-:is(#kcD,#kcW) .kcfile{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;margin:0;padding:0 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);font-weight:700;cursor:pointer}
-:is(#kcD,#kcW) .kcfile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-:is(#kcD,#kcW) .kcfile:focus-within{outline:2px solid var(--y)}
-:is(#kcD,#kcW) .kcdel summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
-:is(#kcD,#kcW) .kcdel[open]{display:grid;gap:8px}
-:is(#kcD,#kcW) .kcdanger{background:#5c1030;border-color:#ff4d97;color:#fff}
-:is(#kcD,#kcW) .kcsrc{font-size:12px;opacity:.85}
+:is(#kcD,#kcW,#kcZ) .kcfile{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;margin:0;padding:0 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);font-weight:700;cursor:pointer}
+:is(#kcD,#kcW,#kcZ) .kcfile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+:is(#kcD,#kcW,#kcZ) .kcfile:focus-within{outline:2px solid var(--y)}
+:is(#kcD,#kcW,#kcZ) .kcdel summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
+:is(#kcD,#kcW,#kcZ) .kcdel[open]{display:grid;gap:8px}
+:is(#kcD,#kcW,#kcZ) .kcdanger{background:#5c1030;border-color:#ff4d97;color:#fff}
+:is(#kcD,#kcW,#kcZ) .kcsrc{font-size:12px;opacity:.85}
 #kcInstH{height:36px;min-height:0;padding:0 12px;border-radius:18px;font:600 14px var(--hd);background:var(--y);color:#2a1466;border:0;flex:none}
 #kcAcc{width:100%;margin-top:4px}
-:is(#kcD,#kcW) select{font-size:16px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%}
-:is(#kcD,#kcW) .kzl{display:grid;gap:4px}
-:is(#kcD,#kcW) .kzl:empty{display:none}
-:is(#kcD,#kcW) .kzl button{text-align:left;min-height:40px;padding:6px 12px}
-:is(#kcD,#kcW) .kzl small{opacity:.75;font-weight:600}
+:is(#kcD,#kcW,#kcZ) select{font-size:16px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%}
+:is(#kcD,#kcW,#kcZ) .kzl{display:grid;gap:4px}
+:is(#kcD,#kcW,#kcZ) .kzl:empty{display:none}
+:is(#kcD,#kcW,#kcZ) .kzl button{text-align:left;min-height:40px;padding:6px 12px}
+:is(#kcD,#kcW,#kcZ) .kzl small{opacity:.75;font-weight:600}
 #kzMsg{min-height:1.2em;font-size:14px}#kzMsg:empty{display:none}#kzMsg.bad{color:#ff8f96}
 /* prefectures among the landmarks of the live map */
 text.la.lap{font-weight:800}
@@ -35,14 +35,12 @@ text.la.lap{font-weight:800}
 #kcW .kwh{display:flex;align-items:center;gap:12px}
 #kcW .kwh img{width:52px;height:52px;border-radius:14px;flex:none}
 #kcW h2{margin:0;font:700 26px/1.1 var(--hd)}
-#kcW .kwmore summary{cursor:pointer;color:var(--mut);font-size:14px;padding:4px 0}
-#kcW .kwmore[open]{display:grid;gap:8px}
 #kcW .kwalt{display:grid;gap:8px}
 #kcW .kwalt button{min-height:44px}
 /* the zone of the account arriving on this device */
 #kcZb{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:10px 14px;border-radius:14px;background:#2b1d77;color:#fff;font:600 14px/1.35 var(--bd,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #kcZb.bad{background:#7a1630}
-:is(#kcD,#kcW) .kzh{margin:10px 0 2px;font-weight:800;font-size:15px}
+:is(#kcD,#kcW,#kcZ) .kzh{margin:10px 0 2px;font-weight:800;font-size:15px}
 
 /* the live map goes on beyond the zone: no fade at the edges of its box (the territory map ended there) */
 #gE{display:none}
@@ -50,12 +48,20 @@ text.la.lap{font-weight:800}
 #kcW section{display:grid;gap:12px}
 #kcW section[hidden]{display:none}
 #kcW .kwstep{font:700 12px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
-#kcW .kword{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
-#kcW .kword legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#kcW label.kwo{display:flex;flex-wrap:nowrap;margin:0;min-height:0;font-weight:400;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);cursor:pointer}
-#kcW .kwo:has(input:checked){border-color:var(--y);background:rgba(255,212,59,.12)}
-#kcW .kwo:focus-within{outline:2px solid var(--y);outline-offset:2px}
-#kcW .kwo input{margin:2px 0 0;width:20px;height:20px;accent-color:#ffd43b;flex:none}
-#kcW .kwo span{display:grid;gap:3px}
-#kcW .kwo b{font-size:16px}
-#kcW .kwo small{color:var(--mut);font-size:14px;line-height:1.35}
+:is(#kcW,#kcZ) .kword{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+:is(#kcW,#kcZ) .kword legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:is(#kcW,#kcZ) label.kwo{display:flex;flex-wrap:nowrap;margin:0;min-height:0;font-weight:400;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);cursor:pointer}
+:is(#kcW,#kcZ) .kwo:has(input:checked){border-color:var(--y);background:rgba(255,212,59,.12)}
+:is(#kcW,#kcZ) .kwo:focus-within{outline:2px solid var(--y);outline-offset:2px}
+:is(#kcW,#kcZ) .kwo input{margin:2px 0 0;width:20px;height:20px;accent-color:#ffd43b;flex:none}
+:is(#kcW,#kcZ) .kwo span{display:grid;gap:3px}
+:is(#kcW,#kcZ) .kwo b{font-size:16px}
+:is(#kcW,#kcZ) .kwo small{color:var(--mut);font-size:14px;line-height:1.35}
+
+/* options bought with coins (zone): a locked line, its selects dimmed */
+.kzlk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-radius:14px;background:rgba(255,212,59,.08);border:1px solid rgba(255,212,59,.4);font-size:14px;line-height:1.35}
+.kzlk>span{flex:1 1 200px}.kzlk b{font-weight:600}.kzlki{width:20px;height:20px;flex:none;color:#ffd43b}
+.kzlk button{min-height:40px;padding:6px 14px}
+#kcW select:disabled,#kcZ select:disabled,#kcD select:disabled{opacity:.45}
+/* the zone window: its parts as stacked groups */
+#kcZ form{display:grid;gap:12px}#kcZ #kzS,#kcZ #kzO{display:grid;gap:10px}

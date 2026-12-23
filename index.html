@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='0dd80afebc'</script>
+<script>window.KC_V='4744cbf649'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -58,7 +58,7 @@ main{display:grid;min-height:0}
 @media(min-width:900px){[data-view=home] main{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 430px}}
 </style>
 <div id="app" data-view="home">
-<header id="hdr"><h1>Oukcé</h1><button id="pfBtn" aria-label="Mon profil"></button><span class="chip" id="chS" role="img"></span><span class="chip" id="chC" role="img"></span><span class="grow"></span><button type="button" id="kcInstH" hidden>Installer</button><button id="setBtn" aria-label="Réglages"></button></header>
+<header id="hdr"><h1>Oukcé</h1><button id="pfBtn" aria-label="Mon profil"></button><button type="button" class="chip" id="chS"></button><button type="button" class="chip" id="chC"></button><span class="grow"></span><button type="button" id="kcInstH" hidden>Installer</button><button id="setBtn" aria-label="Réglages"></button></header>
 <div id="bar"><button id="quit" aria-label="Quitter">✕</button><div class="pb"><i id="pbi"></i></div><div id="segs"></div><span id="combo"></span><span id="pcnt"></span></div>
 <main>
 <style>
@@ -232,7 +232,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <label id="remL" hidden><input type="checkbox" name="rem"> Rappel quotidien à 20 h 30 si aucune manche n'est jouée</label></fieldset>
 <p class="sub" style="margin:0">Fonds de carte : © IGN (relief, routes et rivières de la BD CARTO). Bourgs : © les contributeurs d'OpenStreetMap.</p>
 <p class="sub" id="syncNote" style="margin:0"></p>
-<p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcAcc">Compte et sauvegarde</button></p>
+<p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcZoneS">Ma zone de jeu</button><button type="button" id="kcAcc">Compte et sauvegarde</button></p>
 <p class="sub" style="margin:0">Effacer les communes apprises remet la carte à zéro. Les XP, les pièces, la série et les badges sont gardés.</p>
 <div class="act"><button type="button" id="resetP">Effacer mes communes apprises</button><button class="go" value="ok">Fermer</button></div>
 </form></dialog>
@@ -584,6 +584,9 @@ button.ml.lk{display:block;min-height:44px;margin:-8px 0;padding:8px 0;font:800 
 
 /* the wordmark */
 .lg{white-space:nowrap;letter-spacing:-.01em}.lg .lgA{color:var(--pk)}.lg .lgQ{display:inline-block;height:.836em;width:.502em;vertical-align:-.111em;margin-left:.14em}
+
+/* the header's streak and coins are buttons */
+button.chip{height:44px;min-height:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}button.chip:active{background:rgba(255,255,255,.16)}
 </style>
 <script>
 {
@@ -1657,8 +1660,8 @@ let ficheN=0;PZ.fiche=()=>{ficheN++};
 PZ.leave=()=>{if(ficheN&&G1.day&&G1.day.ch.some(c=>c.id==='fiche'&&!c.o)){const n=ficheN;ficheN=0;const out=PZ.other({fiche:n});if(out.loots.length){const D=$('#endD');$('#endT').textContent='';$('#endTxt').innerHTML='';$('#endAct').innerHTML='<button class="ghost" value="stay">Fermer</button>';$('#endAct').hidden=false;D._s=null;D._miss=[];D.returnValue='';D.showModal();PZ.chests(out.loots,()=>D.close('stay'))}}ficheN=0};
 
 /* ----- the header and the top of the home panel ----- */
-PZ.hdr=()=>{const e=$('#pfBtn');if(!e)return;document.documentElement.dataset.ani=P.set.ani?1:0;e.innerHTML=avatarSvg(38,G1.av);$('#chS').innerHTML=ico('flame',19,'#ff7a3d',2.3)+'<b>'+G1.st.n+'</b>'+gelsH(G1.gels);$('#chS').setAttribute('aria-label','Série : '+pl(G1.st.n,'jour')+'. Gels : '+G1.gels+' sur 2');
- $('#chC').innerHTML=ico('coin',19,'#ffd43b',2.3)+'<b>'+fmtN(G1.coins)+'</b>';$('#chC').setAttribute('aria-label','Pièces : '+G1.coins)};
+PZ.hdr=()=>{const e=$('#pfBtn');if(!e)return;document.documentElement.dataset.ani=P.set.ani?1:0;e.innerHTML=avatarSvg(38,G1.av);$('#chS').innerHTML=ico('flame',19,'#ff7a3d',2.3)+'<b>'+G1.st.n+'</b>'+gelsH(G1.gels);$('#chS').setAttribute('aria-label','Ma série : '+pl(G1.st.n,'jour')+', '+G1.gels+' gel'+(G1.gels>1?'s':'')+' sur 2');
+ $('#chC').innerHTML=ico('coin',19,'#ffd43b',2.3)+'<b>'+fmtN(G1.coins)+'</b>';$('#chC').setAttribute('aria-label','Mes pièces : '+G1.coins+', pour la tenue de mon avatar')};
 const GO={mode:1,fiche:1,zone:1,rec60:1};
 const misH=(c,k,ctx,T)=>{const done=!!c.o,can=!done&&PR.canReroll(G1,T,ctx,k),lab=esc(PR.label(c));
  return'<div class="mis'+(done?' done':'')+'">'+chestSvg(40,c.r,done)+'<div class="mx">'+(c.id==='mode'&&!done?'<span class="fam new">Nouveau mode</span>':'')
@@ -1679,12 +1682,12 @@ PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),
  else if(b&&b.J===T.J-1&&S.st.cu!==T.mon)nt=N('flame','#ff7a3d',d.man>=1?'Encore '+pl(Math.max(1,2-d.man),'manche')+' aujourd’hui pour rattraper ta série de '+b.n+' jours.':'Ta série de '+b.n+' jours s’est arrêtée hier. Joue 2 manches aujourd’hui pour la rattraper.');
  else if(S.bn&&S.bn.J<T.J)nt=N('bolt','#ff4d97','Booster XP ×3 prêt : '+S.bn.min+' min, dès le début de ta première manche.');
  else if(gel)nt=N('snow','#7ad7ff','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
- else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffd43b','Tu as vu toutes les communes de ta zone. Agrandis-la depuis ton profil.');
+ else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffd43b','Tu as vu toutes les communes de ta zone. Agrandis-la : Profil › Ma zone.');
  else if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)nt=N('gift','#ffd43b','Coffre du matin gagné : reviens après 18 h pour l’ouvrir.');
  else if(S.no&&S.no.J===T.J&&!S.no.o)nt=N('moon','#ff4d97','Coffre du soir gagné : reviens demain entre 4 h et midi pour l’ouvrir.');
  else if(brk&&!b)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours s’est arrêtée. Une nouvelle commence avec ta prochaine manche.');
  else if(!k.learned)nt='<button type="button" class="pnote hi" data-test="1">'+ico('sparkle',18,'#ffd43b')+'<span>D’abord tester les villes que je connais</span></button>';
- return'<div class="phead"><div class="pt1"><span class="ptitle">'+OUKLOGO+'</span>'+boostChip()+'</div><div class="pt2"><span>Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</span><span><span id="hStat"></span>'+(zc.on?' dans ta zone':' communes')+'</span></div>'+barH(lv.got/lv.need*100,'xp')+'</div>'+nt
+ return'<div class="phead"><div class="pt1"><span class="ptitle">'+OUKLOGO+'</span>'+boostChip()+'</div><div class="pt2"><span>Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</span><span><span id="hStat"></span>'+(zc.on?' dans ta zone':' communes')+'</span></div>'+barH(lv.got/lv.need*100,'xp')+'</div>'+(PZ.extNote?PZ.extNote():'')+nt
   +'<div class="pcard chs"><div class="ch-h"><h2>Coffres du jour</h2><span>'+nOpen+' sur 3</span></div>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</div>'
   +'<div class="duo"><div class="pcard mo" id="moC" role="group" aria-label="Badge '+deMois(T.mon)+' : '+mo.n+' sur '+mo.g+' coffres">'+badgeSvg(34,mo.ok)+'<div><div class="el"><span>Badge du mois</span><b>'+mo.n+' / '+mo.g+'</b></div>'+barH(mo.n/mo.g*100,'pk')+'</div></div>'
   +(PZ.lgCard()||'<div class="pcard mo" role="group" aria-label="Coffre du dimanche : '+S.wk.ch+' sur 12 coffres">'+chestSvg(34,'argent')+'<div><div class="el"><span>Coffre hebdo</span><b>'+S.wk.ch+' / 12</b></div>'+barH(S.wk.ch/12*100)+'</div></div>')+'</div>'
@@ -1711,7 +1714,7 @@ PZ.ptab='moi';
 PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T0(),S=G1,lv=PR.level(S.xp),k=counts(),m=PR.mult(S,T.ms),t=PZ.ptab,zc=PZ.zc();let body='';
  if(t==='moi')body='<div class="pf-top">'+avatarSvg(84,S.av,'Mon avatar')+'<div><form id="nmF"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Mon pseudo" value="'+esc(S.name)+'"></form><div class="psub">Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</div>'+barH(lv.got/lv.need*100,'xp')+'</div></div>'
   +'<div class="pf-st"><div><b>'+fmtN(S.xp)+'</b><span>XP au total</span></div><div><b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours de série':'jour de série')+'</span></div><div><b>'+S.st.best+'</b><span>record de série</span></div><div><b>'+k.mastered+'</b><span>communes en mémoire à long terme</span></div></div>'
-  +'<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(zc.on?fmtN(zc.n)+' communes choisies sur '+fmtN(C.length)+', dont '+zc.learned+' déjà vues.':fmtN(C.length)+' communes (toutes), dont '+k.learned+' déjà vues.')+'</span></div><button type="button" id="pfZone">Modifier</button></div>'
+  +(PZ.zoneCard?PZ.zoneCard(k):'<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(zc.on?fmtN(zc.n)+' communes choisies sur '+fmtN(C.length)+', dont '+zc.learned+' déjà vues.':fmtN(C.length)+' communes (toutes), dont '+k.learned+' déjà vues.')+'</span></div><button type="button" id="pfZone">Modifier</button></div>')
   +'<div class="row pfb"><button type="button" class="ghost" id="pfStats">'+ico('chart',18)+'Statistiques</button><button type="button" class="ghost" id="pfSet">'+ico('sliders',18)+'Réglages</button></div>';
  else if(t==='serie'){const cal=[],bo=[];for(let d=T.wk-28;d<T.wk+7;d++)cal.push('<i class="'+(S.d[d]&&S.d[d][0]>0?'on':S.fz[d]?'fz':'')+(d===T.J?' td':'')+(d>T.J?' ft':'')+'"></i>');
   if(m>1)bo.push('<p class="pnote">'+ico('bolt',18,'#ff4d97')+'<span>Booster en cours : XP '+boostTxt()+'</span></p>');
@@ -1729,7 +1732,7 @@ $('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='pfStats')return openStats();if(b.id==='pfSet')return $('#setBtn').click()});
 $('#scr').addEventListener('submit',e=>{e.preventDefault();const i=$('#nmI');if(i)i.blur()});
 $('#scr').addEventListener('change',e=>{if(e.target.id==='nmI'){G1.name=e.target.value.trim().slice(0,20);G1.ts=now();saveG();toast(G1.name?'Pseudo enregistré.':'Pseudo effacé.');if(LG.open==='league')PZ.league(1)}});
-$('#pfBtn').onclick=()=>PZ.profile();$('#setBtn').innerHTML=ico('sliders',20);
+$('#pfBtn').onclick=()=>PZ.profile('moi');$('#chS').onclick=()=>PZ.profile('serie');$('#chC').onclick=()=>PZ.wardrobe();$('#setBtn').innerHTML=ico('sliders',20);
 /* every second: the booster's countdown; every 20 seconds on the home: the new day at 4 in the morning, a booster that ended */
 let tickN=0;setInterval(()=>{if(!C.length||document.hidden)return;const t=boostTxt(),e=document.querySelectorAll('.bct');if(t)e.forEach(x=>{x.textContent=t});
  if(++tickN%20&&(t||!e.length))return;if(app.dataset.view==='home'&&!$('#endD').open&&$('#scr').hidden&&((G1.day&&G1.day.J!==today())||(!t&&e.length)))renderHome()},1000);
@@ -1854,10 +1857,13 @@ $('#scr').addEventListener('click',e=>{if(e.target.closest('#znAll')){G1.zone=nu
 let KLhome=null;
 /* the player's zone (kc.js keeps it in the cache kc-zone), else the example zone around Brive (fr/demo1.json) */
 async function KLgame(){try{let j=null;
- if(localStorage.getItem('kcZone')&&window.caches){const c=await caches.open('kc-zone'),r=await c.match('zone.json');if(r)j=await r.json()}
+ if(localStorage.getItem('kcZone')&&window.caches){const c=await caches.open('kc-zone'),f=await c.match('zone-full.json');
+  // the full zone made while the player played on the first one: it takes its place now, before any saved manche is read
+  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));localStorage.removeItem('tplSess1');const n=j.G.communes.length;setTimeout(()=>{try{toast('Ta zone complète est chargée : '+fmtN(n)+' communes.')}catch(e){}},2500)}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
+  if(!j){const r=await c.match('zone.json');if(r)j=await r.json()}}
  if(!j||!j.G){const r=await fetch('fr/demo1.json');if(!r.ok)return null;j=await r.json();j.demo=1;
   if(!localStorage.getItem('kcDemo1')){localStorage.removeItem('tplSess1');try{if(G1&&G1.zone){G1.zone=null;saveG()}}catch(e){}localStorage.setItem('kcDemo1','1')}}
- if(!j||!j.G||!Array.isArray(j.shapes)||!j.G.live)return null;j.G.shapes=j.shapes;j.G.demo=!!j.demo;for(const c of j.G.communes)if(c.dn==null&&!c.om)c.dn=KLdepOf(c.c);Object.assign(ASK,{dtap:KLexTap,dnum:KLexNum,ptap:KLexPtap,pref4:KLexPref4});KLhome=j.home||null;await Promise.all([KLchefs(j.G),KLdeps(j.G)]);return j.G}catch(e){return null}}
+ if(!j||!j.G||!Array.isArray(j.shapes)||!j.G.live)return null;j.G.shapes=j.shapes;j.G.demo=!!j.demo;for(const c of j.G.communes)if(c.dn==null&&!c.om)c.dn=KLdepOf(c.c);Object.assign(ASK,{dtap:KLexTap,dnum:KLexNum,ptap:KLexPtap,pref4:KLexPref4});KLhome=j.home||null;if(j.prov&&KLhome)KLhome.on=0;await Promise.all([KLchefs(j.G),KLdeps(j.G)]);return j.G}catch(e){return null}}
 let KLCH=null;   // the prefectures and sub-prefectures of France (fr/chefs1.json): [insee, name, population, X, Y, status]
 const KLdepOf=c=>c.startsWith('97')?c.slice(0,3):c.slice(0,2);
 /* the départements of all France (france/build_deps.py): their colour and border beyond the zone, their name where the zone has none;
@@ -2095,6 +2101,13 @@ function KLringList(){if(!KLringOk())return'';const t=KLhome.t,B=new Map();
   return'<div class="lv'+(on?' cur':'')+'"><div class="lt"><b>'+lab+(on?' · en cours':'')+'</b><span class="sub">'+x.l+' / '+x.t+'</span></div><div class="lb"><i style="width:'+(x.l/x.t*100)+'%"></i><i class="m" style="width:'+(x.m/x.t*100)+'%"></i></div></div>'}).join('')}
 /* the order chosen in the welcome window, set once the game has the player's progress */
 window.KLringSrcT=()=>KLringSrc()||[];   // for the tests
+/* the home panel: the full zone in the making (kc.js, KC.full()), above the other notes */
+PZ.extNote=()=>{const b=window.KC&&window.KC.full?window.KC.full():null;if(!b)return'';const id=b.st==='ready'?'kcFullGo':b.st==='set'?'kcFullSet':'';
+ return id?'<button type="button" class="pnote hi" id="'+id+'">'+ico('map',18,'#ffd43b')+'<span>'+esc(b.t)+'</span></button>':'<p class="pnote" id="kcFull">'+ico('map',18,'#8fd3ff')+'<span>'+esc(b.t)+'</span></p>'};
+window.KLrenderHome=()=>{try{if(app.dataset.view==='home'&&$('#scr').hidden&&C.length)renderHome()}catch(e){}};
+/* Profil › Ma zone: the zone of the account (kc.js), not only the game's own filter */
+PZ.zoneCard=k=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null,zc=PZ.zc();
+ return '<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(z?'Autour de '+esc(z.name):'Zone d’exemple, autour de Brive-la-Gaillarde')+' · '+fmtN(C.length)+' communes'+(zc.on?', dont '+fmtN(zc.n)+' choisies pour jouer':'')+'. '+fmtN(zc.on?zc.learned:k.learned)+' déjà vues.</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'};
 window.KLsetPath=v=>{if(!P||!P.set||!['lvl','ring','agg'].includes(v))return false;if(v==='ring'&&!KLringOk())v='lvl';P.set.path=v;P.set.ts=now();rem.dirtyM=true;dirty();try{if(app.dataset.view==='home')renderHome()}catch(e){}return true};
 /* the overseas départements of the zone, each in its box at sea: a frame, its name, its outline (its communes are drawn by the game on top) */
 function KLinsets(k,ox,oy,d){const I=G.live.insets;if(!I||!I.length)return;
