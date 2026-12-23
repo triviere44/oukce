@@ -404,21 +404,37 @@ const zRings = sel => [60, 120, 180].filter(m => sel[m] != null && sel[m] !== '-
 /* builds a zone from a recipe, keeps it on this device (and in the account), and reloads the game on it */
 /* mode: none, the zone is kept and the page reloads; 'quick', the first zone of a new player (a few seconds, kept, reload);
    'bg', the full zone made while the player plays on the first one, kept aside (zone-full.json) until the next loading */
+const tkey = o => new Request('https://kelcoin.local/trajets/' + o);
+// drive times already known: on this phone first, else shared by the other players
+async function zTimes(o) {
+  try { const c = await caches.open('kc-iso'), r = await c.match(tkey(o)); if (r) return await r.json(); } catch (e) {}
+  if (S && !lost) { try { const t = await rpc('kc_trajet', { p_origine: o }); if (t) { try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {} return t; } } catch (e) {} }
+  return null;
+}
+const zDep = async d => { const r = await fetch('fr/d' + d + '.json'); if (!r.ok) throw new Error('département ' + d); return r.json(); };
+/* a zone made before the territory existed (the lit part of the map, with its white edge): made now, quietly, from what is known */
+async function zTerrUp() {
+  try {
+    const z = zInfo(); if (!z || z.prov || !window.KZ || !window.KZ.territory || !window.caches) return;
+    const c = await caches.open('kc-zone'), r = await c.match('zone.json'); if (!r) return;
+    const j = await r.json(); if (!j || !j.G || !j.G.live || j.G.terr || j.prov) return;
+    const t = await window.KZ.territory({ G: j.G, home: z.home, rings: zRings(z.sel), getTimes: zTimes, loadDep: zDep,
+      loadChefShapes: async () => { const q = await fetch('fr/chefsS1.json'); if (!q.ok) throw new Error('préfectures'); return q.json(); } });
+    if (!t) return;
+    const z2 = zInfo(); if (!z2 || z2.at !== z.at || z2.home !== z.home) return;   // the zone changed meanwhile
+    j.G.terr = t; await c.put('zone.json', new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
+    if (window.KLterr) window.KLterr(t);
+  } catch (e) {}
+}
 async function zRun(rec, msg, mode) {
   const index = await (await fetch('fr/index.json')).json();
-  const tkey = o => new Request('https://kelcoin.local/trajets/' + o);
   const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], quick: mode === 'quick' ? { km: 35, n: 24 } : null,
-    // drive times already known: on this phone first, else shared by the other players
-    getTimes: async o => {
-      try { const c = await caches.open('kc-iso'), r = await c.match(tkey(o)); if (r) return await r.json(); } catch (e) {}
-      if (S && !lost) { try { const t = await rpc('kc_trajet', { p_origine: o }); if (t) { try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {} return t; } } catch (e) {} }
-      return null;
-    },
+    getTimes: zTimes,
     putTimes: async (o, t) => {
       try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
       if (S && !lost) rpc('kc_trajet_put', { p_origine: o, p_data: t }).catch(() => {});
     },
-    loadDep: async d => { const r = await fetch('fr/d' + d + '.json'); if (!r.ok) throw new Error('département ' + d); return r.json(); },
+    loadDep: zDep,
     loadChefs: async () => { const r = await fetch('fr/chefs1.json'); if (!r.ok) throw new Error('préfectures'); return r.json(); },
     loadChefShapes: async () => { const r = await fetch('fr/chefsS1.json'); if (!r.ok) throw new Error('préfectures'); return r.json(); },
     loadDepOutlines: async () => { const r = await fetch('fr/deps1.json'); if (!r.ok) throw new Error('départements'); return r.json(); },
@@ -787,7 +803,8 @@ function nudgeCheck() {
 }
 document.addEventListener('DOMContentLoaded', () => { const e = document.getElementById('endD'); if (e) e.addEventListener('close', () => setTimeout(nudgeCheck, 900)); });
 
-window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, full: () => zbg, pull, push, drain, decode, welcome, nudge: { check: nudgeCheck, open: openNudge, manches } };
+window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, full: () => zbg, pull, push, drain, decode, welcome, nudge: { check: nudgeCheck, open: openNudge, manches }, terrUp: zTerrUp };
+window.addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => zTerrUp()), 6000));
 if (window.KC_IMPORTED) addEventListener('load', () => setTimeout(() => toastKC('Progression importée.'), 1500));
 })();
 

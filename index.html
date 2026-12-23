@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='30df88f9eb'</script>
+<script>window.KC_V='48c2d30f95'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -2236,7 +2236,7 @@ async function KLchefs(g){try{const r=await fetch('fr/chefs1.json');if(!r.ok)ret
    hillshade, with the colours of the départements, their dashed borders, a veil outside the zone and its outline.
    While the map moves, only these pictures are drawn: nothing is recomputed. */
 const KLTINT=['#d2e3f6','#dcebc9','#dfd7f6','#c8eaec','#f8d5db','#ebe4cf'],KLOUT='#eceee9',KLWATER='#9fcbf2',KLRIV='#6aaee6';
-const KLT=new Map();let KLdt=null,KLzo=null,KLz=8,KLwant=new Set(),KLqT=0;
+const KLT=new Map();let KLtr=null,KLdt=null,KLzo=null,KLz=8,KLwant=new Set(),KLqT=0;
 const KLshUrl=(z,x,y)=>'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW&STYLE=estompage_grayscale&TILEMATRIXSET=PM_0_15&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/png';
 const KLvUrl=(z,x,y)=>'https://data.geopf.fr/tms/1.0.0/PLAN.IGN/'+z+'/'+x+'/'+y+'.pbf';
 /* widths in tile pixels (render.py: CSS px x 2), by zoom: roads [fill, casing], rivers by width class */
@@ -2307,7 +2307,7 @@ function KLrange(z){const r=rect(),T=256*Math.pow(2,10-z),w=r.width*V.s,h=r.heig
  return[Math.floor((V.cx-w/2+ox)/T),Math.floor((V.cx+w/2+ox)/T),Math.floor((V.cy-h/2+oy)/T),Math.floor((V.cy+h/2+oy)/T)]}
 /* the wanted level, and two levels coarser to stand in while it arrives */
 function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;KLwant=new Set();
- if(!KLdt){const L=G.live;KLdt=(L.dt||[]).map(t=>({d:t.d,k:t.k,p:new Path2D(t.s)}));KLzo=new Path2D(G.out||'')}
+ if(!KLdt){const L=G.live;KLdt=(L.dt||[]).map(t=>({d:t.d,k:t.k,p:new Path2D(t.s)}));KLzo=new Path2D(G.out||'');KLtr=G.terr?new Path2D(G.terr):null}
  for(const zz of z>9?[z-2,z]:[z]){const[i0,i1,j0,j1]=KLrange(zz),T=256*Math.pow(2,10-zz),cx=(V.cx+G.live.ox)/T-.5,cy=(V.cy+G.live.oy)/T-.5,ij=[];
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)ij.push([i,j]);ij.sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy));   // from the middle of the view outwards
   for(const[i,j]of ij){const key=zz+'/'+i+'/'+j;KLwant.add(key);let t=KLT.get(key);if(t){t.u=now;continue}
@@ -2323,7 +2323,7 @@ function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;KLw
 function KLdraw(){const r=rect();if(!r.width||!r.height)return;const d=Math.min(window.devicePixelRatio||1,2)*(coarse2?resK:1),Wd=Math.max(1,Math.round(r.width*d)),Hd=Math.max(1,Math.round(r.height*d));
  if(cv.width!==Wd||cv.height!==Hd){cv.width=Wd;cv.height=Hd}
  const k=Wd/r.width/V.s,ox=Wd/2-V.cx*k,oy=Hd/2-V.cy*k,L=G.live;
- if(!KLdt){KLdt=(L.dt||[]).map(t=>({d:t.d,k:t.k,p:new Path2D(t.s)}));KLzo=new Path2D(G.out||'')}
+ if(!KLdt){KLdt=(L.dt||[]).map(t=>({d:t.d,k:t.k,p:new Path2D(t.s)}));KLzo=new Path2D(G.out||'');KLtr=G.terr?new Path2D(G.terr):null}
  c2.setTransform(1,0,0,1,0,0);c2.globalAlpha=1;c2.fillStyle=KLOUT;c2.fillRect(0,0,Wd,Hd);c2.imageSmoothingQuality='high';
  const z=KLz,x0=V.cx-r.width*V.s/2,x1=V.cx+r.width*V.s/2,y0=V.cy-r.height*V.s/2,y1=V.cy+r.height*V.s/2;
  const put=t=>{const T=256*Math.pow(2,10-t.z),gx=t.i*T-L.ox,gy=t.j*T-L.oy;if(gx+T<x0||gx>x1||gy+T<y0||gy>y1)return;
@@ -2336,7 +2336,7 @@ function KLdraw(){const r=rect();if(!r.width||!r.height)return;const d=Math.min(
   for(let a=0;a<f&&!need;a++)for(let b=0;b<f;b++){const fx=gx+a*T2,fy=gy+b*T2;if(fx+T2<x0||fx>x1||fy+T2<y0||fy>y1)continue;if(!fine.has((t.i*f+a)+'_'+(t.j*f+b))){need=true;break}}
   if(need)put(t)}
  for(const t of all)if(t.z===z&&good(t))put(t);
- c2.setTransform(k,0,0,k,ox,oy);KLeditDraw(k,d);KLinsets(k,ox,oy,d);c2.setTransform(k,0,0,k,ox,oy);KLqDraw(k,d);c2.setTransform(1,0,0,1,0,0);
+ c2.setTransform(k,0,0,k,ox,oy);KLterrDraw(k,d);KLeditDraw(k,d);KLinsets(k,ox,oy,d);c2.setTransform(k,0,0,k,ox,oy);KLqDraw(k,d);c2.setTransform(1,0,0,1,0,0);
  drawn={cx:V.cx,cy:V.cy,s:V.s}}
 /* the map editor: touch a commune of the zone to take it out, or one around it to bring it in; the app (kc.js) rebuilds the zone.
    The communes around come from the department files (fr/dXX.json), drawn thin so the player sees what can be touched */
@@ -2376,6 +2376,12 @@ async function KLeditTap(mx,my){if(!POLY)await needPoly();if(!KLE)return;const j
  else if(KLE.del.has(o.c)){KLE.del.delete(o.c);if(KLE.add0.has(o.c))KLE.add.add(o.c);fb(esc(o.n)+' revient dans la zone.')}
  else{KLE.add.add(o.c);fb(esc(o.n)+' sera ajoutée.')}
  drawSoon()}
+/* the territory: all the land within the zone's longest drive time (G.terr, made by zone.js), the rest of France under a night veil,
+   a white edge. Not while the zone is being edited (it has its own), nor during the questions on the départements */
+function KLterrDraw(k,d){if(!KLtr||KLE||KLqOn())return;const r=rect(),m=600,x0=V.cx-r.width*V.s/2-m,x1=V.cx+r.width*V.s/2+m,y0=V.cy-r.height*V.s/2-m,y1=V.cy+r.height*V.s/2+m;
+ const out=new Path2D();out.rect(x0,y0,x1-x0,y1-y0);out.addPath(KLtr);c2.fillStyle='rgba(24,12,70,.42)';c2.fill(out,'evenodd');
+ c2.lineJoin='round';c2.strokeStyle='rgba(24,12,70,.35)';c2.lineWidth=5/k*d;c2.stroke(KLtr);c2.strokeStyle='rgba(255,255,255,.92)';c2.lineWidth=2/k*d;c2.stroke(KLtr)}
+window.KLterr=t=>{try{G.terr=t;KLtr=t?new Path2D(t):null;drawSoon()}catch(e){}};
 function KLeditDraw(k,d){if(!KLE)return;const r=rect(),m=300/1,x0=V.cx-r.width*V.s/2-m,x1=V.cx+r.width*V.s/2+m,y0=V.cy-r.height*V.s/2-m,y1=V.cy+r.height*V.s/2+m;
  // the zone shows only here: a light veil around it, and its outline
  {const out=new Path2D();out.rect(x0,y0,x1-x0,y1-y0);out.addPath(KLzo);c2.fillStyle='rgba(255,255,255,.4)';c2.fill(out,'evenodd');c2.strokeStyle='rgba(26,33,46,.85)';c2.lineWidth=2.2/k*d;c2.lineJoin='round';c2.stroke(KLzo)}
@@ -2477,7 +2483,7 @@ function KLlabs(){if(KLBI===null){KLBI=false;fetch('fr/lab1/index.json').then(r=
    for(const[x,y,t,p,z,a,f]of j.w||[]){let d='';for(let i=0;i<f.length;i+=2)d+=(i?'L':'M')+(f[i]-ox).toFixed(1)+' '+(f[i+1]-oy).toFixed(1);W.push({x:x-ox,y:y-oy,t,p,z,k:'lw',a,d})}
    for(const[x,y,t,p,z]of j.k||[])W.push({x:x-ox,y:y-oy,t,p,z,k:'lk'});
    KLB.set(key,1);schedLabels()},()=>KLB.delete(key))}}
-window.KL={dump:()=>[...KLT.values()].filter(t=>t.cv&&t.z===KLz).map(t=>[t.i,t.j,t.cv.toDataURL('image/png')]),want:()=>[...KLwant].map(k=>{const t=KLT.get(k);return t?k+' v'+t.vs+' s'+t.ss+(t.ok?' ok':'')+(t.dirty?' dirty':''):k+' none'}),home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
+window.KL={terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!(KLtr&&!KLE&&!KLqOn())}),dump:()=>[...KLT.values()].filter(t=>t.cv&&t.z===KLz).map(t=>[t.i,t.j,t.cv.toDataURL('image/png')]),want:()=>[...KLwant].map(k=>{const t=KLT.get(k);return t?k+' v'+t.vs+' s'+t.ss+(t.ok?' ok':'')+(t.dirty?' dirty':''):k+' none'}),home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
 
 /* ---------- load ---------- */
 (async()=>{

@@ -47,6 +47,26 @@ function outline(ringLists, ox, oy) {
   }
   return { rings: out, d: pathOf(out, ox, oy) };
 }
+/* the territory: the outline of every commune within the zone's longest drive time (small ones too: no spots), and the zone's own.
+   Holes smaller than 60 km² (a commune just beyond the limit, a lake) go. ringLists in 1/Q world units; KM km per unit */
+function terrOf(ringLists, ox, oy, KM) {
+  const o = outline(ringLists, ox, oy).rings; if (!o.length) return '';
+  const area = r => { let s = 0; for (let k = 0; k < r.length; k++) { const a = r[k], b = r[(k + 1) % r.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); }, u = (KM / Q) ** 2;
+  const keep = o.filter((r, k) => {
+    let depth = 0; const [x, y] = r[0];
+    for (let j = 0; j < o.length; j++) if (j !== k && inPoly(x, y, [o[j]])) depth++;
+    return depth % 2 === 0 || area(r) * u > 60;   // an outer ring, or a big hole
+  });
+  return pathOf(keep, ox, oy);
+}
+/* for a zone made before the territory existed: the drive times already known, the department files */
+async function territory(o) {
+  const T = await o.getTimes(o.home); if (!T || !T.m || !Array.isArray(T.deps)) return null;
+  const L = o.G.live, tmax = Math.max(...o.rings.map(r => r[0])), own = new Set(o.G.communes.filter(c => !c.om).map(c => c.c)), lists = [];
+  for (const d of T.deps) { const dd = await o.loadDep(d); for (const r of dd.c) if (own.has(r[0]) || (T.m[r[0]] != null && T.m[r[0]] <= tmax)) { lists.push(ringsAbs(dd.s[r[0]])); own.delete(r[0]); } }
+  if (own.size && o.loadChefShapes) try { const SH = await o.loadChefShapes(); for (const c of own) if (SH[c]) lists.push(ringsAbs(SH[c].s)); } catch (e) {}
+  return terrOf(lists, L.ox, L.oy, o.G.kmu);
+}
 function inPoly(x, y, poly) { // poly: [[x,y],...] world units, even-odd over rings
   let c = false;
   for (const r of poly) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
@@ -315,6 +335,9 @@ async function build(opts) {
   const zr = Z.map(ringsOf);
   const shapes = zr.map(r => pathOf(r, ox, oy));
   const zo = outline(zr, ox, oy);
+  const tmax = Math.max(...rings.map(r => r[0])), inT = new Set(Z);
+  for (const a of all) if (!a.ins && a.dc.length === 2 && a.m != null && a.m <= tmax) inT.add(a);
+  const terr = terrOf([...inT].map(ringsOf), ox, oy, KM);
   const dadj = {}; for (const a of all) for (const k of a.nbc) { const b = byCode.get(k); if (b && b.dc !== a.dc) { (dadj[a.dc] = dadj[a.dc] || new Set()).add(b.dc); } }
   const dcol = {}, cnts = [0, 0, 0, 0, 0, 0];
   for (const d of want.slice().sort((a, b) => deps[b].c.length - deps[a].c.length)) {
@@ -327,13 +350,13 @@ async function build(opts) {
   const dl = [...new Set(C.map(c => c.d))].map(n => { const m = C.filter(c => c.d === n); return { n, x: Math.round(m.reduce((s, c) => s + c.x, 0) / m.length), y: Math.round(m.reduce((s, c) => s + c.y, 0) / m.length) }; });
   const bx = Math.floor(Math.min(...C.map(c => c.x))), by = Math.floor(Math.min(...C.map(c => c.y)));
   const G = { communes: C, packets, hubs: HUBS, anchors: out.map(a => ({ n: a.n, p: a.p, x: a.x, y: a.y })), dl, axes: [], tiles: {},
-    box: [bx, by, Math.ceil(Math.max(...C.map(c => c.x))) - bx, Math.ceil(Math.max(...C.map(c => c.y))) - by], kmu: +KM.toFixed(5), out: zo.d,
+    box: [bx, by, Math.ceil(Math.max(...C.map(c => c.x))) - bx, Math.ceil(Math.max(...C.map(c => c.y))) - by], kmu: +KM.toFixed(5), out: zo.d, terr,
     live: { ox, oy, ext, dt, home: opts.home, rings, deps: want, insets: insets.map(i => ({ d: i.d, n: i.n, x: +(i.x - ox).toFixed(1), y: +(i.y - oy).toFixed(1), w: 1000, h: 1000, s: i.s, tx: +(i.tx - ox).toFixed(2), ty: +(i.ty - oy).toFixed(2) })) } };
   const home = { id: 'dom', n: 'Domicile', x: +(hx - ox).toFixed(1), y: +(hy - oy).toFixed(1), on: 1, t: TT, tk: C[0].c + '-' + C[N - 1].c + '-' + N };
   return { G, shapes, home };
 }
 
 const shapePath = (enc, ox, oy) => pathOf(ringsAbs(enc), ox, oy); // a commune's outline in map units (the map editor)
-const KZ = { build, homeTimes, cluster, outline, px, kmPerUnit, depOf, shapePath };
+const KZ = { build, homeTimes, cluster, outline, px, kmPerUnit, depOf, shapePath, terrOf, territory, ringsAbs };
 if (typeof module !== 'undefined' && module.exports) module.exports = KZ; else root.KZ = KZ;
 })(typeof window !== 'undefined' ? window : globalThis);
