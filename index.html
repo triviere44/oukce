@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='1a13b9ee68'</script>
+<script>window.KC_V='30df88f9eb'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -590,6 +590,92 @@ button.chip{height:44px;min-height:0;color:#fff;cursor:pointer;-webkit-tap-highl
 
 /* « J’habite à … » asks with the logo */
 #fb .lg{font:700 24px/1.2 var(--hd)}
+
+/* sliding between the bottom tabs (league.js, PZ.slide): the whole page slides, the tab bar stays */
+#home,#scr{overflow-x:hidden}#app{overflow-x:clip}   /* a page moved by the finger never makes a sideways scroll, nor a wider page */
+html{background:#12093b}
+::view-transition-group(root){animation:none}
+html[data-vt=next]::view-transition-old(root){animation:vtOutL .38s cubic-bezier(.22,.8,.24,1) both}
+html[data-vt=next]::view-transition-new(root){animation:vtInR .38s cubic-bezier(.22,.8,.24,1) both}
+html[data-vt=prev]::view-transition-old(root){animation:vtOutR .38s cubic-bezier(.22,.8,.24,1) both}
+html[data-vt=prev]::view-transition-new(root){animation:vtInL .38s cubic-bezier(.22,.8,.24,1) both}
+::view-transition-group(ouknav){animation:none}
+::view-transition-old(ouknav){animation:none;opacity:0}
+::view-transition-new(ouknav){animation:none}
+@keyframes vtOutL{to{transform:translateX(calc(-100% - var(--vtx,0px)));filter:brightness(.7)}}
+@keyframes vtOutR{to{transform:translateX(calc(100% - var(--vtx,0px)));filter:brightness(.7)}}
+@keyframes vtInR{from{transform:translateX(calc(100% + var(--vtx,0px)))}}
+@keyframes vtInL{from{transform:translateX(calc(-100% + var(--vtx,0px)))}}
+.vtIn-next{animation:vtInR2 .32s cubic-bezier(.16,.84,.3,1)}.vtIn-prev{animation:vtInL2 .32s cubic-bezier(.16,.84,.3,1)}
+@keyframes vtInR2{from{transform:translateX(30%);opacity:0}}@keyframes vtInL2{from{transform:translateX(-30%);opacity:0}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.vtIn-next,.vtIn-prev{animation:none}}
+
+/* ----- the luggage and its opening (bags.js) ----- */
+.bagIc{display:block;flex:none;overflow:visible}
+.bagIc .bagLight{opacity:0}.bagIc .bagLight.on{opacity:1}
+.bagSt{position:relative;width:clamp(150px,31dvh,250px);aspect-ratio:1;margin:clamp(6px,2dvh,20px) auto 0;perspective:700px;perspective-origin:50% 30%}
+.bagSt .bag3d{position:absolute;inset:0;transform-style:preserve-3d}
+.bagSt .bL{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bagSt .bLid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:var(--org);transition:transform .55s cubic-bezier(.25,1.45,.45,1)}
+.bagSt .bOut,.bagSt .bIn{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bagSt .bIn{transform:rotateY(180deg)}
+.bagSt.bt-bois .bIn,.bagSt.bt-legendaire .bIn{transform:rotateX(180deg)}
+.bagSt .bagLight{opacity:0;transition:opacity .35s}
+.bagSt.open .bagLight{opacity:1}
+.bagSt.open .bLid{transform:var(--open)}
+/* the light behind, the rays, the flash, the bits that fly out */
+.bagGlow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,212,59,.5),rgba(255,77,151,.18) 55%,transparent);opacity:.25;transform:scale(.6);transition:opacity .4s,transform .6s}
+.bagSt.go .bagGlow{animation:bagPulse 1.1s .55s ease-in both}
+.bagSt.open .bagGlow{animation:none;opacity:1;transform:scale(1.15)}
+@keyframes bagPulse{from{opacity:.2;transform:scale(.6)}to{opacity:.75;transform:scale(.95)}}
+.bagFlash{position:absolute;left:50%;top:48%;width:20%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,241,184,.85) 40%,transparent);opacity:0;pointer-events:none}
+.bagSt.open .bagFlash{animation:bagFlash .7s ease-out both}
+@keyframes bagFlash{0%{opacity:0;transform:scale(.4)}18%{opacity:1}100%{opacity:0;transform:scale(5)}}
+.bagBits{position:absolute;left:50%;top:42%;width:0;height:0}
+.bagBits i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;opacity:0}
+.bagBits i.c{background:radial-gradient(circle at 35% 30%,#fff7c8,#ffd43b 45%,#c98f00);box-shadow:0 0 0 1.5px #9a6a00 inset}
+.bagBits i.s{border-radius:2px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.bagSt.open .bagBits i{animation:bagBit .9s var(--t) cubic-bezier(.15,.7,.3,1) both}
+@keyframes bagBit{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}60%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d) - 40px)) scale(1)}}
+/* the arrival: falls with a squash, then shakes faster and faster */
+.bagSt.go .bag3d{animation:bagDrop .6s cubic-bezier(.3,1.4,.5,1) both,bagShake .85s .6s ease-in both}
+.bagSt.open .bag3d{animation:bagPop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes bagDrop{0%{transform:translateY(-120%) scale(.9,1.12);opacity:0}55%{transform:translateY(4%) scale(1.08,.9);opacity:1}75%{transform:translateY(-2%) scale(.97,1.03)}100%{transform:none}}
+@keyframes bagShake{0%,100%{transform:none}10%{transform:rotate(-2deg)}20%{transform:rotate(2deg)}30%{transform:rotate(-3deg) scale(1.01)}40%{transform:rotate(3deg) scale(1.02)}50%{transform:rotate(-4deg) scale(1.03)}60%{transform:rotate(4deg) scale(1.04)}70%{transform:rotate(-5deg) scale(1.05)}80%{transform:rotate(5deg) scale(1.06,1.03)}90%{transform:rotate(-3deg) scale(1.08,1)}}
+@keyframes bagPop{0%{transform:scale(1.08,.92)}60%{transform:scale(.96,1.05)}100%{transform:none}}
+.bagSt.still .bag3d,.bagSt.still .bagGlow{animation:none}
+@media (prefers-reduced-motion:reduce){.bagSt .bag3d,.bagSt .bagGlow,.bagSt .bagRays,.bagSt .bagBits i,.bagSt .bagFlash{animation:none!important}.bagSt .bLid{transition:none}}
+/* in the opening screen */
+#chest .bagW{position:relative;width:100%;display:flex;justify-content:center;margin-top:clamp(6px,3dvh,40px)}
+#chest .bagOut{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+#chest .bagOut.wait{visibility:hidden}
+#chest .bagOut.wait *{animation:none!important}
+#chest .bagOut.in{animation:bagUp .5s .15s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes bagUp{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+#chest #bagH{transition:transform .3s}
+#chest[data-fit="1"] .bagSt{width:clamp(120px,24dvh,180px)}
+#chest[data-fit="2"] .bagSt{width:clamp(100px,19dvh,150px)}
+#chest[data-fit="3"] .bagSt{width:92px}
+
+/* the light and the turning rays of the opening, on a layer as big as the screen (nothing overflows, the screen does not scroll) */
+#chest .bagSky{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s}
+#chest .bagSky::before{content:'';position:absolute;left:var(--bx,50%);top:var(--by,30%);width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,160,.55),rgba(255,77,151,.2) 45%,transparent)}
+/* the rays turn on the graphics card (transform only, nothing is repainted) */
+#chest .bagSky i{position:absolute;left:var(--bx,50%);top:var(--by,30%);width:960px;height:960px;margin:-480px 0 0 -480px;border-radius:50%;
+ background:repeating-conic-gradient(rgba(255,236,160,.2) 0 7deg,transparent 7deg 22.5deg);
+ -webkit-mask:radial-gradient(closest-side,#000 16%,transparent 72%);mask:radial-gradient(closest-side,#000 16%,transparent 72%);will-change:transform}
+#chest .bagSky.pre{opacity:.3}
+#chest .bagSky.on{opacity:1}
+#chest .bagSky.on i{animation:spin 16s linear infinite}
+@media (prefers-reduced-motion:reduce){#chest .bagSky.on i{animation:none}}
+
+/* the bag in real 3D (app): a transparent canvas over the rays */
+#chest .bag3W{position:relative;width:min(100%,460px);height:clamp(220px,43dvh,420px);margin:0 auto}
+#chest .bag3W canvas{display:block;width:100%;height:100%;animation:bag3In .3s ease-out both;-webkit-mask-image:linear-gradient(#0000,#000 12%);mask-image:linear-gradient(#0000,#000 12%)}
+@keyframes bag3In{from{opacity:0}to{opacity:1}}
+#chest[data-fit="1"] .bag3W{height:clamp(190px,35dvh,330px)}
+#chest[data-fit="2"] .bag3W{height:clamp(150px,25dvh,240px)}
+#chest[data-fit="3"] .bag3W{height:130px}
 </style>
 <script>
 {
@@ -1304,7 +1390,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#cont')&&!(docume
    S is the player's saved state, T a clock (see clock), rng a function giving numbers in [0,1).
    Days are « game days »: they turn at 4 in the morning, like the reviews. Weeks run Monday to Sunday, in game days. */
 const PR=(()=>{
-const RAR=['bois','argent','or','legendaire'],RARN={bois:'Coffre de bois',argent:'Coffre d’argent',or:'Coffre d’or',legendaire:'Coffre légendaire'};
+const RAR=['bois','argent','or','legendaire'],RARN={bois:'Sac à dos',argent:'Valise',or:'Valise de luxe',legendaire:'Malle légendaire'};
 const PAL=[7,25,50,75,100,125,150,175,200,225,250,275,300,325,365];
 const FAM={man:'reg',first:'hab',combo:'hab',perfect:'hab',xp:'hab',frag:'mem',pack:'mem',good:'mem',mode:'dec',fiche:'dec',zone:'dec',rec60:'def',ampm:'mom',friend:'soc'};
 const FAMN={reg:'Régularité',hab:'Habileté',mem:'Mémoire',dec:'Découverte',def:'Défi',mom:'Moment',soc:'Entre amis'};
@@ -1443,6 +1529,210 @@ function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '
 return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,open,boost,progress,begin,tick,play,useRes,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
 })();
 
+/* ----- the luggage that replaces the chests: bois = backpack, argent = suitcase, or = luxury case, legendaire = legendary trunk.
+   Drawn in SVG in three-quarter view (light from the top left), in layers so that the opening turns in real 3D (CSS perspective):
+   'back' (what stays: body, inside, light), 'lid' (the part that opens: flap, front shell or lid, with its inner face 'lidIn'),
+   'top' (what stays in front of the lid). bagSvg() gives one flat picture for the small icons. ----- */
+let bagN = 0;
+const BAGNAME = { bois: 'Sac à dos', argent: 'Valise', or: 'Valise de luxe', legendaire: 'Malle légendaire' };
+const bst = s => s.map(([o, c, a]) => '<stop offset="' + o + '" stop-color="' + c + '"' + (a != null ? ' stop-opacity="' + a + '"' : '') + '/>').join('');
+const blg = (id, x1, y1, x2, y2, s) => '<linearGradient id="' + id + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' + bst(s) + '</linearGradient>';
+const brg = (id, cx, cy, r, s, fx, fy) => '<radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"' + (fx != null ? ' fx="' + fx + '" fy="' + fy + '"' : '') + '>' + bst(s) + '</radialGradient>';
+// the yellow pin of the logo, centred on (x, y), h high
+const bagPin = (x, y, h) => { const k = h / 60; return '<g transform="translate(' + (x - 52 * k) + ',' + (y - 142 * k) + ') scale(' + k + ')"><ellipse cx="52" cy="173" rx="15" ry="4.5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity=".14" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z"/></g>'; };
+const bagShadow = (id, cx, cy, rx, ry) => '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + id + 'sh)"/>';
+const bagShadowDef = id => brg(id + 'sh', .5, .5, .5, [[0, '#000', .55], [.55, '#000', .25], [1, '#000', 0]]);
+const bagSpark = (x, y, r, c) => '<path d="M' + x + ' ' + (y - r) + 'Q' + (x + r * .18) + ' ' + (y - r * .18) + ' ' + (x + r) + ' ' + y + 'Q' + (x + r * .18) + ' ' + (y + r * .18) + ' ' + x + ' ' + (y + r) + 'Q' + (x - r * .18) + ' ' + (y + r * .18) + ' ' + (x - r) + ' ' + y + 'Q' + (x - r * .18) + ' ' + (y - r * .18) + ' ' + x + ' ' + (y - r) + 'Z" fill="' + (c || '#fff') + '"/>';
+// monogram canvas of our own: tiny pins, four-point stars and rings, staggered
+const bagMono = (id, base, ink, s) => '<pattern id="' + id + '" width="' + s + '" height="' + s + '" patternUnits="userSpaceOnUse"><rect width="' + s + '" height="' + s + '" fill="' + base + '"/>'
+  + '<g fill="' + ink + '">' + bagSpark(s * .25, s * .25, s * .13) + '<path d="M' + (s * .75) + ' ' + (s * .86) + 'c-' + (s * .05) + ' -' + (s * .06) + ' -' + (s * .1) + ' -' + (s * .1) + ' -' + (s * .1) + ' -' + (s * .17) + 'a' + (s * .1) + ' ' + (s * .1) + ' 0 1 1 ' + (s * .2) + ' 0c0 ' + (s * .07) + ' -' + (s * .05) + ' ' + (s * .11) + ' -' + (s * .1) + ' ' + (s * .17) + 'z"/>'
+  + '</g><circle cx="' + (s * .75) + '" cy="' + (s * .26) + '" r="' + (s * .08) + '" fill="none" stroke="' + ink + '" stroke-width="' + (s * .035) + '"/><circle cx="' + (s * .25) + '" cy="' + (s * .76) + '" r="' + (s * .035) + '" fill="' + ink + '"/></pattern>';
+
+function bagParts(rar, id) {
+  const P = { bois: bagPack, argent: bagCase, or: bagLux, legendaire: bagTrunk }[rar] || bagPack;
+  return P(id);
+}
+
+/* ---- level 1: the backpack (the top flap opens) ---- */
+function bagPack(i) {
+  const defs = bagShadowDef(i)
+    + blg(i + 'b', 0, 0, 1, 1, [[0, '#ffad6b'], [.45, '#f86a33'], [1, '#c9431d']])
+    + blg(i + 'k', 0, 0, 1, 0, [[0, '#a93a17'], [1, '#7c2810']])
+    + blg(i + 'f', 0, 0, .8, 1, [[0, '#ff9a57'], [.5, '#ec5a28'], [1, '#b93b17']])
+    + blg(i + 'p', 0, 0, .6, 1, [[0, '#f97541'], [1, '#b73c18']])
+    + blg(i + 's', 0, 0, 1, 0, [[0, '#4a5aa6'], [.5, '#2c3775'], [1, '#1d2552']])
+    + blg(i + 'g', 0, 0, 0, 1, [[0, '#fff1b0'], [.5, '#ffcf3a'], [1, '#c98f00']])
+    + brg(i + 'h', .3, .22, .55, [[0, '#fff', .5], [1, '#fff', 0]])
+    + brg(i + 'l', .5, .5, .5, [[0, '#fff9d9'], [.35, '#ffd43b', .95], [1, '#ff8a2a', 0]])
+    + blg(i + 'in', 0, 0, 0, 1, [[0, '#5c1d08'], [1, '#2e0d03']]);
+  const body = 'M44 176V86C44 56 68 36 98 36S152 56 152 86V168Q152 176 144 176H52Q44 176 44 168Z';
+  const back = '<defs>' + defs + '</defs>' + bagShadow(i, 104, 182, 70, 11)
+    + '<path d="' + body + '" transform="translate(14,-9)" fill="url(#' + i + 'k)"/>'
+    // side pocket with its mesh
+    + '<path d="M150 116C166 114 172 124 172 138V160C172 170 165 174 156 174H150Z" fill="#b8431c"/><path d="M152 122C164 122 168 130 168 140V158" fill="none" stroke="#ffb38a" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="2 3"/>'
+    + '<path d="' + body + '" fill="url(#' + i + 'b)"/><path d="' + body + '" fill="url(#' + i + 'h)"/>'
+    + '<path d="' + body + '" fill="none" stroke="#5c1a05" stroke-opacity=".35" stroke-width="1.6"/>'
+    // the opening under the flap: dark inside and its light
+    + '<ellipse cx="98" cy="60" rx="40" ry="13" fill="url(#' + i + 'in)"/><ellipse class="bagLight" cx="98" cy="58" rx="46" ry="22" fill="url(#' + i + 'l)"/>'
+    // front pocket, zip, our pin
+    + '<path d="M60 134Q60 122 72 122H124Q136 122 136 134V164Q136 172 128 172H68Q60 172 60 164Z" fill="url(#' + i + 'p)"/>'
+    + '<path d="M62 125Q98 118 134 125" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>'
+    + '<path d="M64 131Q98 125 132 131" fill="none" stroke="#2a1d3a" stroke-width="3.4" stroke-linecap="round"/><path d="M64 131Q98 125 132 131" fill="none" stroke="#c9ccd6" stroke-width="1.6" stroke-dasharray="1.6 1.6"/>'
+    + '<rect x="114" y="128" width="7" height="13" rx="3" fill="#dfe3ec" stroke="#6d7385" stroke-width="1"/>'
+    + bagPin(98, 152, 26)
+    + '<rect x="67" y="128" width="16" height="14" rx="3.5" fill="url(#' + i + 'g)" stroke="#9a6a00" stroke-width="1"/><rect x="71" y="132" width="8" height="6" rx="1.5" fill="#6b4a00"/>'
+    + '<rect x="113" y="128" width="16" height="14" rx="3.5" fill="url(#' + i + 'g)" stroke="#9a6a00" stroke-width="1"/><rect x="117" y="132" width="8" height="6" rx="1.5" fill="#6b4a00"/>'
+    // the handle on top
+    + '<path d="M84 40C84 22 112 22 112 40" fill="none" stroke="#1d2552" stroke-width="7.5" stroke-linecap="round"/><path d="M86 37C87 26 109 26 110 37" fill="none" stroke="#5a6bc0" stroke-width="2" stroke-linecap="round"/>';
+  const flap = 'M48 96C48 62 70 42 98 42S148 62 148 96C148 103 143 106 136 106C112 109 84 109 60 106C53 106 48 103 48 96Z';
+  const lid = '<defs>' + blg(i + 'f2', 0, 0, .8, 1, [[0, '#ff9a57'], [.5, '#ec5a28'], [1, '#b93b17']]) + blg(i + 's2', 0, 0, 1, 0, [[0, '#4a5aa6'], [.5, '#2c3775'], [1, '#1d2552']]) + brg(i + 'h2', .3, .2, .6, [[0, '#fff', .55], [1, '#fff', 0]]) + '</defs>'
+    + '<path d="M50 104C84 112 112 112 146 104V112C112 120 84 120 50 112Z" fill="#000" fill-opacity=".2"/>'
+    + '<path d="' + flap + '" fill="url(#' + i + 'f2)"/><path d="' + flap + '" fill="url(#' + i + 'h2)"/><path d="' + flap + '" fill="none" stroke="#5c1a05" stroke-opacity=".35" stroke-width="1.6"/>'
+    + '<path d="M56 99C84 103 112 103 140 99" fill="none" stroke="#ffe2c8" stroke-opacity=".7" stroke-width="1.3" stroke-dasharray="3 2.4"/>'
+    + '<path d="M60 70C66 56 80 49 96 48" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>'
+    + '<rect x="70" y="96" width="10" height="38" rx="3" fill="url(#' + i + 's2)"/><rect x="116" y="96" width="10" height="38" rx="3" fill="url(#' + i + 's2)"/>'
+    + '<path d="M72 100V130M78 100V130M118 100V130M124 100V130" stroke="#8d9be0" stroke-opacity=".5" stroke-width=".9" stroke-dasharray="2 2"/>';
+  const lidIn = '<path d="' + flap + '" fill="#7c2810"/><path d="M56 92C56 66 74 52 98 52S140 66 140 92" fill="none" stroke="#a9431c" stroke-width="2" stroke-dasharray="3 3"/>';
+  return { vb: [16, 10, 180, 180], back, lid, lidIn, top: '', hinge: 'x', origin: [98, 42], open: 'rotateX(-118deg)' };
+}
+
+/* ---- level 2: the hard-shell suitcase (the front shell swings open like a door) ---- */
+function bagCase(i) {
+  const defs = bagShadowDef(i)
+    + blg(i + 'k', 0, 0, 1, 0, [[0, '#2c55b8'], [1, '#1b3683']])
+    + blg(i + 'm', 0, 0, 0, 1, [[0, '#cfd5e3'], [.5, '#8d96ad'], [1, '#5c657c']])
+    + blg(i + 'gr', 0, 0, 0, 1, [[0, '#3a3f55'], [1, '#161a2b']])
+    + brg(i + 'l', .5, .5, .55, [[0, '#fffbe0'], [.4, '#ffd43b', .9], [1, '#ff8a2a', 0]])
+    + blg(i + 'ln', 0, 0, 1, 1, [[0, '#1f2a5c'], [1, '#0f1636']]);
+  const back = '<defs>' + defs + '</defs>' + bagShadow(i, 108, 184, 72, 11)
+    // telescopic handle
+    + '<rect x="84" y="12" width="5" height="40" fill="url(#' + i + 'm)"/><rect x="118" y="12" width="5" height="40" fill="url(#' + i + 'm)"/>'
+    + '<rect x="78" y="6" width="52" height="12" rx="6" fill="url(#' + i + 'gr)"/><rect x="82" y="8" width="44" height="3" rx="1.5" fill="#fff" fill-opacity=".25"/>'
+    + '<path d="M84 22L74 28L76 44L92 38Z" fill="#f4e2b8" stroke="#b89a5e" stroke-width="1"/><circle cx="79" cy="30" r="1.8" fill="#b89a5e"/><path d="M80 29L86 18" stroke="#8b6b3a" stroke-width="1"/>'
+    // the back shell, seen on the top and the right
+    + '<rect x="70" y="38" width="90" height="124" rx="18" fill="url(#' + i + 'k)"/>'
+    + '<rect x="60" y="44" width="90" height="124" rx="18" fill="none" stroke="#0d1a45" stroke-width="3"/><rect x="60" y="44" width="90" height="124" rx="18" fill="none" stroke="#c9d2ea" stroke-width="1.2" stroke-dasharray="1.5 1.5"/>'
+    // wheels
+    + '<rect x="150" y="160" width="7" height="8" rx="2" fill="#20243a"/><circle cx="154" cy="171" r="6" fill="#14172a"/><circle cx="154" cy="171" r="2.2" fill="#8d96ad"/>'
+    + '<rect x="60" y="168" width="8" height="9" rx="2" fill="#20243a"/><circle cx="64" cy="181" r="7" fill="#14172a"/><circle cx="64" cy="181" r="2.6" fill="#a3abc0"/>'
+    + '<rect x="124" y="168" width="8" height="9" rx="2" fill="#20243a"/><circle cx="128" cy="181" r="7" fill="#14172a"/><circle cx="128" cy="181" r="2.6" fill="#a3abc0"/>'
+    // inside: lining and light
+    + '<rect x="52" y="52" width="90" height="122" rx="16" fill="url(#' + i + 'ln)"/><path d="M62 62L132 164M132 62L62 164" stroke="#3b4a8f" stroke-width="5" stroke-linecap="round"/>'
+    + '<ellipse class="bagLight" cx="97" cy="112" rx="56" ry="70" fill="url(#' + i + 'l)"/>';
+  const lid = '<defs>' + blg(i + 'b', 0, 0, 1, 1, [[0, '#8ec4ff'], [.4, '#4f8cf5'], [1, '#2a54c0']]) + blg(i + 'gl', 0, 0, 1, 0, [[0, '#fff', 0], [.5, '#fff', .38], [1, '#fff', 0]]) + '</defs>'
+    + '<rect x="50" y="50" width="94" height="126" rx="18" fill="url(#' + i + 'b)"/>'
+    + '<path d="M75 64V160M98 64V160M121 64V160" stroke="#fff" stroke-opacity=".4" stroke-width="3.2" stroke-linecap="round"/><path d="M78 64V160M101 64V160M124 64V160" stroke="#10307a" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M58 132L112 56H126L72 150Z" fill="url(#' + i + 'gl)"/>'
+    + '<path d="M50 66V160M144 66V160" stroke="#0f2a70" stroke-opacity=".4" stroke-width="2"/>'
+    + '<path d="M50 158Q50 176 68 176H76V166H60V158Z M144 158Q144 176 126 176H118V166H134V158Z" fill="#1b2240"/>'
+    + '<rect x="50" y="50" width="94" height="126" rx="18" fill="none" stroke="#0d1f55" stroke-opacity=".45" stroke-width="1.6"/>'
+    // stickers
+    + '<g transform="rotate(-9 82 98)"><rect x="60" y="88" width="44" height="18" rx="4" fill="#ff4d97"/><text x="82" y="101" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="11" fill="#fff">OUK’CÉ</text></g>'
+    + '<circle cx="118" cy="140" r="14" fill="#ffd43b" stroke="#fff" stroke-width="2"/>' + bagPin(118, 141, 16).replace('#ffd43b', '#7a4df5');
+  const lidIn = '<rect x="50" y="50" width="94" height="126" rx="18" fill="#1b2a63"/><rect x="58" y="60" width="78" height="56" rx="8" fill="#2a3b80"/><path d="M58 70H136" stroke="#c9d2ea" stroke-width="1.4" stroke-dasharray="1.5 1.5"/>';
+  return { vb: [12, 4, 186, 186], back, lid, lidIn, top: '', hinge: 'y', origin: [50, 113], open: 'rotateY(-104deg)' };
+}
+
+/* ---- level 3: the luxury case, our own monogram, brass and leather (the front swings open) ---- */
+function bagLux(i) {
+  const defs = bagShadowDef(i) + bagMono(i + 'mo', '#5e3621', '#dcb57a', 20) + bagMono(i + 'md', '#3e2314', '#a07d4c', 20)
+    + blg(i + 'br', 0, 0, 1, 1, [[0, '#fff3c4'], [.35, '#f1c35a'], [.7, '#b9831f'], [1, '#7a5310']])
+    + blg(i + 'le', 0, 0, 0, 1, [[0, '#8a5530'], [1, '#4a2611']])
+    + brg(i + 'l', .5, .5, .55, [[0, '#fffbe0'], [.4, '#ffd43b', .9], [1, '#ff8a2a', 0]])
+    + blg(i + 'si', 0, 0, 1, 1, [[0, '#f3e0bf'], [1, '#caa676']]);
+  const back = '<defs>' + defs + '</defs>' + bagShadow(i, 106, 184, 74, 11)
+    // leather handle with brass rings, on the top
+    + '<path d="M80 52C80 26 122 26 122 52" fill="none" stroke="#3b1d0c" stroke-width="10" stroke-linecap="round"/><path d="M83 47C85 31 117 31 119 47" fill="none" stroke="#9a6234" stroke-width="3" stroke-linecap="round"/>'
+    + '<circle cx="80" cy="52" r="5" fill="none" stroke="url(#' + i + 'br)" stroke-width="3"/><circle cx="122" cy="52" r="5" fill="none" stroke="url(#' + i + 'br)" stroke-width="3"/>'
+    // the back of the case, top and right
+    + '<rect x="62" y="48" width="100" height="120" rx="10" fill="url(#' + i + 'md)"/><rect x="62" y="48" width="100" height="120" rx="10" fill="#000" fill-opacity=".25"/>'
+    + '<rect x="62" y="48" width="100" height="120" rx="10" fill="none" stroke="#2a150a" stroke-width="6"/>'
+    + '<path d="M150 50H162V62ZM162 156V168H150Z" fill="url(#' + i + 'br)"/>'
+    // inside: caramel silk and the light
+    + '<rect x="48" y="58" width="100" height="118" rx="9" fill="url(#' + i + 'si)"/><path d="M56 66H140M56 168H140" stroke="#b08955" stroke-width="1.2"/><rect x="60" y="72" width="76" height="40" rx="6" fill="#e9d2a8" stroke="#b08955"/>'
+    + '<ellipse class="bagLight" cx="98" cy="116" rx="58" ry="70" fill="url(#' + i + 'l)"/>';
+  const lid = '<defs>' + blg(i + 'br2', 0, 0, 1, 1, [[0, '#fff3c4'], [.35, '#f1c35a'], [.7, '#b9831f'], [1, '#7a5310']]) + blg(i + 'sh2', 0, 0, 1, 1, [[0, '#fff', .28], [.45, '#fff', 0], [1, '#000', .25]]) + '</defs>'
+    + '<rect x="46" y="56" width="104" height="122" rx="10" fill="url(#' + i + 'mo)"/>'
+    + '<rect x="46" y="56" width="104" height="122" rx="10" fill="url(#' + i + 'sh2)"/>'
+    + '<rect x="49.5" y="59.5" width="97" height="115" rx="7" fill="none" stroke="#2e170a" stroke-width="7"/>'
+    + '<rect x="49.5" y="59.5" width="97" height="115" rx="7" fill="none" stroke="#d6b07a" stroke-opacity=".7" stroke-width="1" stroke-dasharray="2.5 2"/>'
+    // brass corners with rivets
+    + '<path d="M46 78V64Q46 56 54 56H68V62H54Q52 62 52 64V78Z M150 78V64Q150 56 142 56H128V62H142Q144 62 144 64V78ZM46 156V170Q46 178 54 178H68V172H54Q52 172 52 170V156ZM150 156V170Q150 178 142 178H128V172H142Q144 172 144 170V156Z" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width=".9"/>'
+    + '<path d="M47 76V64Q47 57 54 57H66" fill="none" stroke="#fff8d8" stroke-opacity=".7" stroke-width="1"/>'
+    + '<circle cx="56" cy="66" r="1.6" fill="#6b4508"/><circle cx="140" cy="66" r="1.6" fill="#6b4508"/><circle cx="56" cy="168" r="1.6" fill="#6b4508"/><circle cx="140" cy="168" r="1.6" fill="#6b4508"/>'
+    // clasps and the lock, on the opening side
+    + '<rect x="139" y="84" width="14" height="18" rx="3" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/><rect x="139" y="134" width="14" height="18" rx="3" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/>'
+    + '<rect x="136" y="106" width="18" height="24" rx="4" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/><circle cx="145" cy="115" r="2.6" fill="#3b2410"/><rect x="144" y="116" width="2" height="7" rx="1" fill="#3b2410"/>'
+    // our initials on a leather plate
+    + '<rect x="70" y="108" width="48" height="20" rx="4" fill="#3b1d0c" stroke="#d6b07a" stroke-width=".9"/><text x="94" y="122.5" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="11" letter-spacing="1" fill="#f1c35a">O·K</text>';
+  const lidIn = '<rect x="46" y="56" width="104" height="122" rx="10" fill="#e4cb9d"/><rect x="56" y="66" width="84" height="102" rx="6" fill="none" stroke="#b08955" stroke-width="1.2"/><path d="M60 120H136" stroke="#b08955" stroke-width="1.2"/>';
+  return { vb: [16, 16, 172, 172], back, lid, lidIn, top: '', hinge: 'y', origin: [46, 117], open: 'rotateY(-104deg)' };
+}
+
+/* ---- level 4: the legendary trunk, night violet and gold, its lid lifts ---- */
+function bagTrunk(i) {
+  const defs = bagShadowDef(i) + bagMono(i + 'mo', '#2a1760', '#e6b94a', 16) + bagMono(i + 'md', '#1c0f45', '#b48a30', 16)
+    + blg(i + 'br', 0, 0, 1, 1, [[0, '#fff6c8'], [.35, '#ffd43b'], [.7, '#c98f00'], [1, '#7a5310']])
+    + brg(i + 'au', .5, .5, .5, [[0, '#ff4d97', .55], [.5, '#ff4d97', .18], [1, '#ff4d97', 0]])
+    + brg(i + 'l', .5, .5, .55, [[0, '#fffbe0'], [.4, '#ffd43b', .95], [1, '#ff4d97', 0]])
+    + blg(i + 'in', 0, 0, 0, 1, [[0, '#ff7ab8'], [1, '#6a1240']])
+    + blg(i + 'sh', 0, 0, 0, 1, [[0, '#fff', .16], [.5, '#fff', 0], [1, '#000', .3]]);
+  const back = '<defs>' + defs + '</defs><ellipse cx="100" cy="114" rx="100" ry="86" fill="url(#' + i + 'au)"/>' + bagShadow(i, 104, 182, 86, 11)
+    // the right side of the body, its leather handle
+    + '<path d="M168 100L186 88V162L168 174Z" fill="url(#' + i + 'md)"/><path d="M168 100L186 88V162L168 174Z" fill="#000" fill-opacity=".32"/>'
+    + '<path d="M168 100L186 88V95L168 107ZM168 167L186 155V162L168 174Z" fill="url(#' + i + 'br)"/>'
+    + '<path d="M172 120C182 114 182 136 172 140" fill="none" stroke="#3b1d0c" stroke-width="4" stroke-linecap="round"/>'
+    // the opening and its light (seen when the lid lifts)
+    + '<path d="M18 98L36 86H186L168 98Z" fill="url(#' + i + 'in)"/><ellipse class="bagLight" cx="102" cy="90" rx="84" ry="42" fill="url(#' + i + 'l)"/>'
+    // the front of the body
+    + '<rect x="18" y="98" width="150" height="76" rx="6" fill="url(#' + i + 'mo)"/><rect x="18" y="98" width="150" height="76" rx="6" fill="url(#' + i + 'sh)"/>'
+    + '<rect x="46" y="98" width="10" height="76" fill="url(#' + i + 'br)"/><rect x="130" y="98" width="10" height="76" fill="url(#' + i + 'br)"/>'
+    + '<rect x="18" y="98" width="150" height="7" fill="url(#' + i + 'br)"/><rect x="18" y="167" width="150" height="7" rx="3" fill="url(#' + i + 'br)"/>'
+    + '<path d="M18 116V104Q18 98 24 98H36V104H24V116ZM168 116V104Q168 98 162 98H150V104H162V116ZM18 156V168Q18 174 24 174H36V168H24V156ZM168 156V168Q168 174 162 174H150V168H162V156Z" fill="url(#' + i + 'br)" stroke="#6b4508" stroke-width=".8"/>'
+    + '<path d="M84 98H116V124Q100 134 84 124Z" fill="url(#' + i + 'br)" stroke="#6b4508" stroke-width="1"/><circle cx="100" cy="113" r="6.5" fill="#ff4d97" stroke="#fff" stroke-width="1.6"/><circle cx="98" cy="111" r="2" fill="#fff" fill-opacity=".85"/>'
+    + '<g>' + bagSpark(190, 66, 7, '#ffd43b') + bagSpark(10, 90, 5, '#fff') + bagSpark(180, 150, 4, '#ff9cc8') + bagSpark(22, 56, 6, '#ffd43b') + '</g>';
+  const lid = '<defs>' + bagMono(i + 'mo2', '#2a1760', '#e6b94a', 16) + bagMono(i + 'md2', '#1c0f45', '#b48a30', 16) + blg(i + 'br2', 0, 0, 1, 1, [[0, '#fff6c8'], [.35, '#ffd43b'], [.7, '#c98f00'], [1, '#7a5310']]) + blg(i + 'sh2', 0, 0, 0, 1, [[0, '#fff', .3], [1, '#fff', 0]]) + blg(i + 'tp', 0, 0, 0, 1, [[0, '#fff', .35], [1, '#fff', .05]]) + '</defs>'
+    // the domed top of the lid
+    + '<path d="M18 72Q20 60 32 58L50 46H176Q188 46 186 58L168 70Q166 60 156 60H30Q20 62 18 72Z" fill="url(#' + i + 'md2)"/><path d="M18 72Q20 60 32 58L50 46H176Q188 46 186 58L168 70Q166 60 156 60H30Q20 62 18 72Z" fill="url(#' + i + 'tp)"/>'
+    + '<path d="M50 52H64L46 62H32ZM128 52H142L124 62H110Z" fill="url(#' + i + 'br2)" opacity=".9"/>'
+    // its right side
+    + '<path d="M168 70L186 58V86L168 98Z" fill="url(#' + i + 'md2)"/><path d="M168 70L186 58V86L168 98Z" fill="#000" fill-opacity=".32"/><path d="M168 91L186 79V86L168 98Z" fill="url(#' + i + 'br2)"/>'
+    // its front
+    + '<path d="M18 98V72Q18 62 30 60H156Q168 62 168 72V98Z" fill="url(#' + i + 'mo2)"/><path d="M18 98V72Q18 62 30 60H156Q168 62 168 72V98Z" fill="url(#' + i + 'sh2)"/>'
+    + '<rect x="46" y="60" width="10" height="38" fill="url(#' + i + 'br2)"/><rect x="130" y="60" width="10" height="38" fill="url(#' + i + 'br2)"/><rect x="18" y="91" width="150" height="7" fill="url(#' + i + 'br2)"/>'
+    + '<path d="M18 80V72Q18 62 28 60H38V66H28Q24 66 24 70V80ZM168 80V72Q168 62 158 60H148V66H158Q162 66 162 70V80Z" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width=".8"/>'
+    + '<path d="M90 74H110V98H90Z" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/><circle cx="100" cy="85" r="3" fill="#3b2410"/>'
+    + '<path d="M24 70Q26 64 34 63H96" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>';
+  const lidIn = '<path d="M18 98V72Q18 62 30 60H156Q168 62 168 72V98Z" fill="#6a1240"/><path d="M28 92V74Q28 68 36 68H150Q158 68 158 74V92" fill="none" stroke="#ff7ab8" stroke-width="1.4" stroke-dasharray="3 2"/>';
+  return { vb: [2, 14, 196, 196], back, lid, lidIn, top: '', hinge: 'x', origin: [100, 52], open: 'rotateX(-112deg)' };
+}
+
+/* one flat picture: closed, or open (lid drawn folded back in 2D) for the small icons */
+function bagSvg(w, rar, opened, cls) {
+  const i = 'bg' + (++bagN), p = bagParts(rar, i), vb = p.vb;
+  let lid = '<g>' + p.lid + '</g>';
+  if (opened) {
+    const [ox, oy] = p.origin;
+    lid = p.hinge === 'y' ? '<g transform="translate(' + ox + ',0) scale(.22,1) translate(' + (-ox) + ',0)" opacity=".9">' + p.lidIn.replace(/<defs>.*?<\/defs>/, '') + '</g>'
+      : '<g transform="translate(0,' + oy + ') scale(1,-.42) translate(0,' + (-oy) + ')">' + p.lidIn + '</g>';
+  }
+  return '<svg class="bagIc ' + (cls || '') + '" role="img" aria-label="' + BAGNAME[rar] + (opened ? ', ouvert' : '') + '" width="' + w + '" height="' + w + '" viewBox="' + vb.join(' ') + '">'
+    + p.back.replace('class="bagLight"', opened ? 'class="bagLight on"' : 'class="bagLight"') + lid + p.top + '</svg>';
+}
+
+/* the stage of the opening: the layers, ready to be animated by CSS (#chest .bagSt.go, .open) */
+function bagStage(rar) {
+  const i = 'bs' + (++bagN), p = bagParts(rar, i), vb = p.vb.join(' '), [ox, oy] = p.origin;
+  const sv = (c, inner, extra) => '<svg class="' + c + '" viewBox="' + vb + '" aria-hidden="true"' + (extra || '') + '>' + inner + '</svg>';
+  const org = ((ox - p.vb[0]) / p.vb[2] * 100).toFixed(1) + '% ' + ((oy - p.vb[1]) / p.vb[3] * 100).toFixed(1) + '%';
+  return '<div class="bagSt bt-' + rar + '" role="img" aria-label="' + BAGNAME[rar] + '" style="--org:' + org + ';--open:' + p.open + '">'
+    + '<div class="bagGlow"></div>'
+    + '<div class="bag3d">' + sv('bL bBack', p.back)
+    + '<div class="bLid">' + sv('bL bOut', p.lid) + sv('bL bIn', p.lidIn) + '</div>' + (p.top ? sv('bL', p.top) : '') + '</div>'
+    + '<div class="bagFlash"></div><div class="bagBits">' + [...Array(14)].map((_, k) => '<i style="--a:' + (k * 360 / 14 + (k % 3) * 9) + 'deg;--d:' + (70 + (k * 37) % 60) + 'px;--t:' + ((k % 4) * 60) + 'ms" class="' + (k % 3 ? 'c' : 's') + '"></i>').join('') + '</div>'
+    + '</div>';
+}
+
 /* the wordmark (logo chosen on 22/12): « Ouk’cé » and a question mark whose dot is the pin */
 const OUKLOGO='<span class="lg" role="img" aria-label="Ouk’cé ?">Ouk<span class="lgA">’</span>cé<svg class="lgQ" viewBox="0 0 108 180" aria-hidden="true"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></svg></span>';
 /* ---------- Patelin: manches of ten questions, XP, chests, streak. The rules themselves are in PR, above. ---------- */
@@ -1462,14 +1752,7 @@ const icoIn=n=>{const[d,c]=ICO[n].split('|');return(d?'<path d="'+d+'"/>':'')+(c
 const ico=(n,sz=22,col='currentColor',sw=2.2)=>'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block">'+icoIn(n)+'</svg>';
 const CHC={bois:['#b8763a','#7c4a1c','#5e3611','#c9ccd6','#8f94a3','#e9ecf2'],argent:['#7486ad','#4b5a80','#36426a','#eef2fa','#aab4cc','#ffffff'],or:['#7a4df5','#4b26c2','#3a1c99','#ffd43b','#d9a400','#fff1b8'],legendaire:['#ff5fa2','#c2246a','#951650','#ffd43b','#d9a400','#fff1b8']};
 let svgN=0;
-function chestSvg(w,rar,opened,cls){const i=++svgN,[bt,bb,sd,bd,bs,lk]=CHC[rar]||CHC.bois,st=(o,c,op)=>'<stop offset="'+o+'" stop-color="'+c+'"'+(op!=null?' stop-opacity="'+op+'"':'')+'/>';
- const defs='<defs><linearGradient id="cf'+i+'" x1="0" y1="0" x2="0" y2="1">'+st(0,bt)+st(1,bb)+'</linearGradient><linearGradient id="cb'+i+'" x1="0" y1="0" x2="1" y2="0">'+st(0,bs)+st(.5,bd)+st(1,bs)+'</linearGradient><radialGradient id="cg'+i+'">'+st(0,'#fff6c2')+st(.5,'#ffd43b',.8)+st(1,'#ffd43b',0)+'</radialGradient></defs>';
- const body='<path d="M174 92l16-12v66l-16 14z" fill="'+sd+'"/><rect x="26" y="92" width="148" height="68" rx="6" fill="url(#cf'+i+')"/><rect x="26" y="92" width="148" height="7" fill="rgba(0,0,0,.25)"/><rect x="50" y="92" width="16" height="68" fill="url(#cb'+i+')"/><rect x="134" y="92" width="16" height="68" fill="url(#cb'+i+')"/><path d="M182 86l6-4v66l-6 5z" fill="'+bs+'"/><path d="M26 150h12v10h-6a6 6 0 0 1-6-6zM174 150h-12v10h6a6 6 0 0 0 6-6z" fill="'+bs+'"/><rect x="86" y="104" width="28" height="32" rx="6" fill="'+lk+'" stroke="'+bs+'" stroke-width="3"/><circle cx="100" cy="116" r="4.5" fill="#2a1466"/><rect x="98" y="118" width="4" height="9" rx="2" fill="#2a1466"/>';
- const sh='<ellipse cx="100" cy="166" rx="78" ry="10" fill="rgba(0,0,0,.35)"/>';let g;
- if(!opened)g=defs+sh+body+'<path d="M174 92l16-12V66c0-14-8-24-20-30l-12 8c12 6 16 16 16 30z" fill="'+sd+'"/><path d="M26 92V74c0-22 18-38 40-38h68c22 0 40 16 40 38v18z" fill="url(#cf'+i+')"/><path d="M50 92V40h16v52zM134 92V40h16v52z" fill="url(#cb'+i+')"/><path d="M40 56c6-10 16-14 28-14h64" stroke="rgba(255,255,255,.45)" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="86" y="80" width="28" height="16" rx="5" fill="'+lk+'" stroke="'+bs+'" stroke-width="3"/>';
- else g=defs+'<ellipse cx="100" cy="90" rx="92" ry="60" fill="url(#cg'+i+')"/>'+sh+'<g class="lid"><path d="M30 50l-6-30c-2-14 8-26 22-28l70-10c22-3 42 12 46 34l4 26z" fill="url(#cf'+i+')"/><path d="M52 47l-8-42 16-2 8 42zM132 36l-6-42 16-2 6 42z" fill="url(#cb'+i+')"/><path d="M40 18c4-8 12-12 22-13l56-8" stroke="rgba(255,255,255,.45)" stroke-width="5" stroke-linecap="round" fill="none"/></g><path d="M26 92l12-14h124l12 14z" fill="#2a1466"/><circle cx="70" cy="86" r="13" fill="#ffd43b" stroke="#d9a400" stroke-width="3"/><circle cx="128" cy="84" r="13" fill="#ffd43b" stroke="#d9a400" stroke-width="3"/><path d="M100 62l14 14-14 18-14-18z" fill="#ff4d97" stroke="#fff" stroke-width="2"/>'+body;
- const vb=opened?[0,-14,210,196]:[0,20,210,162];
- return'<svg class="'+(cls||'')+'" role="img" aria-label="'+PR.RARN[rar]+(opened?' ouvert':'')+'" width="'+w+'" height="'+Math.round(w*vb[3]/vb[2])+'" viewBox="'+vb.join(' ')+'" style="display:block;flex:none;overflow:visible">'+g+'</svg>'}
+function chestSvg(w,rar,opened,cls){return window.OUKICONS?'<img class="bagIc '+(cls||'')+'" src="bags/'+rar+(opened?'-o':'')+'.webp" width="'+w+'" height="'+w+'" alt="'+BAGNAME[rar]+(opened?', ouvert':'')+'" decoding="async">':bagSvg(w,rar,opened,cls)}   // the app has pictures made from the 3D bags
 const HATS={casquette:'Casquette',beret:'Béret',bob:'Bob',casque:'Casque',bonnet:'Bonnet',couronne:'Couronne',hautforme:'Haut-de-forme',canotier:'Canotier',explorateur:'Explorateur'};
 function avatarSvg(sz,a,label){a=a||{};const cl=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d,i=++svgN,hat=HATS[a.hat]?a.hat:'casquette',hc=cl(a.hc,'#ff4d97'),dk='rgba(0,0,0,.25)',p=[];
  p.push('<path d="M14 124C16 94 36 82 60 82s44 12 46 42z" fill="#2b3a67"/>');
@@ -1624,7 +1907,7 @@ PZ.showEnd=o=>{const D=$('#endD'),out=o.out,d=G1.day,lv=PR.level(G1.xp);
  $('#endAct').innerHTML=o.acts;$('#endAct').hidden=out.loots.length>0;D._s=o.s;D._miss=ms;PZ.hdr();D.returnValue='';if(!D.open)D.showModal();D.scrollTop=0;PZ.fit();
  if(out.loots.length)setTimeout(()=>PZ.chests(out.loots),P.set.ani&&!reduce?900:0)};
 /* the chests won open by themselves, one after the other, before the buttons can be reached */
-const LW={matin:'Coffre du matin',soir:'Coffre du soir',jour:'Mission réussie',semaine:'Coffre de la semaine',parfaite:'Semaine parfaite',palier:'Palier de série',ligue:'Ligue de la semaine dernière'};
+const LW={matin:'Bagage du matin',soir:'Bagage du soir',jour:'Mission réussie',semaine:'Bagage de la semaine',parfaite:'Semaine parfaite',palier:'Palier de série',ligue:'Ligue de la semaine dernière'};
 const RAYS=[...Array(16)].map((_,k)=>{const a=k*Math.PI/8,p=(b)=>(260*Math.cos(b)).toFixed(1)+' '+(260*Math.sin(b)).toFixed(1);return'<path d="M0 0L'+p(a-.11)+'L'+p(a+.11)+'z"/>'}).join('');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
 function lootH(L){const g=[],b=L.boost,t=(ic,big,small,cls)=>g.push('<div class="gain'+(cls?' '+cls:'')+'" style="animation-delay:'+(.35+g.length*.2).toFixed(2)+'s">'+ic+'<b>'+big+'</b><span>'+small+'</span></div>');
@@ -1644,17 +1927,26 @@ PZ.bmFx=el=>{const m0=+el.dataset.m0,m1=+el.dataset.m1,s0=+el.dataset.s0,s1=+el.
  const t0=performance.now()+750,D=1000;el.classList.add('go');let sw=false;
  const step=t=>{if(!el.isConnected)return;const k=clamp((t-t0)/D,0,1),e=1-Math.pow(1-k,3);tm.textContent=mmss(s0+(s1-s0)*e);
   if(k>=.45&&!sw){sw=true;mu.textContent='×'+fx(m1);if(m1!==m0||!s0)mu.classList.add('flip')}if(k<1)requestAnimationFrame(step);else{tm.textContent=mmss(s1);el.classList.add('done')}};requestAnimationFrame(step)};
-PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0;const fast=!P.set.ani||reduce;
+PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0,s3=null;const fast=!P.set.ani||reduce,end3=()=>{if(s3){try{s3.dispose()}catch(e){}s3=null}};
  if(location.hash==='#nochest'){$('#endAct').hidden=false;PZ.hdr();if(done)done();return}   // for the older automatic tests, which know nothing of chests
- const fin=()=>{clearTimeout(tm);el.hidden=true;el.innerHTML='';$('#endAct').hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
- const show=op=>{clearTimeout(tm);const L=loots[k],nm2=PR.RARN[L.r],eyebrow=(LW[L.w]||'Coffre gagné')+(L.w==='palier'&&L.n?' · '+L.n+' jours':L.w==='ligue'&&L.n?' · '+L.n+(L.n===1?'re':'e')+' place':'')+(loots.length>1?' · '+(k+1)+' sur '+loots.length:'');el.hidden=false;
+ const fin=()=>{clearTimeout(tm);end3();el.hidden=true;el.innerHTML='';$('#endAct').hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
+ const show=()=>{clearTimeout(tm);end3();const L=loots[k],cr=L.up?'or':L.r,eyebrow=(LW[L.w]||'Bagage gagné')+(L.w==='palier'&&L.n?' · '+L.n+' jours':L.w==='ligue'&&L.n?' · '+L.n+(L.n===1?'re':'e')+' place':'')+(loots.length>1?' · '+(k+1)+' sur '+loots.length:'');el.hidden=false;
   if(!$('#endD').open)return fin();
-  if(!op){const cr=L.up?'or':L.r;el.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+PR.RARN[cr]+'</h2><div class="chw drop">'+chestSvg(210,cr,false,'shake')+'</div>';tm=setTimeout(()=>show(true),1500);return}
-  el.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+nm2+' !</h2>'+(L.up?'<p class="cnote up">Ton coffre d’or s’est changé en coffre légendaire.</p>':'')+'<div class="burst"><svg class="rays" aria-hidden="true" width="520" height="520" viewBox="-260 -260 520 520"><g fill="rgba(255,212,59,.10)">'+RAYS+'</g><circle r="130" fill="rgba(255,212,59,.12)"/></svg>'+chestSvg(200,L.r,true)+'</div>'+lootH(L)+'<button type="button" class="cta sm" id="chGo"'+(fast?'':' hidden')+'><b>'+(k<loots.length-1?'Coffre suivant':'Continuer')+'</b></button>';
-  snd('chest');vib([30,50,30,50,80]);const go=$('#chGo'),bm=el.querySelector('.bm');PZ.fitBox(el,3);go.onclick=()=>{k++;if(k<loots.length)show(fast);else fin()};if(bm)PZ.bmFx(bm);
-  /* the opening lasts about three seconds and cannot be skipped: the button only comes at the end */
-  if(fast){if(!coarse)go.focus({preventScroll:true})}else tm=setTimeout(()=>{go.hidden=false;if(!coarse)go.focus({preventScroll:true})},bm?2000:1500)};
- show(fast)};
+  el.innerHTML='<div class="bagSky"><i></i></div><p class="eyebrow">'+eyebrow+'</p><h2 id="bagH">'+BAGNAME[cr]+'</h2><div class="bagW">'+(window.OUK3D?'<div class="bag3W"></div>':bagStage(cr))+'</div><div class="bagOut wait">'+(L.up?'<p class="cnote up">Ta valise de luxe s’est changée en malle légendaire.</p>':'')+lootH(L)+'</div><button type="button" class="cta sm" id="chGo" hidden><b>'+(k<loots.length-1?'Bagage suivant':'Continuer')+'</b></button>';
+  /* the bag in real 3D when the app has it (bags3d.js), else the drawn one */
+  if(window.OUK3D){try{s3=window.OUK3D.create(el.querySelector('.bag3W'),cr,{fast})}catch(e){s3=null;el.querySelector('.bagW').innerHTML=bagStage(cr)}}
+  const go=$('#chGo'),sky=el.querySelector('.bagSky');go.onclick=()=>{k++;if(k<loots.length)show();else fin()};
+  const aim=()=>{const st=el.querySelector('.bagSt,.bag3W');if(!st)return;const r=st.getBoundingClientRect(),E=el.getBoundingClientRect();sky.style.setProperty('--bx',(r.left+r.width/2-E.left)+'px');sky.style.setProperty('--by',(r.top+r.height*.46-E.top+el.scrollTop)+'px')};
+  /* it falls, shakes, then opens with a flash (about 1.5 s), the gains come out; the button only comes at the end (about 3 s in all) */
+  const pop=()=>{let st=el.querySelector('.bagSt');
+   if(s3){if(L.up)s3.swap(L.r);s3.open()}
+   else{if(!st)return;if(L.up){el.querySelector('.bagW').innerHTML=bagStage(L.r);st=el.querySelector('.bagSt');if(fast)st.classList.add('still');void st.offsetWidth}
+   st.classList.add('open');if(fast)st.classList.add('still')}sky.classList.remove('pre');sky.classList.add('on');$('#bagH').textContent=BAGNAME[L.r]+' !';const o=el.querySelector('.bagOut');o.classList.remove('wait');o.classList.add('in');
+   snd('chest');vib([30,50,30,50,80]);const bm=el.querySelector('.bm');PZ.fitBox(el,3);aim();if(bm)PZ.bmFx(bm);
+   if(fast){go.hidden=false;if(!coarse)go.focus({preventScroll:true})}else tm=setTimeout(()=>{go.hidden=false;if(!coarse)go.focus({preventScroll:true})},bm?1900:1400)};
+  PZ.fitBox(el,3);aim();
+  if(fast)pop();else{const st=el.querySelector('.bagSt');requestAnimationFrame(()=>{if(st)st.classList.add('go');sky.classList.add('pre')});tm=setTimeout(pop,1450)}};
+ show()};
 /* things done outside a manche (60-second challenge, fiches opened, a chest that waits) */
 PZ.other=ev=>PZ.finish(Object.assign({full:false,seq:[],xp:0},ev));
 PZ.openPend=()=>{PZ.roll();if(!G1.pend.length)return;const out=PZ.other({});renderHome();if(out.loots.length){const D=$('#endD');$('#endT').textContent='';$('#endTxt').innerHTML='';$('#endAct').innerHTML='<button class="ghost" value="stay">Fermer</button>';$('#endAct').hidden=false;D._s=null;D._miss=[];D.returnValue='';D.showModal();PZ.chests(out.loots,()=>D.close('stay'))}};
@@ -1670,7 +1962,7 @@ const misH=(c,k,ctx,T)=>{const done=!!c.o,can=!done&&PR.canReroll(G1,T,ctx,k),la
  return'<div class="mis'+(done?' done':'')+'">'+chestSvg(40,c.r,done)+'<div class="mx">'+(c.id==='mode'&&!done?'<span class="fam new">Nouveau mode</span>':'')
   +(!done&&GO[c.id]?'<button type="button" class="ml lk" data-go="'+(c.id==='mode'?c.a:c.id)+'">'+lab+'\u00a0›</button>':'<span class="ml">'+lab+'</span>')
   +'<div class="mb">'+barH(done?100:c.p/c.g*100,done?'mt':'')+'<span>'+fmtN(Math.min(c.p,c.g))+' / '+fmtN(c.g)+'</span></div></div>'
-  +(done?'<span class="okb" role="img" aria-label="Coffre ouvert">'+ico('check',16,'#0d3b2f',3)+'</span>':can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',18)+'</button>':'<span class="rr"></span>')+'</div>'};
+  +(done?'<span class="okb" role="img" aria-label="Bagage ouvert">'+ico('check',16,'#0d3b2f',3)+'</span>':can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',18)+'</button>':'<span class="rr"></span>')+'</div>'};
 /* whatever the phone, a screen must fit: it is measured once drawn and, if it is too tall, the least useful details go, step by step */
 PZ.fitBox=(el,max)=>{if(!el)return 0;let k=0;for(;k<=max;k++){el.dataset.fit=k;if(el.scrollHeight<=el.clientHeight+1)break}if(k>max)el.dataset.fit=max;return+el.dataset.fit};
 PZ.fit=()=>{if(location.hash==='#nochest')return;if(app.dataset.view==='home'&&homeEl.dataset.pg==='play')PZ.fitBox($('#home .hp[data-pg="play"]'),4);if($('#endD').open){PZ.fitBox($('#endD'),4);if(!$('#chest').hidden)PZ.fitBox($('#chest'),3)}if(!$('#scr').hidden&&$('#scr .scb')&&!$('#scr .lgl')&&!$('#scr .wd-g'))PZ.fitBox($('#scr .scb'),3)};
@@ -1680,20 +1972,20 @@ PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),
  const bits=[];if(mp.rev)bits.push(pl(mp.rev,'révision'));if(mp.nw)bits.push(pl(mp.nw,'nouvelle commune','nouvelles communes'));if(mp.focus&&!mp.nw)bits.push('on consolide');if(!bits.length)bits.push(mp.carry?'la suite de tes communes':'entraînement');
  const N=(ic,col,t,id)=>id?'<button type="button" class="pnote hi" id="'+id+'">'+ico(ic,18,col)+'<span>'+t+'</span></button>':'<p class="pnote">'+ico(ic,18,col)+'<span>'+t+'</span></p>';
  const b=S.st.brk,nts=S.notes||[],gel=nts.find(n=>n.t==='gel'),brk=nts.find(n=>n.t==='brk');let nt='';
- if(S.pend.length)nt=N('gift','#ffd43b',pl(S.pend.length,'coffre t’attend','coffres t’attendent')+' : ouvrir','pend');
+ if(S.pend.length)nt=N('gift','#ffd43b',pl(S.pend.length,'bagage t’attend','bagages t’attendent')+' : ouvrir','pend');
  else if(S.res.length)nt=N('bolt','#ff4d97','Lancer mon booster XP ×'+fx(S.res[0].mul)+' ('+S.res[0].min+' min)','useRes');
  else if(b&&b.J===T.J-1&&S.st.cu!==T.mon)nt=N('flame','#ff7a3d',d.man>=1?'Encore '+pl(Math.max(1,2-d.man),'manche')+' aujourd’hui pour rattraper ta série de '+b.n+' jours.':'Ta série de '+b.n+' jours s’est arrêtée hier. Joue 2 manches aujourd’hui pour la rattraper.');
  else if(S.bn&&S.bn.J<T.J)nt=N('bolt','#ff4d97','Booster XP ×3 prêt : '+S.bn.min+' min, dès le début de ta première manche.');
  else if(gel)nt=N('snow','#7ad7ff','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
  else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffd43b','Tu as vu toutes les communes de ta zone. Agrandis-la : Profil › Ma zone.');
- else if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)nt=N('gift','#ffd43b','Coffre du matin gagné : reviens après 18 h pour l’ouvrir.');
- else if(S.no&&S.no.J===T.J&&!S.no.o)nt=N('moon','#ff4d97','Coffre du soir gagné : reviens demain entre 4 h et midi pour l’ouvrir.');
+ else if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)nt=N('gift','#ffd43b','Bagage du matin gagné : reviens après 18 h pour l’ouvrir.');
+ else if(S.no&&S.no.J===T.J&&!S.no.o)nt=N('moon','#ff4d97','Bagage du soir gagné : reviens demain entre 4 h et midi pour l’ouvrir.');
  else if(brk&&!b)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours s’est arrêtée. Une nouvelle commence avec ta prochaine manche.');
  else if(!k.learned)nt='<button type="button" class="pnote hi" data-test="1">'+ico('sparkle',18,'#ffd43b')+'<span>D’abord tester les villes que je connais</span></button>';
  return'<div class="phead"><div class="pt1"><span class="ptitle">'+OUKLOGO+'</span>'+boostChip()+'</div><div class="pt2"><span>Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</span><span><span id="hStat"></span>'+(zc.on?' dans ta zone':' communes')+'</span></div>'+barH(lv.got/lv.need*100,'xp')+'</div>'+(PZ.extNote?PZ.extNote():'')+nt
-  +'<div class="pcard chs"><div class="ch-h"><h2>Coffres du jour</h2><span>'+nOpen+' sur 3</span></div>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</div>'
-  +'<div class="duo"><div class="pcard mo" id="moC" role="group" aria-label="Badge '+deMois(T.mon)+' : '+mo.n+' sur '+mo.g+' coffres">'+badgeSvg(34,mo.ok)+'<div><div class="el"><span>Badge du mois</span><b>'+mo.n+' / '+mo.g+'</b></div>'+barH(mo.n/mo.g*100,'pk')+'</div></div>'
-  +(PZ.lgCard()||'<div class="pcard mo" role="group" aria-label="Coffre du dimanche : '+S.wk.ch+' sur 12 coffres">'+chestSvg(34,'argent')+'<div><div class="el"><span>Coffre hebdo</span><b>'+S.wk.ch+' / 12</b></div>'+barH(S.wk.ch/12*100)+'</div></div>')+'</div>'
+  +'<div class="pcard chs"><div class="ch-h"><h2>Bagages du jour</h2><span>'+nOpen+' sur 3</span></div>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</div>'
+  +'<div class="duo"><div class="pcard mo" id="moC" role="group" aria-label="Badge '+deMois(T.mon)+' : '+mo.n+' sur '+mo.g+' bagages">'+badgeSvg(34,mo.ok)+'<div><div class="el"><span>Badge du mois</span><b>'+mo.n+' / '+mo.g+'</b></div>'+barH(mo.n/mo.g*100,'pk')+'</div></div>'
+  +(PZ.lgCard()||'<div class="pcard mo" role="group" aria-label="Bagage du dimanche : '+S.wk.ch+' sur 12 bagages">'+chestSvg(34,'argent')+'<div><div class="el"><span>Bagage hebdo</span><b>'+S.wk.ch+' / 12</b></div>'+barH(S.wk.ch/12*100)+'</div></div>')+'</div>'
   +'<div class="today"><button class="cta" id="start"><b>Jouer une manche</b><span>'+cap1(bits.join(', '))+'</span></button></div>'};
 PZ.hst=k=>{const z=PZ.zc();return(z.on?z.learned:k.learned)+' / '+fmtN(z.n)};
 /* the pages of the home panel (play, modes, paths): one at a time, so that nothing needs scrolling */
@@ -1724,9 +2016,9 @@ PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T
   if(S.bn)bo.push('<p class="pnote">'+ico('bolt',18,'#ff4d97')+'<span>XP ×3 pendant '+S.bn.min+' min, dès ta première manche de '+(S.bn.J<T.J?'aujourd’hui':'demain')+'</span></p>');
   S.res.slice(0,1).forEach((r,x)=>bo.push('<div class="pnote">'+ico('bolt',18,'#ff4d97')+'<span>En réserve : XP ×'+fx(r.mul)+' pendant '+r.min+' min'+(S.res.length>1?' (et '+(S.res.length-1)+' autre'+(S.res.length>2?'s':'')+')':'')+'</span><button type="button" data-res="'+x+'">Lancer</button></div>'));
   body='<div class="pcard"><div class="calh"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal" role="img" aria-label="Jours joués sur les cinq dernières semaines">'+cal.join('')+'</div><p class="psub">Jaune : jour joué · bleu glace : gel.</p></div>'
-   +'<div class="pcard"><div class="gelrow">'+gelsH(S.gels)+'<span>'+S.gels+' gel'+(S.gels>1?'s':'')+' sur 2, posé tout seul un jour sans jeu.</span></div><button type="button" class="ghost" id="buyGel"'+(S.gels>=2||S.coins<100?' disabled':'')+'>'+ico('snow',18,'#7ad7ff')+(S.gels>=2?'Réserve de gels pleine':'Acheter un gel · 100 pièces')+'</button><p class="psub">'+fmtN(S.coins)+' pièces · coffre du dimanche : '+S.wk.ch+' / 12.</p></div>'+bo.join('')}
+   +'<div class="pcard"><div class="gelrow">'+gelsH(S.gels)+'<span>'+S.gels+' gel'+(S.gels>1?'s':'')+' sur 2, posé tout seul un jour sans jeu.</span></div><button type="button" class="ghost" id="buyGel"'+(S.gels>=2||S.coins<100?' disabled':'')+'>'+ico('snow',18,'#7ad7ff')+(S.gels>=2?'Réserve de gels pleine':'Acheter un gel · 100 pièces')+'</button><p class="psub">'+fmtN(S.coins)+' pièces · bagage du dimanche : '+S.wk.ch+' / 12.</p></div>'+bo.join('')}
  else{const months=Object.keys(S.mo).filter(x=>S.mo[x].ok).sort().slice(-6),pals=S.pal.slice().sort((a,b)=>a-b).slice(-6);
-  body='<div class="pcard badges">'+(months.length||pals.length?months.map(x=>'<span>'+badgeSvg(52,true,moisDe(x).slice(0,4)+'.')+'<small>'+moisDe(x)+' '+x.slice(0,4)+'</small></span>').join('')+pals.map(p=>'<span><span class="palb">'+ico('flame',22,'#ff7a3d')+'<b>'+p+'</b></span><small>série de '+p+' jours</small></span>').join(''):'<p class="psub">Le badge du mois se gagne en ouvrant des coffres, les badges de série à 7, 25, 50 jours et au-delà.</p>')+'</div>'}
+  body='<div class="pcard badges">'+(months.length||pals.length?months.map(x=>'<span>'+badgeSvg(52,true,moisDe(x).slice(0,4)+'.')+'<small>'+moisDe(x)+' '+x.slice(0,4)+'</small></span>').join('')+pals.map(p=>'<span><span class="palb">'+ico('flame',22,'#ff7a3d')+'<b>'+p+'</b></span><small>série de '+p+' jours</small></span>').join(''):'<p class="psub">Le badge du mois se gagne en ouvrant des bagages, les badges de série à 7, 25, 50 jours et au-delà.</p>')+'</div>'}
  PZ.scr('<div class="scr-h"><button type="button" id="scrX" aria-label="Retour">'+ico('left',22)+'</button><h2>Mon profil</h2></div><div class="seg">'+[['moi','Moi'],['serie','Série'],['badges','Badges']].map(([id,l])=>'<button type="button" data-pt="'+id+'" aria-pressed="'+(t===id)+'">'+l+'</button>').join('')+'</div><div class="scb">'+body+'</div>')};
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scrX'){LG.open='';PZ.scr('');renderHome();return}
  if(b.dataset.pt)return PZ.profile(b.dataset.pt);
@@ -1735,7 +2027,7 @@ $('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='pfStats')return openStats();if(b.id==='pfSet')return $('#setBtn').click()});
 $('#scr').addEventListener('submit',e=>{e.preventDefault();const i=$('#nmI');if(i)i.blur()});
 $('#scr').addEventListener('change',e=>{if(e.target.id==='nmI'){G1.name=e.target.value.trim().slice(0,20);G1.ts=now();saveG();toast(G1.name?'Pseudo enregistré.':'Pseudo effacé.');if(LG.open==='league')PZ.league(1)}});
-$('#pfBtn').onclick=()=>PZ.profile('moi');$('#chS').onclick=()=>PZ.profile('serie');$('#chC').onclick=()=>PZ.wardrobe();$('#setBtn').innerHTML=ico('sliders',20);
+$('#pfBtn').onclick=()=>PZ.slide('prof',()=>PZ.profile('moi'));$('#chS').onclick=()=>PZ.slide('prof',()=>PZ.profile('serie'));$('#chC').onclick=()=>PZ.slide('wear',()=>PZ.wardrobe());$('#setBtn').innerHTML=ico('sliders',20);
 /* every second: the booster's countdown; every 20 seconds on the home: the new day at 4 in the morning, a booster that ended */
 let tickN=0;setInterval(()=>{if(!C.length||document.hidden)return;const t=boostTxt(),e=document.querySelectorAll('.bct');if(t)e.forEach(x=>{x.textContent=t});
  if(++tickN%20&&(t||!e.length))return;if(app.dataset.view==='home'&&!$('#endD').open&&$('#scr').hidden&&((G1.day&&G1.day.J!==today())||(!t&&e.length)))renderHome()},1000);
@@ -1757,8 +2049,62 @@ $('#bkCopy').onclick=async()=>{const t=$('#bkCode');if(!t.value)return;let ok=fa
 /* ---------- Patelin: the tabs, the wardrobe, the league between friends ---------- */
 PZ.nav=cur=>'<nav class="pnav" aria-label="Sections du jeu">'+[['play','Jouer','map'],['modes','Modes','sparkle'],['league','Ligue','trophy'],['wear','Tenue','shirt'],['prof','Profil','users']].map(([k,l,ic])=>'<button type="button" data-nav="'+k+'"'+(k===cur?' aria-current="page"':'')+'>'+ico(ic,22)+'<span>'+l+'</span></button>').join('')+'</nav>';
 /* the same tabs at the foot of the league, the wardrobe, the profile and their sub-screens */
-$('#scr').addEventListener('click',e=>{const b=e.target.closest('.pnav [data-nav]');if(!b)return;const k=b.dataset.nav;if(k==='play'||k==='modes'){LG.open='';PZ.scr('');renderHome();PZ.pg(k)}else if(k==='league')PZ.league();else if(k==='wear')PZ.wardrobe();else PZ.profile()});
-homeEl.addEventListener('click',e=>{const b=e.target.closest('[data-nav],#lgBtn');if(!b)return;const k=b.id==='lgBtn'?'league':b.dataset.nav;if(k==='play'||k==='modes')PZ.pg(k);else if(k==='league')PZ.league();else if(k==='wear')PZ.wardrobe();else PZ.profile()});
+/* sliding between the tabs: the page leaves on one side, the next comes from the other, like the tabs are side by side.
+   View Transitions when the browser has them (snapshots moved by the graphics card), else a short slide-in. Only the page moves:
+   the header and the tab bar stay. No slide with « réduire les animations », with a window open, or on the same tab. */
+const TABS=['play','modes','league','wear','prof'];
+PZ.curTab=()=>!$('#scr').hidden?PZ.tab:((PZ.cur||'play')==='play'?'play':'modes');
+const vtEl=()=>!$('#scr').hidden?($('#scr .scb')||$('#scr')):$('#home .hp[data-pg="'+(homeEl.dataset.pg||'play')+'"]');
+const navEl=()=>!$('#scr').hidden?$('#scr .pnav'):$('#home .pnav');   // the tab bar stays put while the page slides
+let vtBusy=null;
+PZ.slide=(k,fn)=>{const a=TABS.indexOf(PZ.curTab()),b=TABS.indexOf(k),root=document.documentElement;
+ if(a<0||b<0||a===b||reduce||!P.set.ani||document.querySelector('dialog[open]')){fn();return}
+ const dir=b>a?'next':'prev';
+ if(document.startViewTransition){
+  if(vtBusy)vtBusy.skipTransition();
+  const o=navEl();if(o)o.style.viewTransitionName='ouknav';root.dataset.vt=dir;
+  let tr;try{tr=document.startViewTransition(()=>{if(o)o.style.viewTransitionName='';fn();const n=navEl();if(n)n.style.viewTransitionName='ouknav'})}catch(e){if(o)o.style.viewTransitionName='';delete root.dataset.vt;fn();return}
+  tr.ready.catch(()=>{});tr.updateCallbackDone.catch(()=>{});
+  vtBusy=tr;tr.finished.catch(()=>{}).finally(()=>{if(vtBusy===tr)vtBusy=null;const n=navEl();if(n)n.style.viewTransitionName='';if(o)o.style.viewTransitionName='';if(!vtBusy){delete root.dataset.vt;root.style.removeProperty('--vtx')}})}
+ else{root.style.removeProperty('--vtx');fn();const n=vtEl();if(n){n.classList.remove('vtIn-next','vtIn-prev');void n.offsetWidth;n.classList.add('vtIn-'+dir);setTimeout(()=>n.classList.remove('vtIn-'+dir),450)}}};
+/* a tap during a slide lands on the page itself: end the slide and give the tap to what is under the finger (a tab, the header) */
+document.addEventListener('click',e=>{if(!vtBusy||e.target!==document.documentElement)return;const x=e.clientX,y=e.clientY,tr=vtBusy;try{tr.skipTransition()}catch(_){}tr.finished.finally(()=>requestAnimationFrame(()=>{const t=document.elementFromPoint(x,y),b=t&&t.closest('.pnav [data-nav],#pfBtn,#chS,#chC,#setBtn');if(b)b.click()}))},true);
+const tabFn=k=>{if(k==='play'||k==='modes'){LG.open='';if(!$('#scr').hidden)PZ.scr('');renderHome();PZ.pg(k)}else if(k==='league')PZ.league();else if(k==='wear')PZ.wardrobe();else PZ.profile()};
+const goTab=k=>PZ.slide(k,()=>tabFn(k));
+$('#scr').addEventListener('click',e=>{const b=e.target.closest('.pnav [data-nav]');if(!b)return;goTab(b.dataset.nav)});
+homeEl.addEventListener('click',e=>{const b=e.target.closest('[data-nav],#lgBtn');if(!b)return;goTab(b.id==='lgBtn'?'league':b.dataset.nav)});
+/* swiping between the bottom tabs: the page follows the finger, then slides on to the next tab (left: next, right: previous).
+   Not on the map, a field, a dialog or anything that scrolls sideways; not within 18 px of the screen's edges (system back gesture). */
+{let S=null,until=0;const root=document.documentElement;
+ const sideScroll=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+ // what moves under the finger: everything but the tab bar, which stays put (moving its scrolling parent would clip it)
+ const movers=()=>{const kids=e=>e?[...e.children].filter(c=>!c.classList.contains('pnav')):[];return !$('#scr').hidden?kids($('#scr')):[$('#hdr'),...kids($('main')).filter(c=>c!==homeEl),...kids(homeEl)]};
+ const paint1=s=>{const x=s.vx;for(const m of s.mv)m.style.transform=x?'translate3d('+x+'px,0,0)':''},paint=()=>{if(!S)return;S.raf=0;paint1(S)};
+ const clear=(back,s=S)=>{if(s===S)S=null;if(!s)return;if(s.raf)cancelAnimationFrame(s.raf);s.raf=0;const els=s.mv.filter(Boolean);
+  if(back&&s.vx){for(const e of els)e.style.transition='transform .24s cubic-bezier(.2,.8,.3,1)';requestAnimationFrame(()=>{for(const e of els)e.style.transform=''});setTimeout(()=>{for(const e of els){e.style.transition='';e.style.willChange=''}},300)}
+  else for(const e of els){e.style.transition='';e.style.transform='';e.style.willChange=''}};
+ document.addEventListener('touchstart',e=>{if(S||e.touches.length!==1)return;const t=e.touches[0],w=innerWidth;
+  if($('#app').dataset.view!=='home'||vtBusy||document.querySelector('dialog[open]'))return;
+  const k=PZ.curTab(),i=TABS.indexOf(k);if(i<0||t.clientX<18||t.clientX>w-18)return;
+  const g=e.target;if(!g.closest||g.closest('#mapBox,#map,canvas,input,select,textarea,[contenteditable],.pnav,[data-noswipe]')||sideScroll(g))return;
+  S={x0:t.clientX,y0:t.clientY,t0:performance.now(),i,lock:0,vx:0,dx:0,raf:0,mv:[],w,h:[]}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!S)return;const t=e.touches[0];if(!t)return;const dx=t.clientX-S.x0,dy=t.clientY-S.y0;
+  if(!S.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.3){S=null;return}
+   S.lock=1;S.mv=movers().filter(Boolean);for(const m of S.mv){m.style.transition='';m.style.willChange='transform'}}
+  if(e.cancelable)e.preventDefault();S.dx=dx;const tn=performance.now();S.h.push([tn,dx]);while(S.h.length>2&&tn-S.h[0][0]>120)S.h.shift();   // speed of the last 120 ms
+  const edge=(dx>0&&S.i===0)||(dx<0&&S.i===TABS.length-1),still=reduce||!P.set.ani;
+  S.vx=still?0:edge?Math.sign(dx)*Math.min(70,Math.abs(dx)*.3):dx;
+  if(!S.raf)S.raf=requestAnimationFrame(paint)},{passive:false});
+ const end=e=>{if(!S)return;if(!S.lock){S=null;return}
+  const s=S,h0=s.h[0]||[s.t0,0],v=(s.dx-h0[1])/Math.max(16,performance.now()-h0[0]),j=s.i+(s.dx<0?1:-1);
+  const go=e.type==='touchend'&&j>=0&&j<TABS.length&&(Math.abs(s.dx)>s.w*.28||(Math.abs(s.dx)>40&&Math.abs(v)>.3&&Math.sign(v)===Math.sign(s.dx)));
+  until=performance.now()+400;
+  if(!go){clear(true);return}
+  // the old page is captured where the finger left it, and only put back once the new page is drawn: no jump
+  S=null;if(s.raf){cancelAnimationFrame(s.raf);s.raf=0;paint1(s)}if(s.vx)root.style.setProperty('--vtx',s.vx+'px');const k=TABS[j];PZ.slide(k,()=>{clear(false,s);tabFn(k)})};
+ document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+ document.addEventListener('click',e=>{if(performance.now()<until&&e.isTrusted){e.preventDefault();e.stopPropagation()}},true);   // no stray tap at the end of a swipe
+ PZ.swiping=()=>!!S}
 
 /* ----- the wardrobe: [id, kind, name, price] ; price 0 is free, -1 comes only from a legendary chest ----- */
 const SHOP=[['h:casquette','hat','Casquette',0],['h:beret','hat','Béret',60],['h:bob','hat','Bob',60],['h:bonnet','hat','Bonnet',80],['h:casque','hat','Casque',120],['h:couronne','hat','Couronne',-1],['h:hautforme','hat','Haut-de-forme',-1],['h:canotier','hat','Canotier',-1],['h:explorateur','hat','Explorateur',-1],
@@ -1779,7 +2125,7 @@ PZ.wardrobe=tab=>{PZ.tab='wear';if(typeof tab==='string')PZ.wtab=tab;const a=G1.
  LG.open=''};
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;const it=SHOP[+b.dataset.it];
  if(owns(it)){wear(it);PZ.hdr();return PZ.wardrobe()}
- if(it[3]<0)return toast('Cette tenue se trouve dans les coffres légendaires.');if(G1.coins<it[3])return toast('Il te manque '+pl(it[3]-G1.coins,'pièce')+'.');
+ if(it[3]<0)return toast('Cette tenue se trouve dans les malles légendaires.');if(G1.coins<it[3])return toast('Il te manque '+pl(it[3]-G1.coins,'pièce')+'.');
  if(!(b._ok>performance.now())){b._ok=performance.now()+4000;b.classList.add('sure');b.querySelector('span').textContent='Acheter ?';return toast('Touche encore pour acheter : '+it[3]+' pièces.')}
  if(PR.buyItem(G1,T0(),it[0],it[3])){wear(it);PZ.hdr();PZ.wardrobe();toast(it[2]+' : acheté.')}});
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)PZ.wardrobe(b.dataset.wt)});
@@ -1826,7 +2172,7 @@ PZ.league=keep=>{PZ.tab='league';PZ.roll();const y=keep&&$('#scr .lgl')?$('#scr 
   +(G1.name?'':'<form id="nmF" class="lgn"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Choisis ton pseudo"><button class="go">OK</button></form>')
   +(!rem.db?'<p class="pnote">'+ico('lock',18,'#ff4d97')+'<span>Pour jouer en ligue, crée ton compte : ta progression sera aussi gardée en ligne.</span><button type="button" class="go" data-kcacc>Créer mon compte</button></p>':LG.ro?'<p class="pnote">'+ico('lock',18,'#ff4d97')+'<span>Ton score n’a pas pu être envoyé à la ligue : réessaie plus tard.</span></p>':'')
   +'<div class="pcard lgl">'+list+'</div>'
-  +'<div class="lgw" role="img" aria-label="À la fin de la semaine : coffre légendaire pour le premier, coffre d’or pour le deuxième, coffre d’argent pour le troisième">'+chestSvg(30,'legendaire')+'<span>1<sup>er</sup></span>'+chestSvg(30,'or')+'<span>2<sup>e</sup></span>'+chestSvg(30,'argent')+'<span>3<sup>e</sup></span><small>dès 2 joueurs, à ta première visite de la semaine suivante</small></div>'
+  +'<div class="lgw" role="img" aria-label="À la fin de la semaine : malle légendaire pour le premier, valise de luxe pour le deuxième, valise pour le troisième">'+chestSvg(30,'legendaire')+'<span>1<sup>er</sup></span>'+chestSvg(30,'or')+'<span>2<sup>e</sup></span>'+chestSvg(30,'argent')+'<span>3<sup>e</sup></span><small>dès 2 joueurs, à ta première visite de la semaine suivante</small></div>'
   +(rem.db?'<p class="psub lgh">Pour inviter un ami, envoie-lui le lien d’Oukcé : il crée son compte avec son adresse e-mail et apparaît ici. <button type="button" data-kcshare>Envoyer le lien</button></p>':''));
  LG.open='league';if(keep&&$('#scr .lgl'))$('#scr .lgl').scrollTop=y};
 PZ.pubProfile=(id,keep)=>{PZ.tab='league';const r=LG.rows.get(id);if(!r)return PZ.league();

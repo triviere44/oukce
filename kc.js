@@ -3,6 +3,7 @@
    - window.claude.use('db' | 'user'): the calls of Claude's store that the game makes, so the game itself is unchanged;
    - every write waits in a queue kept on the phone until the network answers: one plays offline and nothing is lost;
    - the « Compte et sauvegarde » window, the import of a progression, the install button, the service worker. */
+window.OUKICONS = 1;   // the game shows the bag pictures made from the 3D models (bags/*.webp)
 (() => {
 'use strict';
 const CF = window.KC_CONF || {}, BASE = String(CF.url || '').replace(/\/+$/, ''), KEY = String(CF.key || '');
@@ -740,7 +741,53 @@ document.addEventListener('click', e => {
 addEventListener('load', () => setTimeout(applyPath, 900));
 addEventListener('load', () => setTimeout(welcome, 700));
 
-window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, full: () => zbg, pull, push, drain, decode, welcome };
+/* ---------- an invitation to create an account, for a player without one. Never before the end of the 3rd manche, only back on the
+   home after a manche, at most once a day; after « Plus tard », again 4 manches later, then 8, then every 12. No « Jamais ». ---------- */
+const NUDGE = 'kcNudge', GAPS = [4, 8, 12];
+const manches = () => { const q = window.__quiz, d = q && q.G1 && q.G1.d; let n = 0; if (d) for (const k in d) n += (d[k] && d[k][0]) | 0; return n; };
+function nudgeWanted() {
+  if (!ON || S) return false;
+  const st = ls.get(NUDGE) || { n: 3, k: 0, at: 0 };
+  if (manches() < st.n) return false;
+  return !(st.at && Date.now() - st.at < 20 * 3600e3);
+}
+const NUI = {
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M12 11v5m-2.2-2.2L12 11l2.2 2.8"/>',
+  dev: '<rect x="3" y="5" width="13" height="10" rx="1.6"/><path d="M1.5 18h16"/><rect x="17" y="8" width="5.5" height="11" rx="1.4"/>',
+  cup: '<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4m-4 3h8"/>',
+  pin: '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/>',
+};
+const nuIco = k => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NUI[k] + '</svg>';
+function openNudge() {
+  let d = $('#kcNu');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'kcNu'; d.setAttribute('aria-labelledby', 'kcNuT');
+    d.innerHTML = '<form method="dialog"><div class="nuH">' + LOGO + '</div><h2 id="kcNuT" tabindex="-1" autofocus>Garde ta progression</h2>'
+      + '<p class="sub" id="kcNuP"></p><ul class="nuL">'
+      + '<li>' + nuIco('cloud') + '<span><b>Sauvegardée en ligne</b><small>Rien ne se perd, même si tu changes de téléphone.</small></span></li>'
+      + '<li>' + nuIco('dev') + '<span><b>Sur tous tes appareils</b><small>Ton téléphone, ta tablette, ton ordinateur.</small></span></li>'
+      + '<li>' + nuIco('cup') + '<span><b>La ligue entre amis</b><small>Un classement chaque semaine, et ses récompenses.</small></span></li>'
+      + '<li>' + nuIco('pin') + '<span><b>Ta zone te suit</b><small>Retrouve tes communes partout.</small></span></li></ul>'
+      + '<p class="sub nuS">Juste ton adresse e-mail : pas de mot de passe, tu reçois un code.</p>'
+      + '<div class="act"><button class="go" value="go">Créer mon compte</button><button value="later">Plus tard</button></div></form>';
+    document.body.appendChild(d);
+    d.addEventListener('close', () => {
+      const st = ls.get(NUDGE) || { n: 3, k: 0, at: 0 }; st.k = (st.k | 0) + 1; st.at = Date.now(); st.n = manches() + GAPS[Math.min(st.k - 1, GAPS.length - 1)]; ls.set(NUDGE, st);
+      if (d.returnValue === 'go') setTimeout(() => { openAcc(); const e = $('#kcEm'); if (e) e.focus(); }, 60);
+    });
+  }
+  const n = manches();
+  $('#kcNuP').textContent = 'Bravo, déjà ' + n + ' manches ! Pour l’instant, ta progression n’est gardée que sur cet appareil. Avec un compte :';
+  d.returnValue = ''; d.showModal();
+}
+function nudgeCheck() {
+  const app = document.getElementById('app'), scr = document.getElementById('scr');
+  if (!nudgeWanted() || !app || app.dataset.view !== 'home' || (scr && !scr.hidden) || document.querySelector('dialog[open]')) return;
+  openNudge();
+}
+document.addEventListener('DOMContentLoaded', () => { const e = document.getElementById('endD'); if (e) e.addEventListener('close', () => setTimeout(nudgeCheck, 900)); });
+
+window.KC = { state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, full: () => zbg, pull, push, drain, decode, welcome, nudge: { check: nudgeCheck, open: openNudge, manches } };
 if (window.KC_IMPORTED) addEventListener('load', () => setTimeout(() => toastKC('Progression importée.'), 1500));
 })();
 
@@ -812,3 +859,7 @@ window.OUKsp = new Promise(res => {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 });
+
+/* ---------- the luggage in real 3D (bags3d.js, three.js): loaded after the opening, used by the game's bag opening if WebGL works ---------- */
+(window.OUKsp || Promise.resolve()).then(() => setTimeout(() => { try { const s = document.createElement('script'); s.type = 'module'; s.src = 'bags3d.js'; document.head.appendChild(s); } catch (e) {} }, 1200));
+

@@ -69,3 +69,15 @@ text.la.lap{font-weight:800}
 /* the opening: a violet cover from the first paint, animated by kc.js (OUKsp), never longer than 7 s even if the script fails */
 #oukSp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;display:block;background:none;touch-action:none;animation:oukSpOff 0s 7s forwards}
 @keyframes oukSpOff{to{visibility:hidden;pointer-events:none}}
+
+/* the invitation to create an account */
+#kcNu form{display:grid;gap:12px;text-align:left}
+#kcNu .nuH{font:700 26px var(--hd);text-align:center;margin-top:2px}
+#kcNu h2{text-align:center;margin:0}#kcNu h2:focus{outline:none}
+#kcNu .nuL{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#kcNu .nuL li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+#kcNu .nuL svg{flex:none;color:var(--y);margin-top:1px}
+#kcNu .nuL span{display:grid;gap:2px}#kcNu .nuL b{font-weight:800}#kcNu .nuL small{color:var(--mut);font-size:13.5px;line-height:1.35}
+#kcNu .nuS{text-align:center;font-size:13.5px}
+#kcNu .act{display:grid;grid-template-columns:1fr;justify-content:stretch;gap:8px}#kcNu .act button{width:100%}
+@media (prefers-reduced-motion:no-preference){#kcNu[open]{animation:nuIn .35s cubic-bezier(.2,1.2,.4,1) both}@keyframes nuIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}}
