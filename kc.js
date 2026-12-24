@@ -303,7 +303,7 @@ async function leave(kind) {
   } else { try { if (S) await call('/auth/v1/logout', {}, S.at); } catch (e) {} }
   try { localStorage.setItem(LSW, '1'); } catch (e) {}
   ls.set(LSS, null); S = null; Q = { id: null, it: {} };
-  try { for (const c of ['kc-zone', 'kc-iso', 'kc-ign-1']) await caches.delete(c); } catch (e) {}   // the zone, the drive times, the map pictures around home
+  try { for (const c of ['kc-zone', 'kc-iso', 'kc-ign-1']) await caches.delete(c); for (const c of await caches.keys()) if (c.startsWith('kc-carte-')) await caches.delete(c); } catch (e) {}   // the zone, the drive times, the map pictures around home
   reloadQuiet();
 }
 
@@ -826,6 +826,21 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = 
 window.addEventListener('appinstalled', () => { bip = null; const h = document.getElementById('kcInstH'); if (h) h.hidden = true; const k = $('#kcInst'); if (k) k.hidden = true; });
 async function install() { if (!bip) return; const e = bip; bip = null; try { await e.prompt(); await e.userChoice; } catch (x) {} const h = document.getElementById('kcInstH'); if (h) h.hidden = true; const k = $('#kcInst'); if (k) k.hidden = true; }
 document.addEventListener('click', e => { if (e.target.closest('#kcInstH')) install(); });
+
+/* ---------- the zone's map made ready ahead (tuiles.js), so that nothing is left to fetch while one moves: by itself on Wi-Fi only,
+   otherwise at the player's request (Réglages). Slower during a manche, stopped while the game is not on screen. ---------- */
+{
+  const MAX = 120e6, W = () => window.KLwarm, app = () => document.getElementById('app'); let on = false, forced = false;
+  const net = navigator.connection, wifi = () => net && net.type ? (net.type === 'wifi' || net.type === 'ethernet') && !net.saveData : !matchMedia('(pointer:coarse)').matches && !(net && net.saveData);
+  const pace = () => { if (on) W().par(document.visibilityState === 'hidden' || !navigator.onLine || !(forced || wifi()) ? 0 : app().dataset.view === 'play' ? 2 : 5); };
+  const go = () => { const z = zInfo(); if (on || !W() || (z && z.prov) || !(forced || wifi())) return; on = W().go(MAX, 0); pace(); say(); };
+  const say = () => { const e = document.getElementById('mapKeep'); if (!e || !W()) return; const s = W().s;
+    e.innerHTML = s && s.end && s.n ? 'Ta carte est sur le téléphone : elle s’affiche sans attendre, même sans réseau.' : on ? 'Ta carte se prépare' + (s && s.all ? ' : ' + Math.min(99, Math.round(100 * s.n / s.all)) + ' %' : '…')
+      : '<button type="button" id="mapGo">Garder ma carte sur le téléphone</button> Se fait tout seul en Wi-Fi, jusqu’à 120 Mo.'; };
+  addEventListener('load', () => setTimeout(() => { if (!W()) return; W().on = say; go(); say(); setInterval(() => { go(); pace(); }, 3000); }, CF.warmIn || 12000));
+  document.addEventListener('visibilitychange', pace); if (net) net.addEventListener('change', () => { go(); pace(); });
+  document.addEventListener('click', e => { if (e.target.closest('#mapGo')) { forced = true; go(); } if (e.target.closest('#setBtn,#pfSet')) say(); });
+}
 
 /* ---------- the service worker: the game opens without network, and updates itself between two visits ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !CF.noSW) {
