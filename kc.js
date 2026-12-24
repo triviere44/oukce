@@ -608,8 +608,12 @@ async function zTerrUp() {
     const z = zInfo(); if (!z || z.prov || !window.KZ || !window.KZ.territory || !window.caches) return;
     const c = await caches.open('kc-zone'), r = await c.match('zone.json'); if (!r) return;
     const j = await r.json(); if (!j || !j.G || !j.G.live || j.G.terr || j.prov) return;
-    const t = await window.KZ.territory({ G: j.G, home: z.home, rings: zRings(z.sel), getTimes: zTimes, loadDep: zDep,
-      loadChefShapes: async () => { const q = await fetch('fr/chefsS1.json'); if (!q.ok) throw new Error('préfectures'); return q.json(); } });
+    let t = await window.KZ.territory({ G: j.G, home: z.home, rings: zRings(z.sel), getTimes: zTimes, loadDep: zDep,
+      loadChefShapes: async () => { const q = await fetch('fr/chefsS1.json'); if (!q.ok) throw new Error('préfectures'); return q.json(); } }).catch(() => null);
+    if (!t) {   // the drive times are no longer on this phone: the IGN drive-time zone says how far it goes
+      const h = j.G.communes.find(c => c.c === z.home), L = j.G.live; if (!h) return;
+      t = (await zpIso(z.home, h.x + L.ox, h.y + L.oy, Math.max(60, ...zRings(z.sel).map(r => r[0])))).map(r => 'M' + r.map(([x, y]) => +(x - L.ox).toFixed(1) + ' ' + +(y - L.oy).toFixed(1)).join('L') + 'Z').join('');
+    }
     if (!t) return;
     const z2 = zInfo(); if (!z2 || z2.at !== z.at || z2.home !== z.home) return;   // the zone changed meanwhile
     j.G.terr = t; await c.put('zone.json', new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } }));
@@ -993,7 +997,7 @@ function nudgeCheck() {
 document.addEventListener('DOMContentLoaded', () => { const e = document.getElementById('endD'); if (e) e.addEventListener('close', () => setTimeout(nudgeCheck, 900)); });
 
 window.KC = { answer, judging: () => JQ.length, state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, full: () => zbg, pull, push, drain, decode, welcome, nudge: { check: nudgeCheck, open: openNudge, manches }, terrUp: zTerrUp };
-window.addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => zTerrUp()), 6000));
+window.addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => zTerrUp()), 1500));
 if (window.KC_IMPORTED) addEventListener('load', () => setTimeout(() => toastKC('Progression importée.'), 1500));
 })();
 

@@ -6,7 +6,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uvUcS25UBzHSHt6TmIj1mD9z1ri1U9+4jt0rZ9FRYy8=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-u9IFJzbQHCzvIeflVdFpi4myIOIBbAC5AF4dDQ3wCUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ppnXlAzINsoH+tAvgv0brmcCMPQYldCT0YYOuoOzXx8=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-pdfU3J6MAnBmXtD4Y5O7GhXSRLZfwHshPt8n8I1Q/6I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='26cfe87628'</script>
+<script>window.KC_V='0690c74e2d'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -156,7 +156,7 @@ main{display:grid;min-height:0}
 <div id="ring" hidden><i></i></div><div id="cross" hidden></div>
 <div id="load">Chargement de la carte…</div>
 <div id="q" hidden></div>
-<div id="zoom"><button id="bmB" aria-label="Changer de fond de carte" hidden>Plan</button><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zr" aria-label="Vue d'ensemble">⤢</button></div>
+<div id="zoom"><button id="bmB" aria-label="Changer de fond de carte" hidden>Plan</button><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zr" aria-label="Vue d'ensemble"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></div>
 <div id="legend"></div>
 <div id="tip"></div><div id="toast" hidden></div><div id="pop" hidden></div>
 <div id="sheet" hidden></div><div id="hud" hidden></div>
@@ -886,7 +886,6 @@ button.chip{position:relative}button.chip::after{content:'';position:absolute;in
 /* home: the island, and what floats around it */
 #home{background:none}
 #home .hp[data-pg=play]{background:none;padding:10px 12px calc(16px + env(safe-area-inset-bottom));gap:10px}
-.hz{color:#fff;text-shadow:var(--ts)}.hz b{display:block;font:400 42px/1 var(--hd)}.hz>span{font:400 20px/1.1 var(--hd)}
 .hp .pnote,.hp button.pnote{background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--deep);padding:9px 12px;margin:0;font:800 14.5px/1.3 var(--bd);min-height:46px;gap:10px}
 .hp .pnote svg{flex:none}.bchip{height:34px;border-radius:17px;padding:0 14px;box-shadow:var(--lip);font:400 17px/1 var(--hd)}.bchip b{font-weight:400;padding:0}
 .hp .cta{min-height:84px;border-radius:20px;box-shadow:inset 0 -9px 0 var(--yd),inset 0 3px 0 #ffe27a,var(--lip);padding:4px 12px 13px}
@@ -895,7 +894,7 @@ button.chip{position:relative}button.chip::after{content:'';position:absolute;in
  #hdr #pfBtn{display:none}/* the profile has its own picture */
  [data-view=home][data-hp=play] #home{position:relative;overflow:visible;z-index:3}
  #home .hp[data-pg=play]{overflow:visible}
- [data-hp=play] .hz{position:absolute;left:14px;bottom:calc(100% + 2px);width:auto;min-height:0}
+ [data-hp=play] #home .bchip{position:absolute;left:10px;bottom:calc(100% + 8px);height:40px;border-radius:20px;font-size:19px}/* a booster that runs: over the map, no line of its own */
  [data-hp=play] .today{margin-right:102px}
  [data-hp=play] #home .pnav{position:static;padding:0!important;background:none;height:0;min-height:0;overflow:visible}
  [data-hp=play] #home .pnav button{position:absolute;right:8px;width:72px;height:80px;background:none;color:#fff;text-shadow:var(--ts);font-size:16px;gap:1px;justify-content:flex-end}
@@ -908,7 +907,7 @@ button.chip{position:relative}button.chip::after{content:'';position:absolute;in
  [data-view=home][data-hp=play] #legend{left:10px;right:auto;bottom:auto;top:4px}[data-view=home][data-hp=play] #zoom{left:10px;right:auto;bottom:auto;top:52px}
 }
 @media(max-width:899px) and (max-height:620px){[data-hp=play] #home .pnav button:not([data-nav=modes]) .ni{width:46px;height:46px}[data-hp=play] #home .pnav button:not([data-nav=modes]){height:64px;font-size:14px}[data-hp=play] #home .pnav [data-nav=league]{bottom:calc(100% + 68px)}[data-hp=play] #home .pnav [data-nav=bags]{bottom:calc(100% + 134px)}
- .hp .cta,[data-hp=play] #home .pnav [data-nav=modes]{min-height:72px;height:72px}.hz b{font-size:34px}.hz>span{font-size:17px}}
+ .hp .cta,[data-hp=play] #home .pnav [data-nav=modes]{min-height:72px;height:72px}}
 [data-view=home] #legend .lq{width:40px;height:40px;border:0;border-radius:13px;background:#fff;color:var(--deep);font:400 21px/1 var(--hd);padding:0 0 4px;box-shadow:inset 0 -4px 0 #b9dbe5}
 #zoom{border:0;border-radius:14px;box-shadow:0 4px 0 var(--deep)}#zoom button{color:var(--deep)}
 [data-view=home] #gL .sh{display:none}
@@ -1004,13 +1003,12 @@ dialog select,.zl select,:is(#kcD,#kcW,#kcZ) select,:is(#kcD,#kcW,#kcZ) .kcf inp
 /* the island on the rest of France: what floats over the map has its own outline or its own card */
 :root{--ol:-2px 0 var(--deep),2px 0 var(--deep),0 -2px var(--deep),0 3px var(--deep),-1.5px -1.5px var(--deep),1.5px -1.5px var(--deep),-1.5px 2px var(--deep),1.5px 2px var(--deep)}
 @media(max-width:899px){[data-hp=play] #home .pnav button:not([data-nav=modes]){text-shadow:var(--ol)}
- [data-hp=play] .hz{left:10px;bottom:calc(100% + 8px);background:var(--deep);border-radius:18px;padding:9px 14px 10px;text-shadow:none}.hz b{font-size:34px}.hz>span{font-size:16px}
- [data-view=home][data-hp=play] #mapBox{border-radius:26px}[data-view=home][data-hp=play] #attr{left:118px}}
+ [data-view=home][data-hp=play] #mapBox{border-radius:26px}[data-view=home][data-hp=play] #attr{left:14px}[data-view=home][data-hp=play]:has(#home .bchip) #attr{left:150px}}
 
 
 /* ---------- movement (24/12/2026), with jeu.js. Only transform and opacity move: an ordinary phone keeps its 60 frames a second. ---------- */
 /* what floats over the map is its own layer, not repainted while the map moves */
-#hdr,#home .hz,#home .pnav button,#legend,#zoom,#q,#bar{will-change:transform}
+#hdr,#home .pnav button,#legend,#zoom,#q,#bar{will-change:transform}
 /* a long zoom would stretch what is drawn over the map: it steps aside, then comes back sharp */
 #map>g{transition:opacity .16s}#map.fl #gL,#map.fl2>g{opacity:0}
 /* the pin of a right answer */
@@ -1038,7 +1036,6 @@ button{-webkit-tap-highlight-color:transparent}
 @keyframes endin{from{transform:translateY(26px);opacity:0}}
 #endD.in .ebar{transform-origin:0 50%;animation:ebar .6s .12s cubic-bezier(.2,.8,.3,1) both}@keyframes ebar{from{transform:scaleX(0)}}
 /* home */
-.hz b.up{color:var(--y);animation:hzup .5s .25s cubic-bezier(.2,1.6,.4,1)}.hz b{transform-origin:0 100%;transition:color .3s}@keyframes hzup{40%{transform:scale(1.18)}}
 .pnav .nb{animation:nbin .45s .3s cubic-bezier(.2,1.7,.4,1) backwards}@keyframes nbin{from{transform:scale(0)}}
 /* ---------- finish (24/12/2026) ---------- */
 /* one look, by day and by night: the island is a picture, it does not turn grey */
@@ -1066,6 +1063,17 @@ dialog .lv{box-shadow:none;border-radius:0;padding:8px 0;margin:0;border-bottom:
 @media(pointer:coarse){dialog button:focus-visible,dialog input[type=radio]:focus-visible{outline:0}}
 fieldset[hidden]{display:none!important}
 .fiche .row #dp{flex:0 0 46px;padding:4px 0 9px;font-size:22px}
+/* the booster's screen (PZ.boostGo): rays, a bolt that strikes, the multiplier, the minutes that fill up */
+#boostX{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;background:var(--deep);cursor:pointer;touch-action:none;animation:bxin .18s ease-out both}@keyframes bxin{from{opacity:0}}
+.bx-r{position:absolute;left:50%;top:50%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;background:repeating-conic-gradient(#2aa7c9 0 12deg,#0000 12deg 24deg);animation:bxr 9s linear infinite,bxri .5s .1s cubic-bezier(.2,.9,.3,1) both}@keyframes bxr{to{rotate:360deg}}@keyframes bxri{from{transform:scale(.2);opacity:0}}
+.bx-f{position:absolute;inset:0;background:#fff;opacity:0;animation:bxf .42s .22s ease-out}@keyframes bxf{0%{opacity:.95}100%{opacity:0}}
+.bx-c{position:relative;display:flex;flex-direction:column;align-items:center}
+.bx-b{overflow:visible;animation:bxb .5s cubic-bezier(.3,1.3,.5,1) both,bxp .5s 1s ease-in-out infinite alternate}@keyframes bxb{0%{transform:translateY(-90vh) rotate(12deg) scale(1.3)}45%{transform:none}60%{transform:scale(1.2,.84)}80%{transform:scale(.95,1.06)}100%{transform:none}}@keyframes bxp{to{transform:scale(1.045)}}
+.bx-m{font:400 132px/1 var(--hd);color:#fff;text-shadow:0 9px 0 #0b3d4c;margin-top:-6px;animation:bxm .5s .3s cubic-bezier(.2,1.7,.4,1) both}@keyframes bxm{from{transform:scale(0) rotate(-14deg)}}
+.bx-m.flip{animation:bmflip .5s cubic-bezier(.2,1.6,.4,1)}
+.bx-t{margin-top:16px;min-width:132px;text-align:center;padding:7px 20px 10px;border-radius:24px;background:var(--y);color:var(--on);font:400 32px/1 var(--hd);font-variant-numeric:tabular-nums;box-shadow:0 5px 0 #0b3d4c;animation:bxm .4s .5s cubic-bezier(.2,1.6,.4,1) both}
+.bs{position:absolute;left:50%;top:32%;width:15px;height:15px;margin:-8px;border-radius:4px;background:var(--y);opacity:0;animation:bxs .75s calc(.24s + var(--d)) cubic-bezier(.15,.8,.4,1)}.bs:nth-child(3n){background:#fff;border-radius:50%}@keyframes bxs{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--bx),var(--by)) rotate(200deg) scale(.3);opacity:0}}
+#boostX.out{background:#0000;transition:background .34s}#boostX.out :is(.bx-r,.bx-b,.bx-t){opacity:0;transition:opacity .2s;animation-play-state:paused}#boostX.still *{animation:none!important}#boostX.still{animation:none}
 </style>
 <script>
 {
@@ -1366,7 +1374,7 @@ function labels(){clearTimeout(ltim);if(!uiEls.length)uiEls=['#bar','#q','#zoom'
  const PINS=P.set.pins?activePlaces():[];if(w<base.w*.45)for(const g of PINS)cand.push({x:g.x,y:g.y,t:g.n,p:1e11,k:'lm',dot:1,nd:1});
  cand.sort((a,b)=>b.p-a.p);const placed=[],out=[],defs=[];let mk='',nsh=0;
  const shp=[],dots=[],ov=(b,q)=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1],hit=b=>placed.some(q=>ov(b,q));
- for(const e of app.dataset.view==='home'?[...uiEls,...document.querySelectorAll('#home .hz,#home .pnav button')]:uiEls){if(e.hidden)continue;const u=e.getBoundingClientRect();if(u.width>2&&u.height>2)placed.push([u.left-r.left-3,u.top-r.top-3,u.right-r.left+3,u.bottom-r.top+3])}
+ for(const e of app.dataset.view==='home'?[...uiEls,...document.querySelectorAll('#home .bchip,#home .pnav button')]:uiEls){if(e.hidden)continue;const u=e.getBoundingClientRect();if(u.width>2&&u.height>2)placed.push([u.left-r.left-3,u.top-r.top-3,u.right-r.left+3,u.bottom-r.top+3])}
  const pinB=[];for(const g of PINS){const px=(g.x-x0)/s,py=(g.y-y0)/s;pinB.push([px-6,py-6,px+6,py+6])}
  const sameT=new Map(),farSame=(t,px,py,d)=>{const a=sameT.get(t);if(a){for(const q of a)if(Math.abs(q[0]-px)<d&&Math.abs(q[1]-py)<d)return false;a.push([px,py])}else sameT.set(t,[[px,py]]);return true};
  for(let i=0;i<C.length;i++)if((marks.has(i)||(focus&&focus.has(i)))&&inV(C[i])){const px=(C[i].x-x0)/s,py=(C[i].y-y0)/s;dots.push([px-9,py-9,px+9,py+9])}
@@ -1560,7 +1568,7 @@ const ASK={find:exFind,mcq:exMcq,write:exWrite,phone:exPhone,phoneRev:exPhoneRev
 /* ---------- sounds, vibration, small animations ---------- */
 let AC=null;
 function snd(kind){if(!P.set.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
- const seq={ok:[[660,0,.09],[880,.09,.15]],near:[[523,0,.15]],ko:[[220,0,.11],[165,.11,.2]],combo:[[659,0,.08],[784,.08,.08],[988,.16,.08],[1319,.24,.2]],end:[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.39,.34]],chest:[[392,0,.09],[523,.09,.09],[659,.18,.09],[784,.27,.1],[1047,.37,.12],[1319,.49,.32]],tap:[[520,0,.045]],xp:[[1175,0,.06]]}[kind]||[],t=AC.currentTime+.01,up=kind==='ok'&&sess&&sess.st?Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(7,Math.max(0,(sess.st.combo|0)-1)%8)]/12):1,vol=kind==='tap'?.05:kind==='xp'?.07:.16;
+ const seq={ok:[[660,0,.09],[880,.09,.15]],near:[[523,0,.15]],ko:[[220,0,.11],[165,.11,.2]],combo:[[659,0,.08],[784,.08,.08],[988,.16,.08],[1319,.24,.2]],end:[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.39,.34]],chest:[[392,0,.09],[523,.09,.09],[659,.18,.09],[784,.27,.1],[1047,.37,.12],[1319,.49,.32]],boost:[[196,0,.1],[392,.07,.1],[587,.15,.1],[784,.23,.12],[1175,.32,.34]],tap:[[520,0,.045]],xp:[[1175,0,.06]]}[kind]||[],t=AC.currentTime+.01,up=kind==='ok'&&sess&&sess.st?Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(7,Math.max(0,(sess.st.combo|0)-1)%8)]/12):1,vol=kind==='tap'?.05:kind==='xp'?.07:.16;
  for(const[f,d,l]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='ko'?'sine':'triangle';o.frequency.value=f*up;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(vol,t+d+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+l+.03)}}catch(e){}}
 const vib=p=>{if(!P.set.vib)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 let popT=0;function pop(txt){if(!P.set.ani||reduce)return;const e=$('#pop');e.textContent=txt;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>e.hidden=true,1600)}
@@ -1596,7 +1604,7 @@ const BACK=3,later=(n,item)=>{item.w=n;insertAt(n,item)};
 function loadSess(){try{const s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&s.day===today()&&Array.isArray(s.queue))return s;if(s)localStorage.removeItem(LSS)}catch(e){}return null}
 function saveSess(){if(sess&&sess.kind==='day')try{localStorage.setItem(LSS,JSON.stringify({kind:'day',day:sess.day,queue:sess.queue,done:sess.done,st:sess.st,learn:sess.learn,duels:sess.duels}))}catch(e){}}
 const clearSess=()=>{try{localStorage.removeItem(LSS)}catch(e){}};
-function startSession(s){fsOn();snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;requestAnimationFrame(nextItem)}
+function startSession(s){fsOn();snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;PZ.boostGo(nextItem)}
 function updBar(){if(sess.cap)return PZ.bar();const tot=sess.done+sess.queue.length+1;$('#pbi').style.width=(sess.done/tot*100).toFixed(1)+'%';$('#pcnt').textContent=(sess.done+1)+' / '+tot;$('#combo').textContent=sess.st.combo>=3?'Série de '+sess.st.combo:''}
 function nextItem(){if(!sess)return;if(sess.cap&&sess.st.n>=sess.cap&&!PZ.extra()){sess.cur=null;saveSess();return endSession()}saveSess();const pick=()=>{let k=0;while(k<sess.queue.length&&sess.queue[k].w>0)k++;return k<sess.queue.length?sess.queue.splice(k,1)[0]:null};let it=pick();if(!it&&sess.kind==='day'&&sess.cap&&sess.st.n<sess.cap){sess.queue=mkManche().queue;it=pick()}if(!it)it=sess.queue.shift();sess.cur=it||null;if(!it)return endSession();updBar();ASK[it.ty](it,out=>afterAnswer(it,out))}
 function afterAnswer(it,out){if(!sess)return;const st=sess.st;
@@ -2261,9 +2269,9 @@ PZ.play=o=>{PZ.roll();startSession(mkManche(o))};
 
 /* ----- during a manche ----- */
 PZ.begin=s=>{sess.cap=0;sess.px=null;if(!['day','exam','extra','ahead','test'].includes(s.kind)){app.dataset.cap='';return}
- PZ.roll();const T=T0(),b=PR.begin(G1,T),nq=s.queue.filter(isQ).length;if(b.started)saveG();
+ PZ.roll();const T=T0(),b=PR.begin(G1,T),nq=s.queue.filter(isQ).length;if(!b.started&&G1.res.length&&PR.mult(G1,T.ms)<=1)b.started=PR.useRes(G1,T,0);if(b.started){G1.bo.until+=PZ.BT;saveG();PZ.bgo=b.started}   // the time of its screen is given back
  const N=PZ.N();sess.cap=s.kind==='test'?Math.min(10,nq):s.kind==='day'?N:Math.min(N,nq);sess.cap0=sess.cap;sess.px={xp:0,seq:[],bad:[],old:[],xt:0,rev:[],good:0,packs:0,eve:b.eve,cm:0,bm:1,run:0,last:0,mode:s.pmode||null,zone:s.pzone?1:0};app.dataset.cap=1;
- if(b.started)setTimeout(()=>toast('Booster XP ×'+fx(b.started.mul)+' lancé : '+b.started.left+' min.'),600);else if(b.eve)setTimeout(()=>toast('Manche du soir : XP ×1,5.'),600)};
+ if(b.eve)setTimeout(()=>toast('Manche du soir : XP ×1,5.'),600)};
 PZ.mulNow=()=>{const x=sess&&sess.px;return Math.max(PR.mult(G1,now()),x&&x.cm?1.5:1,x&&x.eve?1.5:1)};   // bonuses never multiply each other: the highest counts
 PZ.ans=(it,out)=>{const x=sess&&sess.px;if(!x)return;const nt=(out.wrong?out.wrong.length:0)+(out.hint?1:0),f=out.first?2:out.ok?1:0;
  const bm=PR.mult(G1,now());if(bm>x.bm)x.bm=bm;x.last=Math.round(PR.xpBase(!!out.ok,out.first?0:Math.max(1,nt))*(sess.kind==='exam'?XPT[it.ty]||1:1)*PZ.mulNow());x.xp+=x.last;x.seq.push(f);if(f!==2&&it.i!=null&&C[it.i]){(x.bad||(x.bad=[])).push(C[it.i].c);PZ.missed(it)}x.run=f===2?x.run+1:0;x.cmNew=0;if(x.run>=5&&!x.cm){x.cm=1;x.cmNew=1}};
@@ -2330,7 +2338,7 @@ function lootH(L){const g=[],b=L.boost,t=(ic,big,small,cls)=>g.push('<div class=
  if(b&&b.w==='now'){const m0=b.ext?b.mul0:b.mul,s0=b.ext?b.s0:0;
   bm='<div class="bm'+(b.ext?' ext':'')+'" data-m0="'+m0+'" data-m1="'+b.mul+'" data-s0="'+s0+'" data-s1="'+b.s1+'" role="img" aria-label="Booster en cours : XP ×'+fx(b.mul)+' pendant '+b.left+' minutes">'+ico('bolt',24,'#3a0a20',2.4)+'<b class="bm-mul">×'+fx(m0)+'</b><span class="bm-t">'+mmss(s0)+'</span>'+(b.ext?'<span class="bm-add">+'+b.min+' min</span>':'')+'<i class="bm-ring"></i></div>'
    +'<p class="cnote">'+(b.ext?(b.mul>b.mul0?'Ton booster passe de ×'+fx(b.mul0)+' à ×'+fx(b.mul)+' : '+b.was+' min + '+b.min+' min = '+b.left+' min.':'Ton booster ×'+fx(b.mul)+' est prolongé : '+b.was+' min + '+b.min+' min = '+b.left+' min.'):'Booster lancé : tes XP comptent ×'+fx(b.mul)+' pendant '+b.left+' min.')+'</p>'}
- else if(b&&b.w==='res')bm='<p class="cnote">Tu lances ce booster quand tu veux, depuis l’accueil.</p>';
+ else if(b&&b.w==='res')bm='<p class="cnote">Il se lancera tout seul au début d’une prochaine manche.</p>';
  return'<div class="gains">'+g.join('')+'</div>'+bm}
 /* the booster chip that grows: the minutes count up, the multiplier flips to the higher one */
 PZ.bmFx=el=>{const m0=+el.dataset.m0,m1=+el.dataset.m1,s0=+el.dataset.s0,s1=+el.dataset.s1,mu=el.querySelector('.bm-mul'),tm=el.querySelector('.bm-t');
@@ -2383,15 +2391,13 @@ PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),
  const bits=[];if(mp.rev)bits.push(pl(mp.rev,'révision'));if(mp.nw)bits.push(mp.rev?pl(mp.nw,'nouvelle','nouvelles'):pl(mp.nw,'nouvelle commune','nouvelles communes'));if(mp.focus&&!mp.nw)bits.push('on consolide');if(!bits.length)bits.push(mp.carry?'la suite de tes communes':'entraînement');
  const N=(ic,col,t,id)=>id?'<button type="button" class="pnote hi" id="'+id+'">'+ico(ic,18,col)+'<span>'+t+'</span>'+ico('next',16)+'</button>':'<p class="pnote">'+ico(ic,18,col)+'<span>'+t+'</span></p>';
  const b=S.st.brk,nts=S.notes||[],gel=nts.find(n=>n.t==='gel'),brk=nts.find(n=>n.t==='brk');let nt='';
- if(S.res.length)nt=N('bolt','#ff9d00','Lancer mon booster XP ×'+fx(S.res[0].mul)+' ('+S.res[0].min+' min)','useRes');
- else if(b&&b.J===T.J-1&&S.st.cu!==T.mon)nt=N('flame','#ff7a3d',d.man>=1?'Encore '+pl(Math.max(1,2-d.man),'manche')+' aujourd’hui pour rattraper ta série de '+b.n+' jours.':'Ta série de '+b.n+' jours s’est arrêtée hier. Joue 2 manches aujourd’hui pour la rattraper.');
- else if(S.bn&&S.bn.J<T.J)nt=N('bolt','#ff9d00','Booster XP ×3 prêt : '+S.bn.min+' min, dès le début de ta première manche.');
+ if(b&&b.J===T.J-1&&S.st.cu!==T.mon)nt=N('flame','#ff7a3d',d.man>=1?'Encore '+pl(Math.max(1,2-d.man),'manche')+' aujourd’hui pour rattraper ta série de '+b.n+' jours.':'Ta série de '+b.n+' jours s’est arrêtée hier. Joue 2 manches aujourd’hui pour la rattraper.');
  else if(gel)nt=N('snow','#a9d4f5','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
  else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffcc00','Tu as vu toutes les communes de ta zone. Agrandis-la : Profil › Ma zone.');
  else if(brk&&!b)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours s’est arrêtée. Une nouvelle commence avec ta prochaine manche.');
  else if(!k.learned)nt='<button type="button" class="pnote hi" data-test="1">'+ico('check',18,'#ffcc00',2.8)+'<span>Tester d’abord les villes que je connais</span>'+ico('next',16)+'</button>';
- /* the zone and how far it is learned, one line of news, the button */
- return'<button type="button" class="hz" data-kczone="1" aria-label="'+esc(PZ.zname())+' : '+pl(zc.learned,'commune apprise','communes apprises')+' sur '+zc.n+'. Changer de zone"><b>'+fmtN(zc.learned)+'</b><span>'+(zc.learned>1?'communes':'commune')+'<br>sur '+fmtN(zc.n)+'</span><i id="hStat" hidden></i></button>'+boostChip()+(PZ.extNote?PZ.extNote():'')+nt
+ /* one line of news, the button. No count of communes (it is in the profile), nothing about a booster that waits: it shows itself when the manche starts (PZ.boostGo) */
+ return'<i id="hStat" hidden></i>'+boostChip()+(PZ.extNote?PZ.extNote():'')+nt
   +'<div class="today"><button class="cta" id="start"><b>Jouer</b><span>'+cap1(bits.join(', '))+'</span></button></div>'};
 PZ.zname=()=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null;return z&&z.name?'Autour '+de(z.name):'Autour de Brive-la-Gaillarde'};
 /* the bags tab: the bags that wait, the missions of the day, the badge of the month and the bag of the week */
@@ -2413,7 +2419,6 @@ const homeTap=e=>{const b=e.target.closest('button');if(!b)return;const inD=PZ.t
  if(b.dataset.pgo)return PZ.pg(b.dataset.pgo);
  if(b.id==='pend')return PZ.openPend();
  if(b.dataset.go){const g=b.dataset.go;if(g==='chrono'||g==='rec60')return startChrono();if(g==='fiche')return startExplore();if(g==='zone'){PZ.pg('path');return toast('Choisis « Par agglo. » ou « Par axe », puis joue une manche.')}return PZ.pickMode(g)}
- if(b.id==='useRes'){const r=PR.useRes(G1,T0(),0);if(r){PZ.bfx=performance.now()+1600;saveG();toast(r.ext?'Booster prolongé : '+r.left+' min à ×'+fx(r.mul)+'.':'Booster XP ×'+fx(r.mul)+' lancé pour '+r.left+' min.');renderHome();PZ.hdr()}return}
  if(b.dataset.rr!=null){const k=+b.dataset.rr;if(G1.coins<20)return toast('Il faut 20 pièces pour changer une mission.');
   if(!(b._ok>performance.now())){b._ok=performance.now()+4000;b.classList.add('sure');b.innerHTML=ico('coin',16)+'<b>20</b>';return toast('Touche encore pour changer cette mission (20 pièces).')}
   if(PR.reroll(G1,T0(),PZ.ctx(),Math.random,k)){saveG();renderHome();PZ.hdr();if(inD)PZ.bags();toast('Nouvelle mission.')}else toast('Pas d’autre mission possible aujourd’hui.')}};
@@ -2672,8 +2677,20 @@ PZ.xpFly=()=>{const a=$('#sheet .xpc'),b=$('#pbi');if(!a||!b||calm()||!a.animate
 PZ.count=(e,from,ms,wait)=>{if(!e||calm())return;const full=e.textContent,to=+full.replace(/[^\d]/g,'');if(!to||to===from)return;const pre=/^\D*/.exec(full)[0],t0=performance.now()+(wait||0);e.setAttribute('aria-label',full);e.textContent=pre+fmtN(from);
  const step=t=>{if(!e.isConnected)return;const k=clamp((t-t0)/ms,0,1);if(k<1){e.textContent=pre+fmtN(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));requestAnimationFrame(step)}else e.textContent=full};requestAnimationFrame(step)};
 {const end0=PZ.showEnd;PZ.showEnd=o=>{end0(o);const d=$('#endD');d.classList.remove('in');if(calm())return;void d.offsetWidth;d.classList.add('in');PZ.count(d.querySelector('.escore b'),0,650,120);PZ.count(d.querySelector('.xpn'),0,650,260)}}
-/* back at home: the count of learned communes climbs from what it was */
-{let was=null;const rh0=renderHome;renderHome=function(){rh0.apply(this,arguments);const b=homeEl.querySelector('.hz b');if(!b)return;const n=+b.textContent.replace(/[^\d]/g,''),w=was;was=n;if(w!==null&&n>w&&n-w<200){PZ.count(b,w,800,250);if(!calm()){b.classList.add('up');setTimeout(()=>b.classList.remove('up'),1300)}}}}
+/* a booster starts with the manche: its own screen, a couple of seconds, then the first question. One tap skips it. */
+PZ.BT=2600;
+PZ.boostGo=next=>{const b=PZ.bgo;PZ.bgo=null;if(!b)return requestAnimationFrame(next);
+ const m0=b.ext?b.mul0:b.mul,m1=b.mul,s1=b.s1,s0=b.ext?b.s0:0,still=calm(),el=document.createElement('div');el.id='boostX';el.className=still?'still':'';el.setAttribute('role','status');el.setAttribute('aria-label','Booster : XP ×'+fx(m1)+' pendant '+b.left+' minutes');
+ let sp='';for(let k=0;k<14;k++){const a=k/14*6.283+(k%2)*.2,d=130+(k*47)%90;sp+='<i class="bs" style="--bx:'+Math.round(Math.cos(a)*d)+'px;--by:'+Math.round(Math.sin(a)*d*1.15)+'px;--d:'+(k%5*28)+'ms"></i>'}
+ el.innerHTML='<div class="bx-r"></div><div class="bx-f"></div><div class="bx-c">'+sp+'<svg class="bx-b" viewBox="0 0 120 150" width="190" height="238" aria-hidden="true"><path d="M72 6L14 84h36l-9 60 65-84H68z" fill="#b86a00" transform="translate(0 7)" stroke="#b86a00" stroke-width="9" stroke-linejoin="round"/><path d="M72 6L14 84h36l-9 60 65-84H68z" fill="#ffc61a" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><path d="M69 18L29 74h15z" fill="#ffe88a"/></svg><b class="bx-m">×'+fx(m0)+'</b><span class="bx-t">'+mmss(still?s1:s0)+'</span></div>';
+ document.body.append(el);const mul=el.querySelector('.bx-m'),tx=el.querySelector('.bx-t');let over=false;const T=[];
+ const end=()=>{if(over)return;over=true;T.forEach(clearTimeout);if(sess)requestAnimationFrame(next);if(still){el.remove();return}
+  const a=mul.getBoundingClientRect(),q=$('#combo').getBoundingClientRect();el.classList.add('out');mul.animate([{transform:'none'},{transform:'translate('+((q.right-34)-(a.left+a.width/2))+'px,'+(q.top+q.height/2-(a.top+a.height/2))+'px) scale(.16)'}],{duration:380,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});setTimeout(()=>el.remove(),390)};
+ el.onclick=end;
+ if(still){mul.textContent='×'+fx(m1);T.push(setTimeout(end,1500));return}
+ T.push(setTimeout(()=>{snd('boost');vib([30,40,70])},200));
+ T.push(setTimeout(()=>{if(m1!==m0){mul.textContent='×'+fx(m1);mul.classList.add('flip')}const t0=performance.now(),step=t=>{if(over)return;const k=clamp((t-t0)/900,0,1);tx.textContent=mmss(Math.round(s0+(s1-s0)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)},620));
+ T.push(setTimeout(end,PZ.BT-380))};
 /* the opening: all of France, then down to the zone while the logo opens */
 window.OUKfly=()=>{if(calm()||!G||!G.live||!V.ok||app.dataset.view!=='home'||PZ.curTab()!=='play'||$('dialog[open]'))return;
  const L=G.live,f=KLfr(),t=target(base,.03),r=rect(),s=clampS(Math.max((f[2]-f[0])/r.width,(f[3]-f[1])/r.height)*.8);if(s<t.s*1.5)return;
@@ -2815,9 +2832,9 @@ function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;KLw
   for(const[i,j]of ij){const key=zz+'/'+i+'/'+j;KLwant.add(key);let t=KLT.get(key);if(t){t.u=now;continue}
    t={z:zz,i,j,u:now,ok:false,full:false,dirty:true,vec:null,vs:0,ss:0,sh:{im:new Image(),ok:false}};KLT.set(key,t);
    const im=t.sh.im;im.crossOrigin='anonymous';im.decoding='async';
-   let tries=0;   // a picture or a vector tile that did not come is asked again, once, a few seconds later
+   let tries=0;   // a picture that did not come is asked again once, a vector tile four times, further and further apart
    im.onload=()=>{t.sh.ok=true;t.ss=1;t.dirty=true;KLqueue()};im.onerror=()=>{if(!tries++&&KLT.get(key)===t){setTimeout(()=>{if(KLT.get(key)===t)im.src=KLshUrl(zz,i,j)+'&r=1'},3000);return}t.ss=-1;t.dirty=true;KLqueue()};im.src=KLshUrl(zz,i,j);
-   const vget=n=>fetch(KLvUrl(zz,i,j)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(KLT.get(key)!==t)return;t.vec=KLmvt(b);t.vs=1;t.dirty=true;KLqueue()},()=>{if(!n&&KLT.get(key)===t){setTimeout(()=>vget(1),3000);return}t.vs=-1;t.dirty=true;KLqueue()});vget(0)}}
+   const vget=n=>fetch(KLvUrl(zz,i,j)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{if(KLT.get(key)!==t)return;t.vec=KLmvt(b);t.vs=1;t.dirty=true;KLqueue()},()=>{if(n<4&&KLT.get(key)===t){setTimeout(()=>{if(KLT.get(key)===t)vget(n+1)},[3e3,6e3,15e3,4e4][n]);if(!n){t.vs=-1;t.dirty=true;KLqueue()}return}t.vs=-1;t.dirty=true;KLqueue()});vget(0)}}
  if(KLT.size>140){const a=[...KLT].filter(([k])=>!KLwant.has(k)).sort((p,q)=>p[1].u-q[1].u);
   for(const[key,t]of a.slice(0,KLT.size-110)){t.sh.im.onload=t.sh.im.onerror=null;t.sh.im.src='';t.cv=null;KLT.delete(key)}}
  KLqueue();KLlabs();drawTiles()}
@@ -2833,8 +2850,8 @@ function KLdraw(){const r=rect();if(!r.width||!r.height)return;const d=Math.min(
  if(KLov)try{c2.drawImage(KLov,Math.round((KLOVB[0]-L.ox)*k+ox),Math.round((KLOVB[1]-L.oy)*k+oy),Math.round(KLOVB[2]*k),Math.round(KLOVB[3]*k))}catch(e){}
  const far=KLov&&z<=7;
  if(!far)for(const t of KLT.values())if(t.full&&t.cv&&t.z>z)put(t);   // zooming out: the finer pictures stand in until the new ones come
- const all=far?[]:[...KLT.values()].filter(t=>t.ok&&t.cv&&t.z<=z),good=t=>t.vs!==0,fine=new Set(all.filter(t=>t.z===z&&good(t)).map(t=>t.i+'_'+t.j));
- for(const t of all)if(t.z===z&&!good(t))put(t);
+ const all=far?[]:[...KLT.values()].filter(t=>t.ok&&t.cv&&t.z<=z),good=t=>t.vs===1,sub=KLov&&z<=10,fine=new Set(all.filter(t=>t.z===z&&good(t)).map(t=>t.i+'_'+t.j));
+ if(!sub)for(const t of all)if(t.z===z&&!good(t))put(t);   // without its roads and woods, a picture is a hole: the drawing of France shows instead
  for(const t of all.filter(t=>t.z<z&&good(t)).sort((a,b)=>a.z-b.z)){   // a coarse picture only where the fine ones in view are not complete yet
   const f=Math.pow(2,z-t.z),T=256*Math.pow(2,10-t.z),T2=T/f,gx=t.i*T-L.ox,gy=t.j*T-L.oy;let need=false;
   for(let a=0;a<f&&!need;a++)for(let b=0;b<f;b++){const fx=gx+a*T2,fy=gy+b*T2;if(fx+T2<x0||fx>x1||fy+T2<y0||fy>y1)continue;if(!fine.has((t.i*f+a)+'_'+(t.j*f+b))){need=true;break}}
