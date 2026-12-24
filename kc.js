@@ -420,7 +420,7 @@ const isle = n => '<svg viewBox="0 0 60 44" aria-hidden="true">' + [[25, 17], [1
 function zAsk(wel) {
   return '<h2>Où habites-tu ?</h2><label class="zwQ">' + PINI + '<input id="kzQ" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Ta commune" aria-label="Ta commune"></label><div id="kzL" class="kzl"></div>'
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
-    + (wel ? '<button type="button" id="kwAcc" class="zwA">J’ai déjà un compte</button>' : zPick || zInfo() ? '<button type="button" id="kzBk" class="zwA">Annuler</button>' : '');
+    + (wel ? S && !lost ? '' : '<button type="button" id="kwAcc" class="zwA">J’ai déjà un compte</button>' : zPick || zInfo() ? '<button type="button" id="kzBk" class="zwA">Annuler</button>' : '');
 }
 function zSet(wel) {
   const name = zPick ? zPick[1] : (zInfo() || {}).name || '';
@@ -824,14 +824,14 @@ function openAcc() {
   if (S && !lost) { pull(); if (!busy) push(); }
 }
 /* ---------- the zone window: Réglages › Ma zone de jeu, Profil › Ma zone, the account window ---------- */
-const zSummary = () => { const z = zInfo(); return z ? 'Autour ' + zDe(z.name) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Choisis ta commune'; };
+const zSummary = () => { const z = zInfo(); return z ? 'Autour ' + zDe(z.name) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Autour de Brive-la-Gaillarde'; };
 function ordHtml() {
   const q = window.__quiz, cur = (q && q.P && q.P.set && q.P.set.path) || 'lvl', ring = !!(window.KLringOk && window.KLringOk());
   return '<fieldset class="kword"><legend>Ordre des nouvelles communes</legend>' + KWORD.filter(([v]) => v !== 'ring' || ring).map(([v, t, d]) => '<label class="kwo"><input type="radio" name="kzOrd" value="' + v + '"' + ((cur === v || (cur !== 'ring' && cur !== 'agg' && v === 'lvl')) ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>').join('') + '</fieldset>';
 }
 function openZone() {
   const s = document.getElementById('setD'); if (s && s.open) s.close(); const a = $('#kcD'); if (a && a.open) a.close();
-  if ($('#kcW')) return; const z = zInfo(); if (!z) return welcome(true);
+  if ($('#kcW')) return; const z = zInfo(); if (!z && !played()) return welcome(true);
   const old = $('#kcZ'); if (old) { if (zBusy) return; old.remove(); }
   const d = document.createElement('dialog'); d.id = 'kcZ'; d.className = 'zw';
   d.innerHTML = zScreen('<div class="zwH"><button type="button" id="kzX" aria-label="Fermer">' + ICX + '</button><h1>Ma zone</h1></div>');
@@ -840,9 +840,9 @@ function openZone() {
     if (b.id === 'kzX') d.close(); else if (b.id === 'kzSub') { const q = window.__quiz; d.close(); if (q && q.PZ && q.PZ.zone) q.PZ.zone(); } else zClick(b); });
   d.addEventListener('cancel', e => { if (zBusy) e.preventDefault(); });
   d.addEventListener('close', () => { if (!zBusy) { zpEnd(); d.remove(); } });
-  if (!zPick) zPick = [z.home, z.name];
-  zSel = { ...ZDEF, ...z.sel }; zCh = { ...(z.ch || {}) }; zAll = false;
-  d.showModal(); zShow('set'); zpStart(zPick[0]);
+  if (!zPick && z) zPick = [z.home, z.name];
+  zSel = { ...ZDEF, ...(z ? z.sel : {}) }; zCh = { ...(z && z.ch || {}) }; zAll = false;
+  d.showModal(); zShow(zPick ? 'set' : 'ask'); zpStart(zPick ? zPick[0] : null);
 }
 const ICX = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 document.addEventListener('click', e => { if (e.target.closest('#kcAcc,[data-kcacc]')) { e.preventDefault(); const s = document.getElementById('setD'); if (s && s.open) s.close(); openAcc(); }
@@ -896,11 +896,16 @@ document.addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(url); toastKC('Lien copié : ' + url); } catch (x) { toastKC(url); }
 });
 
-/* ---------- no zone yet (a first visit, or a player who stayed on the example around Brive): the player says where they live, then plays.
-   There is no way round it (24/12: the example is far too hard for who does not live there), except signing in ---------- */
+/* ---------- a new player says where they live, then plays: no way round it (the example is far too hard for who does not live there),
+   except signing in. Someone who has already played on the example keeps it and is never stopped ---------- */
+function played() {
+  const q = window.__quiz; if (q && ((q.G1 && q.G1.xp > 0) || (q.P && Object.keys(q.P.cards || {}).length))) return true;
+  try { if ((JSON.parse(localStorage.getItem('tplPatelin1')) || {}).xp > 0) return true; } catch (e) {}
+  try { return Object.keys((JSON.parse(localStorage.getItem('tplParcours1')) || {}).cards || {}).length > 0; } catch (e) { return false; }
+}
 function welNeeded() {
   if (localStorage.getItem('kcWelTest') === '0' || (CF.welcome === false && localStorage.getItem('kcWelTest') !== '1')) return false;
-  return !(zInfo() || zBusy || localStorage.getItem(LSI) || localStorage.getItem(LSW));
+  return !(zInfo() || zBusy || localStorage.getItem(LSI) || localStorage.getItem(LSW) || played());
 }
 function welClose() { const w = $('#kcW'); if (!w || zBusy) return; w.remove(); if (w.open) w.close(); zpEnd(); document.documentElement.classList.remove('kw'); }
 /* the wordmark (logo chosen on 22/12), as in the game's header */
@@ -912,7 +917,8 @@ const PATH1 = 'kcPath1';
 let welT = 0;
 function welcome(now) {
   if ($('#kcW') || ($('#kcD') && $('#kcD').open) || !(now === true || welNeeded())) return;
-  if (now !== true && S && !lost && !pulled && welT < 20) { welT++; setTimeout(welcome, 500); return; }   // the account may bring its zone
+  // signed in: the account may bring a zone and a progression, so nothing is asked before it has answered (and settled: two more seconds)
+  if (now !== true && S && !lost) { if (!pulled) welT = 0; if (!pulled || welT++ < 4) { setTimeout(welcome, 500); return; } }
   const w = document.createElement('dialog'); w.id = 'kcW'; w.className = 'zw'; w.setAttribute('aria-label', 'Bienvenue sur Oukcé');
   w.innerHTML = zScreen('<div class="zwL">' + LOGO + '</div>');
   document.body.appendChild(w); zpWire(w); document.documentElement.classList.add('kw'); zSel = { ...ZDEF }; zCh = {};
