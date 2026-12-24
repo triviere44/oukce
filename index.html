@@ -2,13 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="only light">
 <style>html,body{background:#2aa7c9}</style>
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V+mFWXaQP4xmZTHdZqJj4FFb6WuPc7YrnbhbaA5xDOQ=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-MH5qcxhOT+acK+0oYuBho3ULXyXJjXCUMQxB2QIoWqk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xXQqb9nEJCq9EVaWowNPfom/3awmbp1VDfmTnRBodfk=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-a19Y+5CqvMC+l7Brkqisrd1QBMIj6pQYt0WiZ/mtso8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='c15c5e8ccc'</script>
+<script>window.KC_V='09a419d17c'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1030,6 +1030,10 @@ html,dialog,dialog:modal{-webkit-user-select:none;user-select:none;-webkit-touch
 
 /* « Je connais », pressed */
 #sheet #dk[aria-pressed=true]{background:#3f9c30;color:#fff;box-shadow:inset 0 -5px 0 #2c7422}#sheet #dk[aria-pressed=true]::before{content:'✓ '}
+
+/* one finger scrolls, two fingers do nothing outside the map; fields of 16 px at least, or an iPhone zooms on them */
+html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:max(16px,1em)}
+#bkCode{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -2728,6 +2732,17 @@ window.OUKfly=()=>{if(calm()||!G||!G.live||!V.ok||app.dataset.view!=='home'||PZ.
 document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;const b=e.target.closest('.pnav button,.cta,button.go,.seg button,.wd-i,.modes button,.chip');if(b&&!b.disabled&&b.id!=='cont'){snd('tap');vib(8)}},true);
 /* a long press opens no menu, except where one types */
 document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea,[contenteditable]')))e.preventDefault()});
+/* ---------- the page never zooms, only the map does ----------
+   The viewport line and touch-action are enough for most phones. Chrome has an accessibility setting that ignores both, and Safari ignores
+   the first: a second finger is then refused by hand. The map works with pointer events, which this does not stop. */
+{const no=e=>{if(e.cancelable)e.preventDefault()},two=e=>{if(e.touches.length>1)no(e)},hard={passive:false,capture:true};
+ document.addEventListener('touchstart',two,hard);document.addEventListener('touchmove',two,hard);
+ for(const t of['gesturestart','gesturechange'])document.addEventListener(t,no,hard);
+ document.addEventListener('dblclick',no,hard);document.addEventListener('wheel',e=>{if(e.ctrlKey)no(e)},hard);
+ /* already zoomed (a page kept open, a phone that zooms on a field): back to normal */
+ const vv=window.visualViewport,m=document.querySelector('meta[name=viewport]');let t=0;
+ const back=()=>{clearTimeout(t);t=setTimeout(()=>{if(!vv||!m||Math.abs(vv.scale-1)<.02)return;const c=m.content;m.content=c.replace('initial-scale=1,','initial-scale=1.0001,').replace('maximum-scale=1,','maximum-scale=1.0001,');requestAnimationFrame(()=>{m.content=c})},120)};
+ if(vv)vv.addEventListener('resize',back);window.addEventListener('pageshow',back)}
 
 /* ---------- Oukcé: a play zone anywhere in France (built by zone.js, kept by kc.js), on the IGN map loaded live ----------
    Inside the game's own block: it uses V, rect(), cv, c2, zFor(), drawSoon(), drawTiles(). Map units = world pixels at zoom 10
