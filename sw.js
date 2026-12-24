@@ -1,8 +1,8 @@
 /* Oukcé's service worker: keeps the game on the phone so that it opens without network.
-   The game's own files are kept per version (a1aae498ba): a new version is fetched in the background, and the page
+   The game's own files are kept per version (26cfe87628): a new version is fetched in the background, and the page
    takes it the next time it is left. The map tiles are kept apart and stay from one version to the next. */
-const V = 'a1aae498ba';
-const CORE = ["./", "index.html", "kc.js", "kc.css", "bags3d.js", "bags/argent-o.webp", "bags/argent.webp", "bags/bois-o.webp", "bags/bois.webp", "bags/legendaire-o.webp", "bags/legendaire.webp", "bags/or-o.webp", "bags/or.webp", "kc-config.js", "zone.js", "manifest.webmanifest", "fr/demo1.json", "fonts/fonts.css", "fonts/fredoka-latin-500-normal.woff2", "fonts/fredoka-latin-600-normal.woff2", "fonts/fredoka-latin-700-normal.woff2", "fonts/fredoka-latin-ext-500-normal.woff2", "fonts/fredoka-latin-ext-600-normal.woff2", "fonts/fredoka-latin-ext-700-normal.woff2", "fonts/nunito-latin-600-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/nunito-latin-ext-600-normal.woff2", "fonts/nunito-latin-ext-700-normal.woff2", "fonts/nunito-latin-ext-800-normal.woff2", "fonts/overpass-latin-800-normal.woff2", "fonts/overpass-latin-900-normal.woff2", "fonts/overpass-latin-ext-800-normal.woff2", "fonts/overpass-latin-ext-900-normal.woff2", "icons/icon.svg", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
+const V = '26cfe87628';
+const CORE = ["./", "index.html", "confidentialite.html", "kc.js", "kc.css", "bags3d.js", "bags/argent-o.webp", "bags/argent.webp", "bags/bois-o.webp", "bags/bois.webp", "bags/legendaire-o.webp", "bags/legendaire.webp", "bags/or-o.webp", "bags/or.webp", "kc-config.js", "zone.js", "manifest.webmanifest", "fr/demo1.json", "fr/voisins.json", "fr/france.webp", "fonts/fonts.css", "fonts/fredoka-latin-700-normal.woff2", "fonts/fredoka-latin-ext-700-normal.woff2", "fonts/lilita-one-latin-400-normal.woff2", "fonts/lilita-one-latin-ext-400-normal.woff2", "fonts/nunito-latin-600-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/nunito-latin-ext-600-normal.woff2", "fonts/nunito-latin-ext-700-normal.woff2", "fonts/nunito-latin-ext-800-normal.woff2", "icons/icon.svg", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const WARM = [];
 const C_CORE = 'kc-core-' + V, C_TILES = 'kc-tiles-1', C_IGN = 'kc-ign-1', IGN_MAX = 6000;
 let puts = 0;
@@ -73,8 +73,9 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  if (r.mode === 'navigate') {
-    e.respondWith((async () => (await caches.match('index.html', { cacheName: C_CORE })) || fetch(r))());
+  if (r.mode === 'navigate') {   // two pages: the game, and the one on privacy
+    const p = rel === 'confidentialite.html' ? rel : 'index.html';
+    e.respondWith((async () => (await caches.match(p, { cacheName: C_CORE })) || fetch(r))());
     return;
   }
   e.respondWith((async () => (await caches.match(r, { cacheName: C_CORE, ignoreSearch: true })) || fetch(r))());
