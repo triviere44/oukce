@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xXQqb9nEJCq9EVaWowNPfom/3awmbp1VDfmTnRBodfk=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-a19Y+5CqvMC+l7Brkqisrd1QBMIj6pQYt0WiZ/mtso8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BMiNKNsa8R+gTvQ37SNwY6rtHKFhmJIeRqkRQSHj/k4=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-s7WytZIm70bY0A0pViwvZuLEdt0LVdpYddLutlldcB0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='09a419d17c'</script>
+<script>window.KC_V='a396b1bacd'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1031,6 +1031,37 @@ html,dialog,dialog:modal{-webkit-user-select:none;user-select:none;-webkit-touch
 /* « Je connais », pressed */
 #sheet #dk[aria-pressed=true]{background:#3f9c30;color:#fff;box-shadow:inset 0 -5px 0 #2c7422}#sheet #dk[aria-pressed=true]::before{content:'✓ '}
 
+/* ---------- the league: a podium rising from the sea ---------- */
+.lgH .lgT{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px 2px;border-radius:19px;background:var(--deep);color:#fff;font:400 17px/1 var(--hd)}.lgH h2{margin-right:auto}.lgT.bo{background:var(--y);color:var(--on)}
+.pod{flex:0 1 auto;display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:7px;padding:14px 5px 9px;margin:auto 0 0;min-height:0}
+#scr .pd{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:0;border:0;background:none;color:#fff;box-shadow:none}
+.pdA{display:grid;place-items:center;width:var(--a);height:var(--a);border-radius:50%;box-shadow:0 0 0 4px #fff,0 5px 0 4px var(--deep);margin-bottom:14px}.pdA svg{width:100%;height:100%}
+.pd{--a:clamp(48px,9dvh,72px);--h:clamp(92px,17dvh,140px)}.pd.p1{--a:clamp(62px,12dvh,98px);--h:clamp(120px,25dvh,212px)}.pd.p3{--h:clamp(80px,13dvh,108px)}
+.pd.me .pdA{box-shadow:0 0 0 5px var(--y),0 6px 0 5px var(--deep)}
+.pdV{background:rgba(255,255,255,.22);box-shadow:none;border:4px dashed #fff;font:400 40px/1 var(--hd);padding-bottom:4px}
+.pdN{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 19px/1.15 var(--hd);text-shadow:0 2px 0 var(--deep);padding:0 2px 2px}.p1 .pdN{font-size:23px}
+.pdS{font:800 15px/1.2 var(--bd);color:#06303e}
+.pdB{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:100%;height:var(--h);margin-top:9px;border-radius:18px;background:linear-gradient(#a6dc62 0 15px,#7cc243 15px);box-shadow:0 0 0 4px #fff,0 10px 0 4px var(--deep)}
+.pdB>b{font:400 34px/1 var(--hd);text-shadow:0 3px 0 #3c7d22}.p1 .pdB>b{font-size:52px}.p3 .pdB{flex-direction:row}.pdB .bagIc{width:clamp(46px,8dvh,64px);height:auto}.p1 .pdB .bagIc{width:clamp(62px,12dvh,92px)}
+.lgM{margin:10px 0 -2px;text-align:center;font:800 16px/1.3 var(--bd);color:#06303e}
+#scr .lgI{flex:none;width:100%;min-height:66px;margin:0 auto 20px;border:0;border-radius:20px;background:var(--y);color:var(--on);font:400 25px/1 var(--hd);padding:0 12px 6px;box-shadow:inset 0 -8px 0 var(--yd),inset 0 3px 0 #ffe27a,var(--lip)}
+#scr .lgI:active{transform:translateY(3px)}
+#scr .lgn{margin:12px 0 0;padding:10px 10px 12px 16px;border-radius:20px;background:#fff;box-shadow:var(--lip)}.lgn+.lgM{margin:0 0 20px}
+#scr .pcard.lgl{position:relative;margin:10px 0 0;flex:0 1 auto;min-height:74px;padding:6px}#scr .lgl .rk{background:#d9eef4;color:var(--deep)}#scr .lgr.me{background:#fff0c4}
+#scr:has(.pod){overflow:hidden}#scr>.lgI+.pnav,#scr>.lgM+.pnav{margin-top:auto}#scr:not(:has(.lgl))>.pod{margin-top:auto}#scr:has(.pod)>.pnav{margin-top:auto}
+.pod.in .pd{animation:pdUp .5s cubic-bezier(.2,1.3,.4,1) both}.pod.in .p3{animation-delay:.05s}.pod.in .p2{animation-delay:.17s}.pod.in .p1{animation-delay:.3s}
+@keyframes pdUp{from{transform:translateY(60%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pod.in .pd{animation:none}}
+/* a few waves behind it; with a list below, or on a small screen, everything tightens */
+#scr:has(.pod){background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='190' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M22 40q9-10 18 0t18 0 18 0M132 132q9-10 18 0t18 0 18 0'/%3E%3C/svg%3E")}
+.p2 .pdN,.p3 .pdN{font-size:18px}
+#scr:has(.lgl) .pod{flex:none;padding-top:6px;margin-top:0}#scr:has(.lgl) .pd{--h:clamp(76px,13dvh,112px);--a:clamp(44px,8dvh,64px)}#scr:has(.lgl) .p1{--h:clamp(100px,18dvh,156px);--a:clamp(54px,10dvh,84px)}#scr:has(.lgl) .p3{--h:clamp(68px,10dvh,88px)}
+#scr:has(.lgl) .p1 .pdB{flex-direction:column}#scr:has(.lgl) .p1 .pdB>b{font-size:40px}
+#scr .pcard.lgl{margin-bottom:2px}#scr>.pnav{flex:none}
+@media(max-height:700px){#scr:has(.pod){gap:7px}#scr .lgI{min-height:54px;margin-bottom:13px;font-size:22px}.pdA{margin-bottom:10px}#scr:has(.lgl) .lgM{display:none}#scr:has(.lgl) .pcard.lgl{flex:1 1 74px}.pdN,.p1 .pdN{font-size:17px}.pdB>b,#scr:has(.lgl) .pdB>b{font-size:28px}.lgM{margin-top:6px}#scr .lgn{margin-top:6px;padding-block:5px 7px}.lgn+.lgM{margin-bottom:10px}}
+#scr .lgn{width:100%;margin-inline:auto}
+@media(max-height:585px){#scr:not(:has(.lgl)) .pd{--h:76px;--a:42px}#scr:not(:has(.lgl)) .pd.p1{--h:104px;--a:56px}#scr:not(:has(.lgl)) .pd.p3{--h:66px}#scr:has(.lgl) .pd{--h:62px;--a:38px}#scr:has(.lgl) .pd.p1{--h:84px;--a:46px}#scr:has(.lgl) .pd.p3{--h:54px}#scr:has(.pod) .pdB{flex-direction:row}#scr:has(.pod) .pdB .bagIc{width:44px}#scr:has(.pod) .p1 .pdB .bagIc{width:58px}}
+@media(max-height:585px){#scr:has(.lgl) .p1 .pdB{flex-direction:row}}
 /* one finger scrolls, two fingers do nothing outside the map; fields of 16 px at least, or an iPhone zooms on them */
 html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:max(16px,1em)}
 #bkCode{font-size:16px!important}
@@ -2640,7 +2671,7 @@ const LG={rows:new Map(),live:false,ro:false,last:'',next:'',open:''};
 const hexOk=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v),num=v=>Number.isFinite(+v)?Math.max(0,Math.round(+v)):0;
 /* a row written by someone else is never trusted: numbers are numbers, colours are colours, names are cut */
 const sanAv=a=>{a=a&&typeof a==='object'?a:{};return{hat:HATS[a.hat]?a.hat:'casquette',hc:hexOk(a.hc)?a.hc:'#ff4d97',vest:a.vest===0?0:1,scarf:a.scarf?1:0,bag:a.bag?1:0,bg:hexOk(a.bg)?a.bg:'#2f6fc4'}};
-const sanRow=v=>({n:(typeof v.n==='string'?v.n:'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,20),av:sanAv(v.av),xp:num(v.xp),lv:Math.max(1,num(v.lv)),st:num(v.st),sl:num(v.sl),best:num(v.best),sol:num(v.sol),zone:num(v.zone),bd:num(v.bd),pal:num(v.pal),wk:num(v.wk),wx:num(v.wx),pw:num(v.pw),px:num(v.px),w:num(v.w)});
+const sanRow=v=>({n:(typeof v.n==='string'?v.n:'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,20),av:sanAv(v.av),xp:num(v.xp),lv:Math.max(1,num(v.lv)),st:num(v.st),sl:num(v.sl),best:num(v.best),sol:num(v.sol),zone:num(v.zone),bd:num(v.bd),pal:num(v.pal),wk:num(v.wk),wx:num(v.wx),pw:num(v.pw),px:num(v.px),w:num(v.w),bo:num(v.bo)});
 /* the points of the week as the server counted them (kelcoin/src/juge.js): then only they rank the players. Null when the server counts nothing (the game in Claude) */
 PZ.lgMine=()=>{const o=LG.rows.get(rem.uid);return o&&o.w?o:null};
 const lgU=()=>PZ.lgMine()?'pts':'XP';
@@ -2659,22 +2690,27 @@ PZ.lgCard=()=>{if(!rem.db)return'';const rows=PZ.rank(),k=rows.findIndex(r=>r.me
  const sub=n<2?'Tes amis apparaîtront ici':k>1?'À '+fmtN(rows[k-2].sc-me.sc)+' '+lgU()+' '+(k===2?'du premier':'de la '+ordT(k-1)+' place'):'En tête avec '+fmtN(me.sc)+' '+lgU();
  return'<button type="button" class="pcard mo lgc" id="lgBtn">'+ico('trophy',26,k===1&&n>1?'#ffcc00':'#7b889c')+'<div><div class="el"><span>Ligue</span><b>'+(n<2?'1 joueur':ordT(k)+' sur '+n)+'</b></div><small>'+sub+'</small></div></button>'};
 PZ.lgPaint=()=>{if(!C.length)return;if(LG.open==='league')PZ.league(1);else if(LG.open&&LG.open!=='league')PZ.pubProfile(LG.open,1)};
-PZ.league=keep=>{PZ.tab='league';PZ.roll();const y=keep&&$('#scr .lgl')?$('#scr .lgl').scrollTop:0,rows=PZ.rank(),T=T0(),left=6-T.wd;
- const list=rows.map((r,k)=>'<button type="button" class="lgr'+(r.me?' me':'')+'" data-p="'+esc(r.me?'':r.id)+'"><span class="rk r'+(k+1)+'">'+(k+1)+'</span>'+avatarSvg(36,r.av)+'<span class="nm"><b>'+esc(nameOf(r))+(r.me?' (toi)':'')+'</b><small>Niveau '+r.lv+(r.st>0?' · série de '+pl(r.st,'jour'):'')+'</small></span><b class="sc">'+fmtN(r.sc)+' '+lgU()+'</b></button>').join('');
- PZ.scr('<div class="scr-h"><h2>Ligue</h2></div>'
-  +'<p class="psub">'+(PZ.lgMine()?'Points de la semaine, du lundi au dimanche. Le serveur vérifie chaque réponse : 10 points du premier coup, sans booster. Il faut du réseau.':'XP gagnés cette semaine, du lundi au dimanche.')+' '+(left>0?'Encore '+pl(left,'jour')+'.':'Dernier jour.')+'</p>'
-  +(G1.name?'':'<form id="nmF" class="lgn"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Choisis ton pseudo"><button class="go">OK</button></form>'+(rem.db?'<p class="psub">Sans pseudo, tu n’es pas dans la ligue. Tous les joueurs le voient : n’y mets pas ton vrai nom.</p>':''))
-  +(!rem.db?'<p class="pnote">'+ico('lock',18)+'<span>Pour jouer en ligue, crée ton compte : ta progression sera aussi gardée en ligne.</span><button type="button" class="go" data-kcacc>Créer mon compte</button></p>':LG.ro?'<p class="pnote">'+ico('lock',18)+'<span>Ton score n’a pas pu être envoyé à la ligue : réessaie plus tard.</span></p>':'')
-  +'<div class="pcard lgl">'+list+'</div>'
-  +'<div class="lgw" role="img" aria-label="À la fin de la semaine : malle légendaire pour le premier, valise de luxe pour le deuxième, valise pour le troisième">'+chestSvg(30,'legendaire')+'<span>1<sup>er</sup></span>'+chestSvg(30,'or')+'<span>2<sup>e</sup></span>'+chestSvg(30,'argent')+'<span>3<sup>e</sup></span><small>dès 2 joueurs, à ta première visite de la semaine suivante</small></div>'
-  +(rem.db?'<p class="psub lgh">Pour inviter un ami, envoie-lui le lien d’Oukcé : il crée son compte avec son adresse e-mail et apparaît ici. <button type="button" data-kcshare>Envoyer le lien</button></p>':''));
- LG.open='league';if(keep&&$('#scr .lgl'))$('#scr .lgl').scrollTop=y};
+/* the page of the league: a podium with what each step wins, one line, one button. The other players are below, from the fourth on */
+PZ.lgLine=(rows,k)=>{const me=rows[k-1],o=rows[k===1?1:k-2],d=Math.abs(o?o.sc-me.sc:0),u=' '+lgU();
+ return!o?'Dès 2 joueurs, ces bagages sont à gagner.':!d?'À égalité avec '+nameOf(o):fmtN(d)+u+(k===1?' d’avance sur ':' de retard sur ')+nameOf(o)};
+PZ.league=keep=>{PZ.tab='league';PZ.roll();const y=keep&&$('#scr .lgl')?$('#scr .lgl').scrollTop:-1,rows=PZ.rank(),T=T0(),left=6-T.wd,n=rows.length,k=rows.findIndex(r=>r.me)+1,mul=PR.mult(G1,T.ms),mine=PZ.lgMine();
+ const step=p=>{const r=rows[p-1],w=p===1?'legendaire':p===2?'or':'argent',up=r?'<span class="pdA">'+avatarSvg(120,r.av)+'</span><b class="pdN">'+esc(r.me?'Toi':nameOf(r))+'</b>'+(rem.db?'<span class="pdS">'+fmtN(r.sc)+' '+lgU()+'</span>':''):'<span class="pdA pdV">+</span><b class="pdN">'+(rem.db?'Inviter':'Libre')+'</b>';
+  return'<button type="button" class="pd p'+p+(r&&r.me?' me':'')+(r?'':' no')+'"'+(r?r.me?' data-me':' data-p="'+esc(r.id)+'"':rem.db?' data-kcshare':' data-kcacc')+' aria-label="'+ordT(p)+' place : '+(r?esc(r.me?'toi':nameOf(r))+', '+fmtN(r.sc)+' '+lgU():'libre, inviter un ami')+'. À gagner : '+BAGNAME[w].toLowerCase()+'">'+up+'<span class="pdB"><b>'+p+'</b>'+chestSvg(76,w)+'</span></button>'};
+ const list=rows.slice(3).map((r,j)=>'<button type="button" class="lgr'+(r.me?' me':'')+'"'+(r.me?' data-me':' data-p="'+esc(r.id)+'"')+'><span class="rk">'+(j+4)+'</span>'+avatarSvg(38,r.av)+'<span class="nm"><b>'+(r.me?'Toi':esc(nameOf(r)))+'</b></span><b class="sc">'+fmtN(r.sc)+' '+lgU()+'</b></button>').join('');
+ PZ.scr('<div class="scr-h lgH"><h2>Ligue</h2>'+(mine&&mine.bo&&mul>1?'<span class="lgT bo">'+ico('bolt',18)+'×'+fx(mul)+'</span>':'')+'<span class="lgT">'+ico('clock',18,'currentColor',2.8)+(left>0?pl(left,'jour'):'Dernier jour')+'</span></div>'
+  +'<div class="pod'+(keep?'':' in')+'">'+step(2)+step(1)+step(3)+'</div>'
+  +(list?'<div class="pcard lgl">'+list+'</div>':'')
+  +(LG.ro?'<p class="lgM">Ton score n’a pas pu être envoyé. Réessaie plus tard.</p>'
+   :!rem.db?'<p class="lgM">Un compte, et tu affrontes tes amis.</p><button type="button" class="cta lgI" data-kcacc>Créer mon compte</button>'
+   :!G1.name?'<form id="nmF" class="lgn"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Ton pseudo"><button class="go">OK</button></form><p class="lgM">Tous le voient : n’y mets pas ton vrai nom.</p>'
+   :'<p class="lgM">'+esc(PZ.lgLine(rows,k))+'</p><button type="button" class="cta lgI" data-kcshare>Inviter un ami</button>'));
+ LG.open='league';const l=$('#scr .lgl');if(l){if(y>=0)l.scrollTop=y;else{const m=l.querySelector('.me');if(m)l.scrollTop=m.offsetTop-(l.clientHeight-m.offsetHeight)/2}}};
 PZ.pubProfile=(id,keep)=>{PZ.tab='league';const r=LG.rows.get(id);if(!r)return PZ.league();
  PZ.scr('<div class="scr-h"><button type="button" id="scrB" aria-label="Retour à la ligue">'+ico('left',22)+'</button><h2>'+esc(nameOf({...r,id}))+'</h2></div>'
   +'<div class="scb"><div class="pf-top">'+avatarSvg(84,r.av,'Avatar')+'<div><div class="ptitle" style="font-size:22px">Niveau '+r.lv+'</div><div class="psub">'+fmtN(r.zone)+' communes dans sa zone</div></div></div>'
   +'<div class="pf-st"><div><b>'+fmtN(r.xp)+'</b><span>XP au total</span></div><div><b>'+r.st+'</b><span>'+(r.st>1?'jours de série':'jour de série')+'</span></div><div><b>'+r.best+'</b><span>record de série</span></div><div><b>'+fmtN(r.sol)+'</b><span>communes solides</span></div><div><b>'+r.bd+'</b><span>'+(r.bd>1?'badges du mois':'badge du mois')+'</span></div><div><b>'+(r.pal||'—')+'</b><span>plus haut palier de série</span></div></div></div>');
  LG.open=id};
-$('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scrB')return PZ.league();if(b.classList.contains('lgr')&&b.dataset.p)return PZ.pubProfile(b.dataset.p);if(b.id==='pfWear')return PZ.wardrobe();if(b.id==='pfLg')return PZ.league();if(b.id==='pfZone')return PZ.zone();if(b.id==='scrP')return PZ.profile()});
+$('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scrB')return PZ.league();if('me'in b.dataset)return PZ.profile();if(b.matches('.lgr,.pd')&&b.dataset.p)return PZ.pubProfile(b.dataset.p);if(b.id==='pfWear')return PZ.wardrobe();if(b.id==='pfLg')return PZ.league();if(b.id==='pfZone')return PZ.zone();if(b.id==='scrP')return PZ.profile()});
 
 /* ----- choosing the zone ----- */
 const ZPOP=[0,300,500,1000,2000,5000],ZT=[0,30,45,60,90,120];
@@ -3109,9 +3145,11 @@ window.KL={work:()=>!!KLW,terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!
   else if(ty==='nom'){const w=$('#wi');rep=out.ok&&w?norm(w.value):''}
   else if(ty==='dep')rep=out.ok?c.dn:'';
   else rep=out.ok?c.c:'';
-  window.KC.answer({p_code:c.c,p_type:ty,p_rep:rep,p_miss:out.first?0:Math.max(1,(out.miss!=null?out.miss:out.wrong?out.wrong.length:0)+(out.hint?1:0))})}catch(e){}};
+  const a={p_code:c.c,p_type:ty,p_rep:rep,p_miss:out.first?0:Math.max(1,(out.miss!=null?out.miss:out.wrong?out.wrong.length:0)+(out.hint?1:0))},m=PR.mult(G1,now());
+  if(m>1)a.p_mul=m;   // a running booster (not the ×1,5 of five in a row): the server multiplies, up to its daily limit
+  window.KC.answer(a)}catch(e){}};
  /* the points the server just counted: the league shows them at once */
- window.KLpts=r=>{if(!rem.uid)return;const o=LG.rows.get(rem.uid)||sanRow({});for(const k of['w','wk','wx','pw','px'])o[k]=num(r[k]);LG.rows.set(rem.uid,o);if(LG.open==='league')PZ.league(1)}}
+ window.KLpts=r=>{if(!rem.uid)return;const o=LG.rows.get(rem.uid)||sanRow({});for(const k of['w','wk','wx','pw','px','bo'])o[k]=num(r[k]);LG.rows.set(rem.uid,o);if(LG.open==='league')PZ.league(1)}}
 
 /* ---------- load ---------- */
 (async()=>{

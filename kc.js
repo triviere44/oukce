@@ -134,14 +134,16 @@ function pull() {
 }
 /* the league: each answer goes to the server, which judges it and counts the points. In order, one at a time; without network
    an answer waits two minutes at most, then it does not count (the player's own progress is not concerned) */
-const JQ = []; let jBusy = false, jOff = false;
+const JQ = []; let jBusy = false, jOff = false, jNoMul = false;
 function answer(a) { if (S && !lost && !jOff) { JQ.push({ a, t: Date.now() }); if (JQ.length > 30) JQ.shift(); jSend(); } }
 async function jSend() {
   if (jBusy) return; jBusy = true;
   while (JQ.length && S && !lost && !jOff) {
     if (Date.now() - JQ[0].t > 120000) { JQ.shift(); continue; }
+    if (jNoMul) delete JQ[0].a.p_mul;
     try { const r = await rpc('kc_answer', JQ[0].a, true); JQ.shift(); if (r && window.KLpts) window.KLpts(r); }
-    catch (e) { if (e.status === 404) jOff = true;   // a server that does not know the verified league yet
+    catch (e) { if (e.status === 404 && JQ[0].a.p_mul) jNoMul = true;   // a server that does not count the boosters yet: the same answer again, without
+      else if (e.status === 404) jOff = true;   // a server that does not know the verified league yet
       else if (e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status)) JQ.shift();
       else await new Promise(r => setTimeout(r, 4000)); }
   }
