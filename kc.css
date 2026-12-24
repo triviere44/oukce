@@ -33,12 +33,6 @@
 #kzMsg{min-height:1.2em;font-size:14px}#kzMsg:empty{display:none}#kzMsg.bad{color:var(--ko)}
 /* prefectures among the landmarks of the live map */
 text.la.lap{font-weight:800}
-/* the welcome of a new player: choose one's commune */
-#kcW .kwh{display:flex;align-items:center;gap:12px}
-#kcW .kwh img{width:52px;height:52px;border-radius:14px;flex:none}
-#kcW h2{margin:0;font:900 26px/1.1 var(--hd)}
-#kcW .kwalt{display:grid;gap:8px}
-#kcW .kwalt button{min-height:44px}
 /* the zone of the account arriving on this device */
 #kcZb{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:10px 14px;border-radius:14px;background:var(--blue);color:#fff;font:700 14px/1.35 var(--bd,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #kcZb.bad{background:var(--red)}
@@ -46,10 +40,6 @@ text.la.lap{font-weight:800}
 
 /* the live map goes on beyond the zone: no fade at the edges of its box (the territory map ended there) */
 #gE{display:none}
-/* the welcome window's steps, and the choice of order */
-#kcW section{display:grid;gap:12px}
-#kcW section[hidden]{display:none}
-#kcW .kwstep{font:700 12px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:var(--hi)}
 :is(#kcW,#kcZ) .kword{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
 :is(#kcW,#kcZ) .kword legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :is(#kcW,#kcZ) label.kwo{display:flex;flex-wrap:nowrap;margin:0;min-height:0;font-weight:400;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--fill);cursor:pointer}
@@ -65,9 +55,6 @@ text.la.lap{font-weight:800}
 .kzlk>span{flex:1 1 200px}.kzlk b{font-weight:600}.kzlki{width:20px;height:20px;flex:none;color:var(--y)}
 .kzlk button{min-height:40px;padding:6px 14px}
 #kcW select:disabled,#kcZ select:disabled,#kcD select:disabled{opacity:.45}
-/* the zone window: its parts as stacked groups */
-#kcZ form{display:grid;gap:12px}#kcZ #kzS,#kcZ #kzO{display:grid;gap:10px}
-
 /* the opening: a blue cover from the first paint, animated by kc.js (OUKsp), never longer than 7 s even if the script fails */
 #oukSp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;display:block;background:none;touch-action:none;animation:oukSpOff 0s 7s forwards}
 @keyframes oukSpOff{to{visibility:hidden;pointer-events:none}}
@@ -84,13 +71,41 @@ text.la.lap{font-weight:800}
 #kcNu .act{display:grid;grid-template-columns:1fr;justify-content:stretch;gap:8px}#kcNu .act button{width:100%}
 @media (prefers-reduced-motion:no-preference){#kcNu[open]{animation:nuIn .35s cubic-bezier(.2,1.2,.4,1) both}@keyframes nuIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}}
 
-/* the zone window's map (kc.js, zp*): stays at the top while the settings scroll under it */
-.kzMap{position:sticky;top:-18px;z-index:3;margin:2px -6px 4px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff}
-.kzMap canvas{display:block;width:100%;height:230px}
-#kcW .kzMap{position:relative;top:0}#kcW .kzMap canvas{height:clamp(140px,24dvh,200px)}
-.kzMs{margin:0!important;padding:6px 12px 8px;font-size:13px;color:var(--mut);min-height:1.3em}
-.kzR{border-left:4px solid var(--c);padding-left:10px;border-radius:4px}
-.kzH{display:flex;align-items:center;gap:8px;min-width:0}
-.kzSw{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 2px var(--c)}
-.kzR[data-m="180"] .kzSw{background:repeating-linear-gradient(45deg,var(--c) 0 3px,transparent 3px 6px)}
-.kzN{margin-left:auto;font-weight:800;font-size:14px;white-space:nowrap}.kzN.lk{color:var(--c)}
+/* choosing one's zone (kc.js, zScreen): the map fills the top, a white sheet below, one yellow button always in sight */
+html.kw #app{visibility:hidden}
+dialog.zw{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--sea,#2aa7c9);box-shadow:none;overflow:hidden;animation:none}
+dialog.zw[open]{display:flex;flex-direction:column}dialog.zw::backdrop{background:#2aa7c9}
+.zwM{position:relative;flex:1 1 0;min-height:0;margin-bottom:-26px}.zwM canvas{position:absolute;left:0;top:0;width:100%;height:100vh;height:100dvh;display:block}
+.zwH{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+#kzX{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:14px;background:var(--deep,#14637a);color:#fff;display:grid;place-items:center;box-shadow:none}
+.zwH h1{margin:0;font:400 28px/1 var(--hd);color:#fff;text-shadow:var(--ol)}
+.zwL{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font-size:46px;color:#fff}.zwL .lg{font-size:46px;color:#fff;text-shadow:0 4px 0 #14637a}
+.kzMs{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);margin:0!important;padding:6px 16px 8px;border-radius:18px;background:var(--deep,#14637a);color:#fff;font:400 16px/1.1 var(--hd);white-space:nowrap}.kzMs:empty{display:none}
+.zwS{position:relative;flex:0 1 auto;max-height:74dvh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:20px 16px 0;border-radius:26px 26px 0 0;background:#fff;color:#17323e;box-shadow:0 -5px 0 rgba(20,99,122,.35);width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;scrollbar-width:none}
+.zwS[data-st=ask]{min-height:min(330px,60dvh);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.zwS>*{flex:none;margin:0}.zwS h2{font:400 32px/1.05 var(--hd);text-align:center;color:#17323e}
+.zwQ{display:flex;align-items:center;gap:10px;height:64px;padding:0 16px;border-radius:20px;background:#e6f4f8;box-shadow:inset 0 0 0 3px #a9d3df}.zwQ:focus-within{box-shadow:inset 0 0 0 4px #ffc21a}
+#kzQ{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:#17323e;font:400 24px var(--hd)}#kzQ::placeholder{color:#7b9aa6}
+dialog.zw .kzl{display:grid;gap:8px}dialog.zw .kzl:empty{display:none}
+dialog.zw .kzl button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:4px 16px 8px;border:0;border-radius:16px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:#17323e;text-align:left}
+.kzl b{font:400 19px/1.15 var(--hd)}.kzl small{font-weight:800;color:#4c6976}
+#kcW .zwA,#kcZ .zwA{align-self:center;min-height:44px;padding:4px 16px;border:0;background:none;box-shadow:none;color:#14637a;font:800 16px var(--bd)}.zwS[data-st=ask] .zwA{margin-top:auto}
+#kzAll::after{content:'';display:inline-block;width:8px;height:8px;margin:0 0 3px 9px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}#kzAll[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-2px}
+dialog.zw .zwT{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:0;border:0;background:none;box-shadow:none;color:#17323e;text-align:left}
+.zwT b{flex:1;min-width:0;font:400 25px/1.1 var(--hd);overflow-wrap:anywhere}.zwT span{flex:none;padding:8px 14px 11px;border-radius:14px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:#14637a;font:400 16px/1 var(--hd)}
+.zwC{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+dialog.zw .zwC button{position:relative;display:grid;justify-items:center;align-content:start;gap:1px;min-width:0;min-height:0;padding:9px 4px 13px;border:0;border-radius:20px;background:#2aa7c9;box-shadow:inset 0 -6px 0 #1b86a4;color:#fff;text-align:center}
+.zwC svg{width:78%;height:auto;margin-bottom:2px}.zwC b{font:400 25px/1 var(--hd)}.zwC small{font:800 13px/1.2 var(--bd)}.zwC em{min-height:16px;font:800 12.5px/16px var(--bd);opacity:.95;white-space:nowrap}
+dialog.zw .zwC button[aria-pressed=true]{background:#14637a;box-shadow:inset 0 0 0 4px #ffc21a,0 4px 0 #e28a00}
+.zwC button.lk{background:#9db9c3!important;box-shadow:inset 0 -6px 0 #7d9ca8!important}
+#kzLk:empty{display:none}
+#kzMore{display:grid;gap:10px;padding-bottom:6px}#kzMore[hidden]{display:none}#kzMore h3{margin:12px 0 0;font:400 21px var(--hd);color:#17323e}
+#kzMore button{min-height:50px;padding:4px 14px 9px;border:0;border-radius:16px;background:#d9eef4;box-shadow:inset 0 -5px 0 #a9d3df;color:#14637a;font:400 17px var(--hd)}
+.kzH{display:flex;align-items:center;gap:8px}.kzN{margin-left:auto;font-weight:800;color:#14637a}
+.zwB{position:sticky;bottom:0;z-index:2;padding:8px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 12px)}
+dialog.zw .zwG{position:relative;overflow:hidden;width:100%;min-height:70px;padding:0 12px 7px;border:0;border-radius:20px;background:#ffc21a;box-shadow:inset 0 -8px 0 #e28a00,inset 0 3px 0 #ffe27a;color:#5a2a00;font:400 27px/1 var(--hd);opacity:1}
+.zwG i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.42);transition:width .5s}.zwG span{position:relative}
+#kzMsg.bad{margin:0 0 8px;color:#c4231c;font-weight:800;text-align:center}
+@media(max-height:640px){.zwS{gap:8px;padding-top:14px}.zwC svg{width:56%}.zwC b{font-size:21px}dialog.zw .zwG{min-height:58px;font-size:23px}.zwL,.zwL .lg{font-size:36px}.zwS h2{font-size:27px}}
+@media(max-width:345px){.zwC{gap:7px}.zwC small{font-size:11.5px}.zwC em{font-size:11px}.zwT b{font-size:21px}}
+@media(max-height:430px){.kzMs{display:none}.zwC button svg{width:34%}}

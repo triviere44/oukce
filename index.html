@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BMiNKNsa8R+gTvQ37SNwY6rtHKFhmJIeRqkRQSHj/k4=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-s7WytZIm70bY0A0pViwvZuLEdt0LVdpYddLutlldcB0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YDes6/gR+ATL+XTeVJPkcVyFoDehEGFOSkEFLtTygaE=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-x3GYTpYtc6VpvIGvAgAfWgIp8GCpbrWNT33uZFlDTYg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='a396b1bacd'</script>
+<script>window.KC_V='50db61947e'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1065,6 +1065,70 @@ html,dialog,dialog:modal{-webkit-user-select:none;user-select:none;-webkit-touch
 /* one finger scrolls, two fingers do nothing outside the map; fields of 16 px at least, or an iPhone zooms on them */
 html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:max(16px,1em)}
 #bkCode{font-size:16px!important}
+/* modes: the names say enough; what comes in the middle of the screen stays on one line */
+.hp .modes button small,.hp .modes button b+span{display:none}#pop{white-space:nowrap}
+/* ---------- the profile: a hero on the sea, objects on white cards, next to no text ---------- */
+#scr .scr-h .chip{margin-left:auto}
+.prc{display:inline-flex;align-items:center;gap:6px}.prc b{font-weight:400}.prc.no{opacity:.6}
+.rr small{display:flex;align-items:center;gap:2px;font:400 13px/1 var(--hd)}#scr .rr{flex-direction:column;gap:3px}
+.pfH{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;padding:4px 0 2px}
+#scr .pfav{position:relative;width:144px;height:144px;min-height:0;padding:0;border:6px solid #fff;border-radius:50%;background:none;box-shadow:0 6px 0 var(--deep);display:block;overflow:visible}
+.pfav>span{position:absolute;display:grid;place-items:center;border:4px solid #fff;border-radius:50%}
+.pfav .pfL{left:-12px;bottom:-6px;min-width:52px;height:52px;border-radius:26px;background:#ffb000;color:#5a2a00;font:400 25px/1 var(--hd);box-shadow:0 4px 0 #c97a00}
+.pfav .pfT{right:-10px;bottom:-4px;width:46px;height:46px;background:var(--deep);color:#fff}
+#scr .pfH #nmF{margin:6px 0 0;width:min(100%,320px)}#scr .pfH #nmI{width:100%;border:0;background:none;text-align:center;color:#fff;font:400 32px/1.1 var(--hd);text-shadow:0 3px 0 var(--deep);padding:0;height:42px;min-height:0;box-shadow:none}#scr .pfH #nmI::placeholder{color:rgba(255,255,255,.75)}
+.pfX{position:relative;width:min(100%,340px)}.pfX .pbar{height:26px;border-radius:13px;background:var(--deep);box-shadow:inset 0 3px 0 rgba(0,0,0,.18)}.pfX .pbar i{border-radius:13px;box-shadow:inset 0 -6px 0 #e28a00,inset 0 3px 0 #ffe27a}
+.pfX>b{position:absolute;inset:0;display:grid;place-items:center;font:400 15px/1 var(--hd);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tls>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 12px;border-radius:20px;background:#fff;box-shadow:var(--lip);color:#17323e}
+.tls svg{height:34px}.tls b{font:400 27px/1 var(--hd)}.tls span{font:800 13.5px/1 var(--bd);color:#4c6976}
+#scr .pcard.zc{display:flex;align-items:center;gap:12px;padding:12px 14px}.znI{flex:none}#scr .pcard.zc>div{flex:1;min-width:0}#scr .pcard.zc>div b{display:block;font:400 21px/1.1 var(--hd);overflow-wrap:anywhere}
+.srH{position:relative;display:flex;flex-direction:column;align-items:center;color:#fff;padding-top:2px}
+.fire{display:block;overflow:visible}.fire .f0{fill:#ff5a26;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke}.fire .f1{fill:#ff9d1c}.fire .f2{fill:#ffe15a}.fire.off .f0{fill:#8fb7c5}.fire.off .f1{fill:#b4d1db}.fire.off .f2{fill:#d9eaf0}
+.srH .fire{filter:drop-shadow(0 6px 0 var(--deep))}.srH>b{margin-top:-62px;position:relative;font:400 88px/1 var(--hd);text-shadow:0 5px 0 var(--deep),0 0 0 #fff;-webkit-text-stroke:0;paint-order:stroke}
+.srH>span{margin-top:-2px;font:400 26px/1 var(--hd);text-shadow:0 3px 0 var(--deep)}.srH>em{position:absolute;right:2px;top:6px;display:flex;align-items:center;gap:6px;padding:8px 12px 9px;border-radius:16px;background:var(--deep);font:400 15px/1 var(--hd)}
+@keyframes fl{0%,100%{transform:scale(1,1)}30%{transform:scale(.96,1.05) skewX(1.5deg)}65%{transform:scale(1.03,.97) skewX(-1.5deg)}}
+@media(prefers-reduced-motion:no-preference){:root[data-ani="1"] .srH .fire:not(.off) path{animation:fl 1.5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}:root[data-ani="1"] .srH .fire .f1{animation-delay:-.4s}:root[data-ani="1"] .srH .fire .f2{animation-delay:-.8s}}
+#scr .pcard.wkd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px 10px 14px}.wkd>div{display:grid;justify-items:center;gap:6px}.wkd span{font:400 16px/1 var(--hd);color:#6f8a96}.wkd i{display:grid;place-items:center;width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;background:#dcebf0}
+.wkd .on i{background:#ff7a1f;box-shadow:inset 0 -4px 0 #d95200}.wkd .fz i{background:#5cc4f2;box-shadow:inset 0 -4px 0 #2d97c9}.wkd .ft i{background:#eef5f7}.wkd .td i{outline:4px solid #ffc21a;outline-offset:1px}.wkd .td span{color:#17323e}
+#scr .pcard.shp{display:flex;align-items:center;gap:13px;padding:13px 14px 15px}.shp>div{flex:1;min-width:0}.shp>div>b{display:block;font:400 21px/1.1 var(--hd);color:#17323e}.ics{display:flex;gap:7px}.shp .mb{display:flex;align-items:center;gap:10px;margin-top:8px}.shp .mb .pbar{flex:1;height:16px;border-radius:8px}.shp .mb span{font:400 17px/1 var(--hd);color:#17323e;white-space:nowrap}
+.ice{display:block}.ice .i0{fill:#2d97c9}.ice .i1{fill:#7fd4f7}.ice .i2{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round}.ice .i3{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.ice.no .i0{fill:none}.ice.no .i1{fill:#eef5f7;stroke:#a9c8d3;stroke-width:4;stroke-dasharray:9 8}.ice.no .i3{stroke:#c3d9e1}
+#scr .shp .buy{flex:none;min-height:56px;padding:0 18px 7px;border:0;border-radius:18px;background:#ffc21a;box-shadow:inset 0 -7px 0 #e28a00,inset 0 3px 0 #ffe27a;color:#5a2a00;font:400 23px/1 var(--hd)}
+#scr .shp .buy .prc.no{opacity:1}#scr .shp .buy:has(.no){background:#d3e0e5;box-shadow:inset 0 -7px 0 #b0c5cd;color:#5c7681}
+.okb.big{width:44px;height:44px}
+#scr .pcard.mds{padding:14px 12px 16px}.mds h3{margin:0 0 10px 4px;font:400 21px/1 var(--hd);color:#17323e}.mds>div{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}.mds>div>div{display:grid;justify-items:center;gap:6px}.mds span{font:400 16px/1.1 var(--hd);color:#17323e}.mds .no span{color:#6f8a96}
+.med{display:block;width:min(92px,100%);height:auto}.med text{font:400 21px var(--hd);fill:#fff}.med .m0{fill:#c45800}.med .m1{fill:#ffb000}.med .m2{fill:#ff6a1f}.med .m3{fill:#ffd84a}.med.mon .m0{fill:#8f141d}.med.mon .m1{fill:#ffc21a}.med.mon .m2{fill:#e3343c}.med .m4{fill:none;stroke:#ffb000;stroke-width:9;stroke-linejoin:round}.med .m5{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.med.mon text{font-size:17px}
+.med.no .m0,.med.mon.no .m0{fill:#a9c0c9}.med.no .m1,.med.mon.no .m1{fill:#d3e0e5}.med.no .m2,.med.mon.no .m2{fill:#eef4f6}.med.no .m3{fill:#c3d4db}.med.no text{fill:#6f8a96}.med.no .m5{stroke:#a9c0c9}
+@media(max-height:700px){#scr .pfav{width:104px;height:104px}#scr .pfav>svg{width:92px;height:92px}.srH .fire{width:104px;height:121px}.srH>b{font-size:66px;margin-top:-50px}#scr .pfH #nmI{font-size:26px;height:34px}.pfH{gap:4px}.tls>div{padding:8px 4px 9px}#scr .pcard.shp{padding:9px 12px 11px}.ice{width:46px;height:46px}.shp .bagIc{width:52px;height:52px}}
+@media(max-width:345px){.shp>div>b,#scr .pcard.zc>div b{font-size:18px}.ice{width:42px;height:42px}}
+/* the windows are pages of the game: the sea, a white title, white cards, one yellow button at the foot */
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:var(--sea);overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)[open]{display:block}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form{box-sizing:border-box;display:flex;flex-direction:column;gap:13px;min-height:100%;max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 0}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form>h2{font:400 31px/1.1 var(--hd);color:#fff;text-shadow:0 3px 0 var(--deep);margin:0 0 2px;text-align:center}
+:is(#setD,#cfgD) fieldset,#kcD .cd,.stC,#pkD .pkl,#lgTxt,#bkD textarea{border:0;border-radius:22px;background:#fff;box-shadow:var(--lip);padding:14px 16px 16px;margin:0;min-width:0}
+:is(#setD,#cfgD) legend{float:left;width:100%;padding:0;margin:0 0 6px;font:400 22px/1.1 var(--hd);color:#17323e}:is(#setD,#cfgD) legend+*{clear:both}
+#setD label{font-weight:800;font-size:16.5px}#setD label:has(input[type=checkbox]){min-height:48px;border-top:2px solid #eaf3f6}#setD legend+label,#setD #qtOpts label:first-child,#setD legend+div>label:first-child{border-top:0}
+#setD input[type=checkbox]{width:54px;height:32px;border-radius:16px}#setD input[type=checkbox]::after{width:26px;height:26px}#setD input[type=checkbox]:checked::after{transform:translateX(22px)}
+#setD .sgl{display:block;margin:0 0 6px}#setD select{width:100%;height:52px;padding:0 14px;border:0;border-radius:16px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:var(--deep);font:400 18px var(--hd)}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD) form>.act:last-child:not(#endAct){position:sticky;bottom:0;margin:auto -14px 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(42,167,201,0),var(--sea) 16px)}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD) .act button.go{min-height:62px;font-size:23px}
+:is(#setD,#kcD,#bkD,#cfgD,#pkD,#lgD) form>.sub{color:#fff;text-align:center;font-weight:800}#setD form>.sub:empty{display:none}#setD form>.sub>button{box-shadow:inset 0 -5px 0 #a9d3df,var(--lip)!important}#setD #resetP{color:#fff!important;text-decoration:underline;text-underline-offset:3px}
+#kcD .cd{display:grid;gap:10px}#kcD .cd[hidden]{display:none}#kcD .cd h3{font:400 22px/1.1 var(--hd);margin:0}#kcD .kcsrc{font-size:12.5px;opacity:1}#kcAccS .kcf{font-weight:800}
+.stH{position:relative;width:176px;margin:0 auto 6px}.stH circle{fill:none;stroke:var(--deep);stroke-width:14}.stH .v{stroke:#ffc21a;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.stH>b{position:absolute;inset:0;display:grid;place-items:center;font:400 42px/1 var(--hd);color:#fff;text-shadow:0 3px 0 var(--deep)}
+.stN{display:flex;justify-content:center;gap:26px;color:#fff;font:800 15px/1.2 var(--bd);margin-bottom:12px}.stN span{display:grid;justify-items:center}.stN b{font:400 27px/1.1 var(--hd)}
+.stC+.stC{margin-top:13px}#stTxt .stC h3{margin:0 0 10px;font-size:22px}.stq{display:flex;align-items:center;gap:12px;padding:9px 0}.stq+.stq{border-top:2px solid #eaf3f6}.stq .pic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#fff;font:400 18px/1 var(--hd)}.stq>div{flex:1;min-width:0}.stq div b{font:400 17.5px/1.1 var(--hd)}.stq em{width:54px;text-align:right;font:400 18px/1 var(--hd)}.stq .lb{height:12px;border-radius:6px;background:#dcebf0;overflow:hidden;margin-top:6px}.stq .lb i{display:block;height:100%;border-radius:6px;background:#3f9c30}
+#stTxt .hard{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 14px}#stTxt .hard button{min-height:42px;padding:2px 14px 7px;border:0;border-radius:14px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:#17323e;text-decoration:none;font:400 16.5px/1 var(--hd)}#stRev{width:100%;min-height:54px}
+/* the routes: a medal with its level, the bar, two buttons */
+.lv.nv{display:grid;grid-template-columns:52px 1fr;gap:4px 13px;align-items:center}.lv.nv .nb{grid-row:1/3;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#ffb000;box-shadow:inset 0 -5px 0 #e28a00;color:#5a2a00;font:400 27px/1 var(--hd)}.lv.nv .lt b{font-size:20px}.lv.nv .lb{height:14px;border-radius:7px;margin:2px 0}.lv.nv .row{grid-column:1/3;display:flex;gap:9px;margin-top:9px}
+#home .lv .row button{flex:1 1 auto;min-height:44px;padding:2px 12px 8px;border:0;border-radius:14px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:var(--deep);font:400 16px/1.1 var(--hd)}
+#pkD .pkl{max-height:none}#pkD .pkl div{border:0;border-radius:0;padding:10px 0}#pkD .pkl div+div{border-top:2px solid #eaf3f6}#pkD .pkl b{font:400 18px/1.15 var(--hd)}#pkD .pkl button{min-height:44px;padding:2px 14px 8px;border:0;border-radius:14px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:var(--deep);font:400 16px/1 var(--hd)}#pkD .st{color:#ffb000;font-size:18px}
+@media(pointer:coarse){dialog input[type=checkbox]:focus-visible{outline:0}}
+@media(max-width:345px){#home .lv .row{gap:7px}#home .lv .row button{flex:1 1 0;padding:2px 4px 8px;font-size:14px}}
+/* the end of a manche: what was won, on tiles */
+.etl{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-width:none;width:100%}.etl>div{min-width:0}.etl .xpn{color:inherit;text-shadow:none;font-size:27px}.etl .up{background:#ffc21a;box-shadow:inset 0 -6px 0 #e28a00,var(--lip);color:#5a2a00}.etl .up svg{stroke:#fff}.etl .up span{color:#5a2a00}
+#endD.in .etl>div{animation:endin .4s .14s cubic-bezier(.2,1.2,.4,1) both}#endD.in .etl>div:nth-child(2){animation-delay:.24s}#endD.in .etl>div:nth-child(3){animation-delay:.34s}#endD.in .etl>div:nth-child(4){animation-delay:.44s}
+#endD .enotes p{color:#fff;text-shadow:0 2px 0 var(--deep)}#endD .eline{color:#fff;font-weight:800;text-align:center}#endD .eline.miss{text-align:left}
+@media(max-width:345px){.etl b,.etl .xpn{font-size:22px}}
 </style>
 </head>
 <body>
@@ -1090,28 +1154,26 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 </div>
 <dialog id="setD"><form method="dialog">
 <h2>Réglages</h2>
-<fieldset><legend>Questions</legend>
-<label>Réponse sur la carte <select name="quick"><option value="0">précise · 3 essais</option><option value="1">rapide · 1 toucher, noté à la distance</option></select></label></fieldset>
-<fieldset><legend>Types de questions</legend><div id="qtOpts"></div>
-<p class="sub" style="margin:4px 0 2px">« Temps de trajet » et « département » sont des questions bonus : elles ne déplacent pas les dates de révision.</p></fieldset>
-<fieldset><legend>Mes lieux</legend><div id="plList"></div>
-<div class="row" style="margin:6px 0 2px"><button type="button" id="plAdd">Ajouter un lieu</button></div>
-<p class="sub" style="margin:4px 0 2px">Coche jusqu'à 2 lieux : les fiches donnent le temps de trajet depuis chacun. Pour un lieu ajouté, le temps est estimé à quelques minutes près (signe ≈).</p></fieldset>
-<fieldset><legend>Carte</legend>
-<label><input type="checkbox" name="refs"> Nommer les villes repères pendant les questions</label>
-<label><input type="checkbox" name="pins"> Afficher mes lieux sur la carte</label>
-<label hidden><input type="checkbox" name="ch"> Montrer mes chantiers (carte, légende et fiches)</label>
-<label><input type="checkbox" name="lim"> Afficher les limites des communes</label>
-<div id="layerOpts"></div><p class="sub" id="mapKeep" style="margin:6px 0 0"></p></fieldset>
-<fieldset><legend>Confort</legend>
+<fieldset><legend>Ambiance</legend>
+<label><input type="checkbox" name="mus"> Musique</label>
 <label><input type="checkbox" name="snd"> Sons</label>
 <label><input type="checkbox" name="vib"> Vibrations</label>
 <label><input type="checkbox" name="ani"> Animations</label>
-<label id="remL" hidden><input type="checkbox" name="rem"> Rappel quotidien à 20 h 30 si aucune manche n'est jouée</label></fieldset>
-<p class="sub" style="margin:0">Fonds de carte : © IGN (relief, routes et rivières de la BD CARTO). Bourgs : © les contributeurs d'OpenStreetMap.</p>
+<label id="remL" hidden><input type="checkbox" name="rem"> Rappel à 20 h 30</label></fieldset>
+<fieldset><legend>Questions</legend><label class="sgl"><select name="quick" aria-label="Réponse sur la carte"><option value="0">Précis · 3 essais</option><option value="1">Rapide · 1 essai</option></select></label><div id="qtOpts"></div>
+</fieldset>
+<fieldset><legend>Mes lieux</legend><div id="plList"></div>
+<div class="row" style="margin:6px 0 2px"><button type="button" id="plAdd">Ajouter un lieu</button></div>
+</fieldset>
+<fieldset><legend>Carte</legend>
+<label><input type="checkbox" name="refs"> Villes repères</label>
+<label><input type="checkbox" name="pins"> Mes lieux</label>
+<label hidden><input type="checkbox" name="ch"> Montrer mes chantiers (carte, légende et fiches)</label>
+<label><input type="checkbox" name="lim"> Limites des communes</label>
+<div id="layerOpts"></div><p class="sub" id="mapKeep" style="margin:6px 0 0"></p></fieldset>
 <p class="sub" id="syncNote" style="margin:0"></p>
 <p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcZoneS">Ma zone de jeu</button><button type="button" id="kcAcc">Compte et sauvegarde</button><a class="sub" id="kcPriv" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
-<p class="sub" style="margin:0">Effacer les communes apprises remet la carte à zéro. Les XP, les pièces, la série et les badges sont gardés.<button type="button" id="resetP">Effacer mes communes apprises</button></p>
+<p class="sub" style="margin:0"><button type="button" id="resetP">Effacer mes communes apprises</button></p>
 <div class="act"><button class="go" value="ok">Fermer</button></div>
 </form></dialog>
 <dialog id="bkD"><form method="dialog"><h2>Sauvegarde de ma progression</h2>
@@ -1119,7 +1181,7 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 <textarea id="bkCode" readonly rows="5" aria-label="Code de ta progression"></textarea><p class="sub" id="bkMsg" role="status" style="margin:0"></p>
 <div class="act"><button type="button" id="bkCopy">Copier le code</button><button class="go" value="x">Fermer</button></div></form></dialog>
 <dialog id="cfgD"><form method="dialog" id="cfgF">
-<h2>Sélection pour le jeu libre</h2>
+<h2>Mes communes</h2>
 <fieldset><legend>Territoire</legend>
 <label><input type="radio" name="ter" value="0" checked> Les deux</label><label><input type="radio" name="ter" value="1"> 1er territoire</label><label><input type="radio" name="ter" value="2"> 2nd territoire</label></fieldset>
 <fieldset><legend>Départements</legend><div id="depBox"></div></fieldset>
@@ -1160,9 +1222,9 @@ const NEWPER={5:4,10:8,15:12,20:16},REVCAP={5:25,10:45,15:70,20:95},ZKM=[0,260,1
 
 /* ---------- saved state ---------- */
 const LS='tplParcours1',LSS='tplSess1',LSC='tplQuizCfg';
-const SET0={min:10,write:1,auto:1,adv:3000,refs:1,pins:1,ch:1,lay:{},ts:0,quick:0,snd:1,vib:1,ani:1,rem:1,qt:{}};
+const SET0={min:10,write:1,auto:1,adv:3000,refs:1,pins:1,ch:1,lay:{},ts:0,quick:0,mus:0,snd:1,vib:1,ani:1,rem:1,qt:{}};
 /* kinds of questions; « find » (touch the place) is always there, the others can be switched off in the settings */
-const QT=[['find','Toucher l\'endroit sur la carte'],['mcq','Quelle commune ? (un point, quatre noms)'],['phone','Au téléphone : « J\'habite à… »'],['phoneRev','Au téléphone : « C\'est entre… »'],['write','Écrire le nom'],['time','Combien de minutes de trajet'],['dept','Quel département'],['duel','Duels entre communes confondues']];
+const QT=[['find','Toucher la carte'],['mcq','Quelle commune ?'],['phone','« J’habite à… »'],['phoneRev','« C’est entre… »'],['write','Écrire le nom'],['time','Temps de trajet'],['dept','Quel département ?'],['duel','Duels']];
 const qtOn=t=>t==='find'||(t==='write'?!!P.set.write:(P.set.qt||{})[t]!==0);
 const advMs=()=>0,chOn=()=>P.set.ch!==0;
 let P={v:1,cards:{},conf:{},notes:{},days:{},set:{...SET0},resetAt:0,ty:{},tyT:{},best:{}};
@@ -1525,7 +1587,7 @@ function near(i,k){const c=C[i];return C.map((d,j)=>[j,(d.x-c.x)**2+(d.y-c.y)**2
 function distractors(i,n,grp){const c=C[i],seen=new Set([i]),out=[],push=j=>{if(out.length<n&&!seen.has(j)&&C[j].n!==c.n){seen.add(j);out.push(j)}};
  if(grp)shuffle(grp.slice()).forEach(push);confOf(i).forEach(push);shuffle(c.nb.slice()).forEach(push);if(out.length<n)near(i,14).forEach(push);return out}
 function setup(i,o){PZ.pin(-1);olx=[];outTg=false;nameAll=false;noDn=!!o.noDn;tapPts=[];tapTo=null;bmFor('');mapMode=o.mode||'plain';marks=new Map(sessMarks);forced=new Set();forcedA=new Set();refL=Math.min(C[i].L,4);hideLab=new Set(o.hide||[i]);focus=o.focus||null;showAll=false;for(const[k,v]of o.marks||[])marks.set(k,v);paint()}
-const qHead=(it,d)=>it.label||d?'<div class="k">'+esc(it.label||d)+'</div>':'';
+const qHead=it=>it.ph==='known'?'<div class="k">Un seul essai</div>':'';
 
 /* ---------- exercises ---------- */
 const fmtKm=d=>d<10?(Math.round(d*10)/10).toString().replace('.',',')+' km':Math.round(d)+' km';
@@ -1639,7 +1701,7 @@ function snd(kind){if(!P.set.snd)return;try{AC=AC||new(window.AudioContext||wind
  for(const[f,d,l]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='ko'?'sine':'triangle';o.frequency.value=f*up;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(vol,t+d+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+l+.03)}}catch(e){}}
 const vib=p=>{if(!P.set.vib)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 let popT=0;function pop(txt){if(!P.set.ani||reduce)return;const e=$('#pop');e.textContent=txt;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>e.hidden=true,1600)}
-function feedback(out,st){if(out.first){const m=st.combo>0&&st.combo%5===0;snd(m?'combo':'ok');vib(m?[20,40,20,40,40]:18);if(m)pop(sess&&sess.px&&sess.px.cmNew?'Série de 5 : XP ×1,5':'Série de '+st.combo+' !')}else if(out.ok){snd('near');vib(18)}else{snd('ko');vib([45,70,45])}}
+function feedback(out,st){if(out.first){const m=st.combo>0&&st.combo%5===0;snd(m?'combo':'ok');vib(m?[20,40,20,40,40]:18);if(m)pop(sess&&sess.px&&sess.px.cmNew?'Série de 5 ! ×1,5':'Série de '+st.combo+' !')}else if(out.ok){snd('near');vib(18)}else{snd('ko');vib([45,70,45])}}
 
 /* ---------- result banner ---------- */
 let resT=0,resHold=null;
@@ -1663,8 +1725,12 @@ let sess=null;
 const insertAt=(k,item)=>sess.queue.splice(Math.min(k,sess.queue.length),0,item);
 /* comes back n questions later, never sooner, even if the manche ends in between */
 const BACK=3,later=(n,item)=>{item.w=n;insertAt(n,item)};
-function loadSess(){try{const s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&s.day===today()&&Array.isArray(s.queue))return s;if(s)localStorage.removeItem(LSS)}catch(e){}return null}
-function saveSess(){if(sess&&sess.kind==='day')try{localStorage.setItem(LSS,JSON.stringify({kind:'day',day:sess.day,queue:sess.queue,done:sess.done,st:sess.st,learn:sess.learn,duels:sess.duels}))}catch(e){}}
+function loadSess(){try{const s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&s.day===today()&&Array.isArray(s.queue))return sessTo(s);if(s)localStorage.removeItem(LSS)}catch(e){}return null}
+const sessCc=()=>{const m={},a=i=>{if(C[i])m[i]=C[i].c};for(const q of sess.queue){if(q.i!=null)a(q.i);if(q.o!=null)a(q.o);(q.grp||[]).forEach(a)}for(const k in sess.learn)a(k);return m};
+function sessTo(s){const cc=s.cc;if(!cc||!C.length||Object.keys(cc).every(i=>C[i]&&C[i].c===cc[i]))return s;const to=i=>cc[i]==null?null:IDX[cc[i]]==null?null:IDX[cc[i]],l={},n={};
+ const q=s.queue.map(q=>{const r={...q};for(const k of['i','o'])if(q[k]!=null&&(r[k]=to(q[k]))==null)return null;if(q.grp){r.grp=q.grp.map(to).filter(i=>i!=null);if(!r.grp.length)return null;if(q.ty!=='disc'&&r.grp.length<Math.min(3,q.grp.length))r.grp=padGroup(r.grp);r.grp.pk=q.grp.pk}return r}).filter(Boolean);
+ for(const k in s.learn||{}){const i=to(k);if(i!=null)l[i]=s.learn[k]}for(const k in cc)if(to(k)!=null)n[to(k)]=cc[k];return{...s,queue:q,learn:l,cc:n,st:{...s.st,miss:[]}}}
+function saveSess(){if(sess&&sess.kind==='day')try{localStorage.setItem(LSS,JSON.stringify({kind:'day',day:sess.day,cc:sessCc(),queue:sess.queue,done:sess.done,st:sess.st,learn:sess.learn,duels:sess.duels}))}catch(e){}}
 const clearSess=()=>{try{localStorage.removeItem(LSS)}catch(e){}};
 function startSession(s){snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;PZ.boostGo(nextItem)}
 function updBar(){if(sess.cap)return PZ.bar();const tot=sess.done+sess.queue.length+1;$('#pbi').style.width=(sess.done/tot*100).toFixed(1)+'%';$('#pcnt').textContent=(sess.done+1)+' / '+tot;$('#combo').textContent=sess.st.combo>=3?'Série de '+sess.st.combo:''}
@@ -1703,7 +1769,7 @@ function learnItems(g,rest){const sh=()=>shuffle(g.slice()),a=[{ty:'disc',grp:g,
  if(qtOn('mcq'))a.push(...sh().map(i=>({i,ty:'mcq',ph:'new',step:1,grp:pg,label:'Nouvelle commune'})));
  a.push(...sh().map(i=>({i,ty:'find',scope:'packet',ph:'new',step:2,grp:pg,label:'Nouvelle commune'})));
  a.push(...rest.splice(0,Math.ceil(rest.length/2)));
- if(qtOn('phone'))a.push(...sh().map(i=>({i,ty:'phone',ph:'new',step:3,grp:g,label:'Nouvelle commune · au téléphone'})));
+ if(qtOn('phone')&&!PZ.first())a.push(...sh().map(i=>({i,ty:'phone',ph:'new',step:3,grp:g,label:'Nouvelle commune · au téléphone'})));
  a.push(...rest.splice(0,rest.length));
  a.push(...sh().map(i=>({i,ty:'find',scope:'zone',ph:'new',step:4,grp:g,label:'Dernière vérification'})));return a}
 function duelItems(m){if(!qtOn('duel'))return[];const out=[],old=Math.round(now()/6e4)-21*1440;for(const k of Object.keys(P.conf).sort((a,b)=>P.conf[b][1]-P.conf[a][1])){if(P.conf[k][1]<old&&P.conf[k][0]>0){P.conf[k][0]=0;continue}if(out.length>=m)break;if(P.conf[k][0]>0){const[a,b]=k.split('_').map(x=>IDX[x]);if(a!=null&&b!=null&&getCard(a)&&getCard(b)){const sw=Math.random()<.5;out.push({i:sw?a:b,o:sw?b:a,ty:'duel',ph:'duel'})}}}return out}
@@ -1788,19 +1854,19 @@ function counts(){let learned=0,mastered=0;const per=[0,[0,0,0],[0,0,0],[0,0,0],
 function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?' · '+STN[mclass(i)]+' · souvenir '+Math.round(Rnow(i)*100)+' %':' · pas encore apprise'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>go(base,.03,true));PZ.leave()}
 function renderHome(){const k=counts(),p=plan();
  const fc=[...Array(7)].map((_,x)=>x?0:p.due.length);for(const c in P.cards){const x=P.cards[c][6]-p.d;if(x>0&&x<7)fc[x]++}const mx=Math.max(1,...fc),dn=['dim','lun','mar','mer','jeu','ven','sam'],wd=new Date(now()-4*36e5).getDay();
- const lv=[1,2,3,4,5].map(L=>{const[t,l,m]=k.per[L];return'<div class="lv"><div class="lt"><b>Niveau '+L+' · '+LV[L][0]+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="sub">'+LV[L][1]+'</div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-pk="'+L+'">Voir les paquets</button>'+(l<t?'<button data-test="'+L+'">Tester ce que je connais déjà</button>':'')+'</div></div>'}).join('');
+ const lv=[1,2,3,4,5].map(L=>{const[t,l,m]=k.per[L];return'<div class="lv nv"><i class="nb">'+(l>=t?ico('check',24,'#fff',3.4):L)+'</i><div class="lt"><b>'+LV[L][0]+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-pk="'+L+'">Voir les paquets</button>'+(l<t?'<button data-test="'+L+'">Je connais déjà</button>':'')+'</div></div>'}).join('');
  const agg=aggOn(),mp=activePlaces()[0],hubs=agg?HUBS.map((h,n)=>{let t=0,l=0,m=0;for(const q of h.pk)for(const i of PK[q].ids){t++;const c=getCard(i);if(c){l++;if(c.S>=SOLID)m++}}const cur=n===curHub();
   return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(h.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div>'+(mp&&mp.min(h.i)!=null?'<div class="sub">'+(mp.approx?'≈ ':'')+fmtT(mp.min(h.i))+' depuis '+esc(mp.n)+'</div>':'')+'<div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-hpk="'+n+'">Voir les paquets</button>'+(cur?'':'<button data-hub="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
  if(axeOn()){let a=curAxe(),n=0;while(n<AXES.length&&AXES[a].ids.every(i=>getCard(i))){a=(a+1)%AXES.length;n++}if(n&&n<AXES.length){P.set.axe=a;P.set.ts=now();rem.dirtyM=true;saveLocal();flushSoon()}}
  const axe=axeOn(),axs=axe?AXES.map((a,n)=>{let l=0,m=0;for(const i of a.ids){const c=getCard(i);if(c){l++;if(c.S>=SOLID)m++}}const t=a.ids.length,cur=n===curAxe();
   return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(a.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="sub">'+esc(a.sub)+' · '+a.km+' km dans le territoire</div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-apk="'+n+'">Voir les tronçons</button>'+(cur?'':'<button data-axe="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
- const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div><p class="sub" style="margin:0 0 8px">'+(ring?'Les nouvelles communes de tes manches viennent des plus proches de ta commune d\'abord, puis de plus en plus loin, toutes tailles mêlées.':axe?'Les nouvelles communes de tes manches suivent l\'axe en cours, tronçon après tronçon.':agg?'Les nouvelles communes de tes manches viennent de l\'agglomération en cours, de la plus proche de la ville à la plus lointaine.':'Les nouvelles communes de tes manches viennent des plus peuplées d\'abord.')+'</p>':'';
+ const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div>':'';
  const pool=filtered().length,hint=pKnown&&!PERSO.places.length?'<div class="hintP"><span>Temps de trajet : ajoute tes lieux (maison, travail…) pour les voir sur chaque fiche.</span><button id="addPl">Ajouter un lieu</button></div>':'';
  homeEl.innerHTML='<div class="hp" data-pg="play">'+PZ.homeTop(k)+'</div><div class="hp" data-pg="modes">'
  +'<div class="mdh"><h2>Modes de jeu</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+'</button></div><div class="modes">'+[['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°','Quel département ?','À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+(ICO[ic]?ico(ic,22,'currentColor',2.4):ic)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
  +PZ.modesFoot()+(G&&G.live?'':hint)+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(ring?KLringList():axe?axs:agg?hubs:lv)
- +'<h2>Révisions des 7 prochains jours</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
- +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques · progression par type de question</button></div></div></div>';
+ +'<h2>À réviser cette semaine</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
+ +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques</button></div></div></div>';
  {const it=k=>'<span><i style="background:var('+STV[k]+')"></i>'+STN[k]+'</span>';$('#legend').innerHTML='<div>'+STO.slice(0,4).map(it).join('')+'</div><div>'+STO.slice(4).map(it).join('')+'<span id="legCh" hidden><i class="chl"></i>chantier</span><button type="button" class="lq" aria-label="Que veulent dire ces couleurs ?">?</button></div>'}
  $('#hStat').textContent=PZ.hst(k);homeEl.insertAdjacentHTML('beforeend',PZ.nav());PZ.pg();PZ.hdr()}
 homeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1810,21 +1876,20 @@ homeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)ret
  if(b.dataset.apk)return openPackets(0,null,+b.dataset.apk);
  if(b.dataset.axe){P.set.axe=+b.dataset.axe;P.set.path='axe';P.set.ts=now();rem.dirtyM=true;dirty();return renderHome()}
  if(b.dataset.path||b.dataset.hub){if(b.dataset.hub)P.set.hub=+b.dataset.hub;P.set.path=b.dataset.hub?'agg':b.dataset.path;if(P.set.path==='axe'&&P.set.axe==null){const f=AXES.findIndex(a=>a.ids.some(i=>!getCard(i)));P.set.axe=Math.max(0,f)}if(P.set.path==='agg'&&!b.dataset.hub&&P.set.hub==null){const f=HUBS.findIndex(h=>h.pk.some(q=>PK[q].ids.some(i=>!getCard(i))));P.set.hub=Math.max(0,f)}P.set.ts=now();rem.dirtyM=true;dirty();renderHome()}});
+const QTI={find:['pin','#ff5a4d'],mcq:['?','#8a5cd6'],phone:['phone','#2f9d3f'],phoneRev:['phone','#2f9d3f'],write:['pencil','#1f87ad'],time:['clock','#e07a00'],dept:['n°','#ff5a4d'],duel:['users','#8a5cd6']};
 function openStats(){const d0=today(),agg={};for(const d in P.ty)if(+d>d0-30)for(const t in P.ty[d]){const a=agg[t]||(agg[t]=[0,0]),v=P.ty[d][t];a[0]+=v[0];a[1]+=v[1]}
- const types=QT.map(([t,l])=>{const a=agg[t]||[0,0],T=P.tyT[t]||[0,0],pc=a[0]?Math.round(a[1]/a[0]*100):0;
-  return'<div class="lv"><div class="lt"><b>'+esc(l)+'</b><span class="sub">'+(a[0]?pc+' %':qtOn(t)?'—':'désactivé')+'</span></div><div class="lb"><i class="m" style="width:'+pc+'%"></i></div><div class="sub">'+(a[0]?pl(a[0],'question')+' sur 30 jours, '+a[1]+' juste'+(a[1]>1?'s':'')+' du premier coup':'Pas encore de question sur 30 jours')+(T[0]?' · depuis le début : '+Math.round(T[1]/T[0]*100)+' % sur '+fmtN(T[0]):'')+'</div></div>'}).join('');
+ let tot=0,first=0;for(const d in P.days){tot+=P.days[d][0];first+=P.days[d][1]}const pct=tot?Math.round(first/tot*100):0;
+ const types=QT.filter(([t])=>agg[t]&&agg[t][0]).map(([t,l])=>{const a=agg[t],pc=Math.round(a[1]/a[0]*100),q=QTI[t];
+  return'<div class="stq"><i class="pic" style="background:'+q[1]+'">'+(ICO[q[0]]?ico(q[0],20,'#fff',2.4):q[0])+'</i><div><b>'+esc(l)+'</b><div class="lb"><i class="m" style="width:'+pc+'%"></i></div></div><em>'+pc+' %</em></div>'}).join('');
  const hard=C.map((c,i)=>[i,getCard(i)]).filter(a=>a[1]&&(a[1].lap>0||Rnow(a[0])<.8)).sort((a,b)=>b[1].lap-a[1].lap||Rnow(a[0])-Rnow(b[0])).slice(0,10);
- const zones=HUBS.map(h=>{let n=0,r=0,l=0;for(const q of h.pk)for(const i of PK[q].ids){const c=getCard(i);if(c){n++;r+=Rnow(i);l+=c.lap}}return{n:h.n,k:n,r:n?r/n:0,l}}).filter(z=>z.k>=4).sort((a,b)=>a.r-b.r).slice(0,4);
- let tot=0,first=0,days=0;for(const d in P.days){tot+=P.days[d][0];first+=P.days[d][1];if(P.days[d][0])days++}
- $('#stTxt').innerHTML='<p class="sub" style="margin:0">'+fmtN(tot)+' questions en '+pl(days,'jour')+(tot?', '+Math.round(first/tot*100)+' % justes du premier coup':'')+(P.best.c60?' · record du défi 60 s : '+P.best.c60:'')+'.</p>'
-  +'<h3>Par type de question</h3>'+types
-  +'<h3>Communes qui te résistent</h3>'+(hard.length?'<ul class="hard">'+hard.map(([i,c])=>'<li><button type="button" data-z="'+i+'">'+esc(nm(i))+'</button> <span class="sub">'+(c.lap?pl(c.lap,'oubli')+' · ':'')+'souvenir '+Math.round(Rnow(i)*100)+' %</span></li>').join('')+'</ul><button type="button" id="stRev">Réviser ces '+hard.length+' communes</button>':'<p class="sub">Aucune pour l\'instant.</p>')
-  +(zones.length?'<h3>Secteurs à consolider</h3><ul class="hard">'+zones.map(z=>'<li>Autour '+esc(de(z.n))+' <span class="sub">souvenir moyen '+Math.round(z.r*100)+' % sur '+pl(z.k,'commune apprise','communes apprises')+(z.l?' · '+pl(z.l,'oubli'):'')+'</span></li>').join('')+'</ul>':'');
+ $('#stTxt').innerHTML='<div class="stH" role="img" aria-label="'+pct+' % de réussite, '+fmtN(tot)+' questions"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="'+pct+' 100"/></svg><b>'+pct+' %</b></div><div class="stN"><span><b>'+fmtN(tot)+'</b>'+(tot>1?'questions':'question')+'</span><span><b>'+fmtN(counts().learned)+'</b>communes</span>'+(P.best.c60?'<span><b>'+P.best.c60+'</b>en 60 s</span>':'')+'</div>'
+  +(types?'<div class="stC">'+types+'</div>':'')
+  +(hard.length?'<div class="stC"><h3>À retravailler</h3><div class="hard">'+hard.map(([i])=>'<button type="button" data-z="'+i+'">'+esc(nm(i))+'</button>').join('')+'</div><button type="button" class="go" id="stRev">Réviser</button></div>':'');
  $('#stD')._hard=hard.map(a=>a[0]);$('#stD').showModal()}
 /* the legend opens what each colour means, with how many communes are in each state */
-const STD=['Pas encore vue dans le parcours.','Ratée à sa dernière révision, ou révision très en retard : elle revient le lendemain.','Sa révision est à faire aujourd\'hui.','Trouvée du premier coup sur la carte entière 4 fois, à des jours espacés.','Trouvée du premier coup sur la carte entière 6 fois, sur un mois : elle est connue pour de bon.','Encore en apprentissage : il lui faut 6 sans-faute sur la carte entière, à des jours espacés.'];
+const STD=['Pas encore vue','Ratée la dernière fois','À revoir aujourd’hui','Trouvée 4 fois du premier coup','Trouvée 6 fois du premier coup','En apprentissage'];
 function openLegend(){const n=[0,0,0,0,0,0];for(let i=0;i<C.length;i++)n[mclass(i)]++;
- $('#lgTxt').innerHTML='<div class="lgl">'+STO.map(k=>'<div><i style="background:var('+STV[k]+')"></i><b>'+cap(STN[k])+'</b><span class="num">'+fmtN(n[k])+'</span><p>'+STD[k]+'</p></div>').join('')+'</div><p class="sub" style="margin:10px 0 0">Une commune ne monte d\'un cran que si tu la retrouves après un délai : rejouer le même jour ne la fait pas monter. Compte une à trois semaines après la découverte pour qu\'elle devienne solide.</p>';$('#lgD').showModal()}
+ $('#lgTxt').innerHTML='<div class="lgl">'+STO.map(k=>'<div><i style="background:var('+STV[k]+')"></i><b>'+cap(STN[k])+'</b><span class="num">'+fmtN(n[k])+'</span><p>'+STD[k]+'</p></div>').join('')+'</div>';$('#lgD').showModal()}
 $('#legend').addEventListener('click',()=>{if(C.length)openLegend()});
 $('#stD').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){$('#stD').close();return startExplore(+b.dataset.z)}if(e.target.closest('#stRev')){const ids=$('#stD')._hard||[];$('#stD').close();if(ids.length)startSession({kind:'ahead',queue:shuffle(ids.slice()).map(i=>({i,ph:'rev',ty:'find',scope:'free',label:'Commune qui résiste'}))})}});
 const stars=ids=>{const all=ids.every(i=>getCard(i));return!all?0:ids.every(i=>getCard(i).S>=SOLID)?3:ids.every(i=>Rnow(i)>=.85)?2:1};
@@ -1842,7 +1907,7 @@ function openCfg(){const t2=new Set(C.map(c=>c.t)).size>1;F.querySelector('field
 F.addEventListener('change',poolN);
 $('#cfgD').addEventListener('close',()=>{if($('#cfgD').returnValue!=='go')return;const d=new FormData(F),ds=d.getAll('dep');cfg={ter:+d.get('ter'),pop:+d.get('pop'),len:10,hint:!!d.get('hint'),deps:ds.length===DEPS.length?null:ds};try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}renderHome()});
 const SF=$('#setD form');
-$('#setBtn').onclick=()=>{SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
+$('#setBtn').onclick=()=>{SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','mus','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
  $('#qtOpts').innerHTML=QT.map(([t,l])=>'<label><input type="checkbox" data-qt="'+t+'"'+(qtOn(t)?' checked':'')+(t==='find'?' disabled':'')+'> '+esc(l)+'</label>').join('');
  $('#layerOpts').innerHTML=LAYERS.map((l,x)=>'<label><input type="checkbox" data-ly="'+x+'"'+(l.on?' checked':'')+'> '+esc(l.name)+'</label>').join('');
  plDraft=PERSO.places.map(p=>({...p}));plRender();
@@ -1853,13 +1918,13 @@ $('#plList').addEventListener('change',e=>{const t=e.target;if(t.dataset.plon!=n
 $('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-pld]');if(b){plDraft.splice(+b.dataset.pld,1);plRender()}});
 $('#plAdd').onclick=()=>$('#setD').close('pick');
 function placesChanged(){PERSO.pts=now();for(const k in PT)if(!PERSO.places.some(p=>p.id===k))delete PT[k];savePerso();flushPerso();refreshPlaces()}
-$('#setD').addEventListener('close',()=>{P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
+$('#setD').addEventListener('close',()=>{P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','mus','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
  if(!P.set.qt||typeof P.set.qt!=='object')P.set.qt={};$('#qtOpts').querySelectorAll('[data-qt]').forEach(x=>{const t=x.dataset.qt;if(t==='find')return;if(t==='write')P.set.write=x.checked?1:0;else P.set.qt[t]=x.checked?1:0});
  $('#layerOpts').querySelectorAll('[data-ly]').forEach(x=>{const l=LAYERS[+x.dataset.ly];l.on=x.checked;P.set.lay[l.id]=x.checked?1:0});
  $('#plList').querySelectorAll('[data-pln]').forEach(x=>{const v=x.value.trim().slice(0,24),p=plDraft[+x.dataset.pln];if(v&&p)p.n=v});
  if(JSON.stringify(plDraft)!==JSON.stringify(PERSO.places)){PERSO.places=plDraft.map(p=>({...p}));placesChanged()}
  P.set.ts=now();rem.dirtyM=true;dirty();drawLayers();if(app.dataset.view==='home')renderHome();labels();if($('#setD').returnValue==='pick')startPick()});
-$('#resetP').onclick=async()=>{const r=$('#resetP');if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Confirmer : tout effacer';return}
+$('#resetP').onclick=async()=>{const r=$('#resetP');if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Tout effacer ? Les XP et la série restent';return}
  P.cards={};P.conf={};P.days={};P.ty={};P.tyT={};P.resetAt=now();rem.dirtyC.clear();rem.dirtyM=true;clearSess();saveLocal();
  if(rem.db&&rem.cReady&&!rem.dead){try{await rem.cards.set({v:1,c:{}});rem.cExists=true}catch(e){}}flush();r.textContent='Communes effacées';delete r.dataset.sure;if(app.dataset.view==='home'){renderHome();paint()}};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#cont')&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))){e.preventDefault();$('#cont').click()}});
@@ -2229,7 +2294,7 @@ const ICO={flame:'M12 3c.6 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-1.8.7-3 1.8-4 .2 
  chart:'M4 20V11 M10 20V5 M16 20v-6 M22 20H2',pencil:'M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z M14.5 6.5l3 3',users:'M3 20a6 6 0 0 1 12 0 M16 14a5 5 0 0 1 5 5|9,8,3.5 17,8.5,2.5',map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14',grid:'M4 4h6.500v6.500H4z M13.500 4H20v6.500h-6.500z M4 13.500h6.500V20H4z M13.500 13.500H20V20h-6.500z',user:'M4.500 20.500a7.500 7.500 0 0 1 15 0|12,8,4.200',phone:'M5 4h4l1.600 4.500-2.200 1.600a12 12 0 0 0 5.500 5.500l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 3.500 5.600 1.500 1.500 0 0 1 5 4z',clock:'M12 7v5.300l3.500 2|12,12,8.500',pin:'M12 21c-4-5-6.500-7.900-6.500-11.300a6.500 6.500 0 0 1 13 0C18.500 13.100 16 16 12 21z|12,9.700,2.200',search:'M15.500 15.500L20.500 20.500|10.500,10.500,6',next:'M9 5l7 7-7 7',bag:'M4 8h16v12H4z M9 8V4.500h6V8 M8.500 8v12 M15.500 8v12',lock:'M6 11h12v9H6z M9 11V8a3 3 0 0 1 6 0v3',shirt:'M8 4l-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z'};
 const icoIn=n=>{const[d,c]=ICO[n].split('|');return(d?'<path d="'+d+'"/>':'')+(c?c.split(' ').map(x=>{const[a,b,r]=x.split(',');return'<circle cx="'+a+'" cy="'+b+'" r="'+r+'"/>'}).join(''):'')};
 /* coin, flame and lightning are full shapes, the rest is drawn with a line */
-const ICF={coin:'<circle cx="12" cy="12" r="10" fill="#ffcc00"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b27f00" stroke-width="1.8"/>',flame:'<path fill="#ff6a2b" d="M12.6 1.8c.7 4 5.9 6.3 5.9 12.1a6.5 6.5 0 0 1-13 0c0-2.7 1.3-4.6 2.8-6 .2 1.7 1 2.7 2 2.9.3-3.600 .6-6.400 2.300-9z"/><path fill="#ffcc00" d="M12.200 12.300c.4 1.800 2.700 2.700 2.700 5a2.900 2.900 0 0 1-5.800 0c0-2.100 2.200-2.900 3.100-5z"/>'};
+const ICF={coin:'<circle cx="12" cy="12" r="10" fill="#ffcc00" stroke="#b27f00" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#b27f00" stroke-width="1.8"/>',flame:'<path fill="#ff6a2b" d="M12.6 1.8c.7 4 5.9 6.3 5.9 12.1a6.5 6.5 0 0 1-13 0c0-2.7 1.3-4.6 2.8-6 .2 1.7 1 2.7 2 2.9.3-3.600 .6-6.400 2.300-9z"/><path fill="#ffcc00" d="M12.200 12.300c.4 1.800 2.700 2.700 2.700 5a2.900 2.900 0 0 1-5.800 0c0-2.100 2.200-2.900 3.100-5z"/>'};
 const ico=(n,sz=22,col='currentColor',sw=2.2)=>ICF[n]?'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" style="flex:none;display:block">'+ICF[n]+'</svg>':'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block">'+icoIn(n)+'</svg>';
 const CHC={bois:['#b8763a','#7c4a1c','#5e3611','#c9ccd6','#8f94a3','#e9ecf2'],argent:['#7486ad','#4b5a80','#36426a','#eef2fa','#aab4cc','#ffffff'],or:['#7a4df5','#4b26c2','#3a1c99','#ffd43b','#d9a400','#fff1b8'],legendaire:['#ff5fa2','#c2246a','#951650','#ffd43b','#d9a400','#fff1b8']};
 let svgN=0;
@@ -2279,12 +2344,13 @@ PZ.fragIdx=()=>{const out=[];if(G1.day)for(const c of G1.day.ch)if(c.id==='frag'
 const isQ=it=>it.ty!=='disc'&&it.ty!=='fiche';
 function nextGroup(q){const busy=new Set();for(const it of q){if(it.ty==='disc')it.grp.forEach(j=>busy.add(j));else if(it.ph==='new'||it.ph==='known')busy.add(it.i)}
  const src=sources();if(PZ.prio)src.unshift(PZ.prio);
- for(const s of src){const g=s.ids.filter(i=>!P.cards[C[i].c]&&!busy.has(i)&&(s===PZ.prio||inZone(i)));if(!g.length)continue;const o=g.slice(0,g.length<=3?g.length:g.length===4?2:3);o.pk=s.pk;o.ax=s.ax;return o}return null}
+ for(const s of src){const g=s.ids.filter(i=>!P.cards[C[i].c]&&!busy.has(i)&&(s===PZ.prio||inZone(i)));if(!g.length)continue;const m=PZ.first()?5:3,o=g.slice(0,g.length<=m?g.length:g.length===4?2:m);o.pk=s.pk;o.ax=s.ax;return o}return null}
 /* after a manche with too many mistakes, the next one brings no new commune: it works on those being learned */
 const FOCUS_ERR=3;
 PZ.focus=()=>{const d=G1.day;return!!(d&&d.J===today()&&d.err>=Math.max(FOCUS_ERR,Math.ceil((d.errN||10)*3/10)))};
 /* questions in a manche today: 10 to 20, following the player (PR.manche). No text of the game gives this number. */
-PZ.N=()=>clamp(Math.round((G1.day&&G1.day.N)||10),10,20);const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+PZ.first=()=>!Object.keys(P.cards).length;   // the very first manche: five communes, three questions each, and all five are learned; left in the middle, it goes on with the same five
+PZ.N=()=>PZ.first()?15:clamp(Math.round((G1.day&&G1.day.N)||10),10,20);const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 /* an easy question on a commune already met (the « hammer »): it changes nothing in its memory when it is answered right */
 function practice(i,k,lab){if(C[i]&&C[i].st&&typeof KLdq==='function'&&Math.random()<.6){const q=KLdq(i,lab||'Entraînement');if(q)return q}   // prefectures and sub-prefectures (Oukcé): more questions on their département
  const t=[['mcq',3],['zone',3],['free',2]];if(qtOn('phone'))t.push(['phone',2]);if(qtOn('dept'))t.push(['dept',1]);if(qtOn('time')&&activePlaces().length)t.push(['time',1]);
@@ -2305,7 +2371,7 @@ function fillers(n,q,focus,learning){const d=today(),busy=new Set(q.filter(it=>i
  return out}
 /* A manche. The questions on new communes never take more than half of it: the others go back over the communes of the manches before
    (those due on the blank map first, then easy questions on the ones still being learned), and the two kinds alternate. */
-function mkManche(o){o=o||{};const N=PZ.N(),half=Math.ceil(N/2),d=today(),sv=loadSess(),ok=it=>it&&(it.ty==='disc'?Array.isArray(it.grp)&&it.grp.length>0&&it.grp.every(j=>C[j]):C[it.i]!=null&&(it.o==null||C[it.o]!=null));
+function mkManche(o){o=o||{};const N=PZ.N(),one=PZ.first(),half=one?N:Math.ceil(N/2),d=today(),sv=loadSess(),ok=it=>it&&(it.ty==='disc'?Array.isArray(it.grp)&&it.grp.length>0&&it.grp.every(j=>C[j]):C[it.i]!=null&&(it.o==null||C[it.o]!=null));
  let carry=(sv?sv.queue:[]).filter(ok);const isNew=it=>it.ty==='disc'||it.ph==='new'||it.ph==='known',nQ=a=>a.filter(isQ).length,focus=!o.grp&&PZ.focus(),live=sess&&sess.cur&&sess.fresh?sess.fresh:{};
  /* too many mistakes: a group of new communes that was waiting (not discovered yet) is put back for later, with its lessons;
     the lessons of communes already discovered go on */
@@ -2316,9 +2382,9 @@ function mkManche(o){o=o||{};const N=PZ.N(),half=Math.ceil(N/2),d=today(),sv=loa
  for(let x=0;x<revs.length;x+=6)items.push(...shuffle(revs.slice(x,x+6)).map(i=>({i,ph:'rev',label:'Révision',...chooseType(i)})));
  if(!o.dry&&items.length&&Math.random()<.35){const b=shuffle(bonusItems(revs,1)).find(x=>revs.includes(x.i));if(b)items.splice(Math.min(items.length,items.findIndex(x=>x.i===b.i)+2),0,b)}
  const oth=[...items,...rest];
- let grp=o.grp||null;if(!grp&&!focus&&nQ(news)<half&&list.length<=revs.length){grp=nextGroup([...news,...oth]);if(grp)news.push(...learnItems(grp,[]))}
+ let grp=o.grp||null;if(!grp&&!focus&&nQ(news)<half&&!(one&&news.length)&&list.length<=revs.length){grp=nextGroup([...news,...oth]);if(grp)news.push(...learnItems(grp,[]))}
  const learning=[...new Set(carry.filter(it=>it.ph==='new'&&it.i!=null).map(it=>it.i))];   // communes whose first lessons began in an earlier manche
- const want=N-Math.min(half,nQ(news));let fill=0;if(nQ(oth)<want){const f=fillers(want-nQ(oth),[...news,...oth],focus,learning);fill=f.length;oth.push(...f)}
+ const want=one&&news.length?0:N-Math.min(half,nQ(news));let fill=0;if(nQ(oth)<want){const f=fillers(want-nQ(oth),[...news,...oth],focus,learning);fill=f.length;oth.push(...f)}
  const q=[];let a=0,b=0,nn=0;while(a<news.length||b<oth.length){if(a<news.length&&(nn<half||b>=oth.length)){const it=news[a++];q.push(it);if(isQ(it)){nn++;if(b<oth.length)q.push(oth[b++])}}else q.push(oth[b++])}
  /* never two questions in a row on the same commune when another order exists: only the questions on older communes move, the lessons keep their order */
  {const mov=it=>isQ(it)&&!it.w&&(it.ph==='bonus'||it.ph==='rev');let p=-1;for(let x=0;x<q.length;x++){if(!isQ(q[x]))continue;
@@ -2365,22 +2431,23 @@ PZ.end=()=>{const s=sess,x=s.px,st=s.st,full=st.n>=(s.cap0||10),perfect=full&&x.
  if(s.kind==='day'&&G1.day){G1.day.err=x.seq.slice(0,s.cap0).filter(f=>f!==2).length;G1.day.errN=s.cap0;G1.day.bad=[...new Set(x.bad||[])].slice(0,10);saveG()}   // too many mistakes: the next manche brings no new commune
  dirty();flush();snd('end');$('#hud').hidden=true;app.dataset.cap='';
  const miss=[...new Set(st.miss)],sec=Math.round((now()-st.t0)/1000),tags=[];if(x.bm>1)tags.push('booster ×'+fx(x.bm));else if(ev.eve)tags.push('manche du soir · ×1,5');else if(x.cm)tags.push('série de 5 · ×1,5');if(perfect)tags.push('manche parfaite +10');
- const lines=[];if(s.kind==='test')lines.push('Tu en connaissais déjà '+(st.known||0)+' sur '+st.n+' : elles sont notées comme apprises.');else if(st.grad)lines.push(pl(st.grad,'nouvelle commune apprise','nouvelles communes apprises')+'.');
- if(!full)lines.push('Partie courte : les XP comptent, mais pas comme une manche entière.');
- if(s.kind==='day'&&full&&PZ.focus())lines.unshift('Prochaine manche : on consolide, sans nouvelle ville.');
- if(s.kind==='exam'&&s.rec&&full){const rk='r_'+s.mode,best=P.best[rk]|0;if(pct>best){P.best[rk]=pct;rem.dirtyM=true;dirty()}lines.unshift(pct>best?(best?'Nouveau record sur tout le territoire (l’ancien : '+best+' %).':'C’est ton premier record sur tout le territoire.'):'Ton record sur tout le territoire : '+best+' %.')}
- PZ.showEnd({s,title:s.kind==='test'?'Test terminé':full?'Manche finie':'Partie finie',big:s.kind==='test'?'<b>'+st.first+'</b> <span>sur '+st.n+'</span>':'<b>'+pct+'</b> <span>% de réussite</span>',sq:x.seq,ev,out,tags,lines,miss,time:Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s',
+ const lines=[];if(s.kind==='test')lines.push('Tu en connaissais déjà '+(st.known||0)+' sur '+st.n+'.');
+ if(!full)lines.push('Partie trop courte pour les missions.');
+ if(s.kind==='day'&&full&&PZ.focus())lines.unshift('Prochaine manche : on consolide.');
+ if(s.kind==='exam'&&s.rec&&full){const rk='r_'+s.mode,best=P.best[rk]|0;if(pct>best){P.best[rk]=pct;rem.dirtyM=true;dirty()}lines.unshift(pct>best?(best?'Nouveau record ! Avant : '+best+' %':'Premier record !'):'Ton record : '+best+' %')}
+ PZ.showEnd({s,title:s.kind==='test'?'Test terminé':full?'Manche finie':'Partie finie',big:s.kind==='test'?'<b>'+st.first+'</b> <span>sur '+st.n+'</span>':'<b>'+pct+'</b> <span>% de réussite</span>',sq:x.seq,ev,out,tags,lines,miss,grad:s.kind==='test'?0:st.grad,time:Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s',
   acts:'<button class="cta sm" value="more"><b>Prochaine manche</b><span id="ctaS">'+(out.loots.length?'':PZ.ctaSub())+'</span></button><button class="ghost" value="home">Arrêter pour l’instant</button>'})};
 PZ.ctaSub=()=>PR.mult(G1,now())>1?'XP '+boostTxt():'';
-const noteH=n=>n.t==='serie'?[ico('flame',20,'#ff7a3d'),n.n>1?'Série : '+n.n+' jours de suite':'Ta série commence : 1 jour']:n.t==='rattrape'?[ico('flame',20,'#ff7a3d'),'Série rattrapée : '+n.n+' jours']:n.t==='palier'?[ico('trophy',20,'#ffcc00'),'Palier de '+n.n+' jours atteint']:n.t==='badge'?[ico('crown',20,'#ff9d00'),'Badge '+deMois(n.mon)+' gagné']:null;
+const noteH=n=>n.t==='serie'?[ico('flame',20,'#ff7a3d'),n.n>1?'Série : '+n.n+' jours de suite':'Série : 1 jour']:n.t==='rattrape'?[ico('flame',20,'#ff7a3d'),'Série rattrapée : '+n.n+' jours']:n.t==='palier'?[ico('trophy',20,'#ffcc00'),'Palier de '+n.n+' jours atteint']:n.t==='badge'?[ico('crown',20,'#ff9d00'),'Badge '+deMois(n.mon)+' gagné']:null;
 PZ.showEnd=o=>{const D=$('#endD'),out=o.out,d=G1.day,lv=PR.level(G1.xp);
  const rows=out.before.map((b,k)=>{if(b.o)return'';const c=d.ch[k],won=!!c.o;return'<div class="erow'+(won?' won':'')+'">'+chestSvg(34,c.r,false,won?'shake':'')+'<div><div class="el"><span>'+esc(PR.label(b))+'</span><b>'+(won?b.g:Math.min(c.p,b.g))+' / '+b.g+'</b></div><div class="pbar grow'+(won?' mt':'')+'"><i style="width:'+((won?1:c.p/b.g)*100).toFixed(1)+'%;--from:'+(b.p/b.g*100).toFixed(1)+'%"></i></div></div></div>'}).join('');
- const notes=out.notes.map(noteH).filter(Boolean);if(out.lv1>out.lv0)notes.unshift([ico('star',18,'#ffcc00'),'Niveau '+out.lv1+' atteint']);
+ const tiles=[[ico('bolt',30,'#ffb000'),'<b class="xpn">+ '+fmtN(out.xp)+'</b>','XP']],ser=out.notes.find(n=>n.t==='serie'),more=out.notes.filter(n=>n!==ser).map(noteH).filter(Boolean);
+ if(o.grad)tiles.push([ico('check',30,'#3f9d2f',3.4),'<b>'+o.grad+'</b>',o.grad>1?'apprises':'apprise']);if(ser)tiles.push([fireSvg(28),'<b>'+ser.n+'</b>',ser.n>1?'jours':'jour']);if(out.lv1>out.lv0)tiles.push([ico('star',30,'#ffb000',2.6),'<b>'+out.lv1+'</b>','Niveau',1]);
  const tags=(o.tags||[]).slice(0,2),ms=o.miss||[];
  $('#endT').textContent=o.title;
  $('#endTxt').innerHTML='<div class="etop"><div class="escore">'+o.big+'</div>'+(o.sq&&o.sq.length?'<div class="ebar" role="img" aria-label="Du premier coup : '+Math.round(o.sq.filter(f=>f===2).length/o.sq.length*100)+' %">'+[2,1,0].map(v=>{const k=o.sq.filter(f=>f===v).length;return k?'<i class="'+['ko','mid','ok'][v]+'" style="flex:'+k+'"></i>':''}).join('')+'</div>':'')+(o.sub?'<p class="esub">'+o.sub+'</p>':'')+'</div>'
-  +'<div class="pcard exp"><div><span class="lab">XP gagnés</span><b class="xpn">+ '+fmtN(out.xp)+'</b></div><div class="etags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'<span>Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+'</span></div></div>'
-  +(notes.length?'<div class="enotes">'+notes.slice(0,2).map(n=>'<p>'+n[0]+'<span>'+esc(n[1])+'</span></p>').join('')+'</div>':'')
+  +'<div class="tls etl">'+tiles.slice(0,4).map(t=>'<div'+(t[3]?' class="up"':'')+'>'+t[0]+t[1]+'<span>'+t[2]+'</span></div>').join('')+'</div>'
+  +(more.length?'<div class="enotes">'+more.slice(0,2).map(n=>'<p>'+n[0]+'<span>'+esc(n[1])+'</span></p>').join('')+'</div>':'')
   +(rows?'<div class="pcard ems"><h3>Missions du jour</h3>'+rows+'</div>':'')
   +(o.lines||[]).slice(0,1).map(l=>'<p class="eline">'+l+'</p>').join('')
   +(ms.length?'<p class="eline miss">À revoir : '+ms.slice(0,3).map(i=>'<button type="button" data-z="'+i+'">'+esc(C[i].n)+'</button>').join('')+(ms.length>3?'<span>+ '+(ms.length-3)+'</span>':'')+'</p>':'');
@@ -2445,7 +2512,7 @@ const misH=(c,k,ctx,T)=>{const done=!!c.o,can=!done&&PR.canReroll(G1,T,ctx,k),la
  return'<div class="mis'+(done?' done':'')+'">'+chestSvg(40,c.r,done)+'<div class="mx">'+(c.id==='mode'&&!done?'<span class="fam new">Nouveau mode</span>':'')
   +(!done&&GO[c.id]?'<button type="button" class="ml lk" data-go="'+(c.id==='mode'?c.a:c.id)+'">'+lab+'\u00a0›</button>':'<span class="ml">'+lab+'</span>')
   +'<div class="mb">'+barH(done?100:c.p/c.g*100,done?'mt':'')+'<span>'+fmtN(Math.min(c.p,c.g))+' / '+fmtN(c.g)+'</span></div></div>'
-  +(done?'<span class="okb" role="img" aria-label="Bagage ouvert">'+ico('check',16,'#fff',3)+'</span>':can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',18)+'</button>':'<span class="rr"></span>')+'</div>'};
+  +(done?'<span class="okb" role="img" aria-label="Bagage ouvert">'+ico('check',16,'#fff',3)+'</span>':can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',18)+'<small>'+ico('coin',13)+'20</small></button>':'<span class="rr"></span>')+'</div>'};
 /* whatever the phone, a screen must fit: it is measured once drawn and, if it is too tall, the least useful details go, step by step */
 PZ.fitBox=(el,max)=>{if(!el)return 0;let k=0;for(;k<=max;k++){el.dataset.fit=k;if(el.scrollHeight<=el.clientHeight+1)break}if(k>max)el.dataset.fit=max;return+el.dataset.fit};
 PZ.fit=()=>{if(location.hash==='#nochest')return;if(app.dataset.view==='home'&&homeEl.dataset.pg==='play')PZ.fitBox($('#home .hp[data-pg="play"]'),4);if($('#endD').open){PZ.fitBox($('#endD'),4);if(!$('#chest').hidden)PZ.fitBox($('#chest'),3)}if(!$('#scr').hidden&&$('#scr .scb')&&!$('#scr .lgl')&&!$('#scr .wd-g'))PZ.fitBox($('#scr .scb'),3)};
@@ -2459,7 +2526,6 @@ PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),
  else if(gel)nt=N('snow','#a9d4f5','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
  else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffcc00','Tu as vu toutes les communes de ta zone. Agrandis-la : Profil › Ma zone.');
  else if(brk&&!b)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours s’est arrêtée. Une nouvelle commence avec ta prochaine manche.');
- else if(!k.learned)nt='<button type="button" class="pnote hi" data-test="1">'+ico('check',18,'#ffcc00',2.8)+'<span>Tester d’abord les villes que je connais</span>'+ico('next',16)+'</button>';
  /* one line of news, the button. No count of communes (it is in the profile), nothing about a booster that waits: it shows itself when the manche starts (PZ.boostGo) */
  return'<i id="hStat" hidden></i>'+boostChip()+(PZ.extNote?PZ.extNote():'')+nt
   +'<div class="today"><button class="cta" id="start"><b>Jouer</b><span>'+cap1(bits.join(', '))+'</span></button></div>'};
@@ -2470,8 +2536,8 @@ PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.tab='bags';LG.open='';const T=T0(),c
  PZ.scr('<div class="scr-h"><h2>Bagages</h2><span class="chip" role="img" aria-label="Pièces : '+S.coins+'">'+ico('coin',19)+'<b>'+fmtN(S.coins)+'</b></span></div><div class="scb bgs">'
   +(n?'<button type="button" class="cta sm" id="pend"><b>'+(n>1?'Ouvrir mes '+n+' bagages':'Ouvrir mon bagage')+'</b></button>':'')
   +later.map(t=>'<p class="pnote">'+ico('clock',18)+'<span>'+t+'</span></p>').join('')
-  +'<section><h3>Aujourd’hui</h3><p class="psub">Une mission réussie, un bagage ouvert.</p>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</section>'
-  +'<section><h3>À plus long terme</h3><p class="psub">Chaque bagage ouvert compte.</p><div class="mis">'+chestSvg(40,'argent')+'<div class="mx"><span class="ml">Bagage du dimanche</span><div class="mb">'+barH(S.wk.ch/12*100)+'<span>'+S.wk.ch+' / 12</span></div></div></div>'
+  +'<section><h3>Aujourd’hui</h3>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</section>'
+  +'<section><h3>À plus long terme</h3><div class="mis">'+chestSvg(40,'argent')+'<div class="mx"><span class="ml">Bagage du dimanche</span><div class="mb">'+barH(S.wk.ch/12*100)+'<span>'+S.wk.ch+' / 12</span></div></div></div>'
   +'<div class="mis" id="moC">'+badgeSvg(40,mo.ok)+'<div class="mx"><span class="ml">Badge '+deMois(T.mon)+'</span><div class="mb">'+barH(mo.n/mo.g*100)+'<span>'+mo.n+' / '+mo.g+'</span></div></div></div></section></div>')};
 PZ.hst=k=>{const z=PZ.zc();return(z.on?z.learned:k.learned)+' / '+fmtN(z.n)};
 /* the pages of the home panel (play, modes, paths): one at a time, so that nothing needs scrolling */
@@ -2491,25 +2557,37 @@ homeEl.addEventListener('click',homeTap);$('#scr').addEventListener('click',e=>{
 /* ----- the profile ----- */
 PZ.scr=h=>{const e=$('#scr');e.hidden=!h;e.innerHTML=h?h+PZ.nav(PZ.tab):'';/* the tabs stay at the foot of every screen */$('main').inert=!!h;$('#hdr').inert=!!h;if(h){e.scrollTop=0;const x=$('#scrX');if(x&&!coarse)x.focus({preventScroll:true});PZ.fit()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scr').hidden&&!document.querySelector('dialog[open]')){LG.open='';PZ.scr('');renderHome()}});
+/* the coins one has, at the top of every screen where some can be spent */
+PZ.coinH=()=>'<span class="chip" role="img" aria-label="Pièces : '+G1.coins+'">'+ico('coin',19)+'<b>'+fmtN(G1.coins)+'</b></span>';
+const priceH=n=>'<span class="prc'+(G1.coins<n?' no':'')+'">'+ico('coin',20)+'<b>'+fmtN(n)+'</b></span>';
+/* the drawings of the profile: the big flame (put out when the day has not been played), a cube of ice, the medals */
+const fireSvg=(sz,off,cls)=>'<svg class="fire '+(off?'off ':'')+(cls||'')+'" aria-hidden="true" width="'+sz+'" height="'+Math.round(sz*1.16)+'" viewBox="0 0 100 116"><path class="f0" d="M53 3c4 20 34 33 34 68a37 37 0 0 1-74 0c0-17 8-28 17-36 1 10 5 15 11 17C41 34 41 17 53 3z"/><path class="f1" d="M52 27c3 14 23 25 23 47a25 25 0 0 1-50 0c0-10 5-17 10-22 2 7 6 10 11 11-2-14 0-26 6-36z"/><path class="f2" d="M51 60c2 8 12 13 12 25a13 13 0 0 1-26 0c0-9 8-13 14-25z"/></svg>';
+const iceSvg=(sz,on)=>'<svg class="ice'+(on?'':' no')+'" aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100"><path class="i0" d="M22 20h56a14 14 0 0 1 14 14v44a14 14 0 0 1-14 14H22A14 14 0 0 1 8 78V34a14 14 0 0 1 14-14z"/><path class="i1" d="M22 10h56a14 14 0 0 1 14 14v42a14 14 0 0 1-14 14H22A14 14 0 0 1 8 66V24a14 14 0 0 1 14-14z"/>'+(on?'<path class="i2" d="M20 34v-6a7 7 0 0 1 7-7h12"/>':'')+'<g class="i3" transform="translate(50 45)"><path d="M0-24V24M-21-12 21 12M-21 12 21-12M-7-20 0-14 7-20M-7 20 0 14 7 20"/></g></svg>';
+const palSvg=(n,got)=>'<svg class="med'+(got?'':' no')+'" aria-hidden="true" viewBox="0 0 100 112"><path class="m0" d="M50 14a46 46 0 1 1 0 92 46 46 0 0 1 0-92z"/><circle class="m1" cx="50" cy="52" r="46"/><circle class="m2" cx="50" cy="52" r="36"/><path class="m3" d="M51 20c2 9 14 15 14 30a15 15 0 0 1-30 0c0-7 3-11 7-15 1 4 2 6 5 7-1-8 0-16 4-22z"/><text x="50" y="82" text-anchor="middle">'+n+'</text></svg>';
+const monSvg=(k,got,pc)=>'<svg class="med mon'+(got?'':' no')+'" aria-hidden="true" viewBox="0 0 100 112"><path class="m0" d="M50 12 92 35v48l-42 23L8 83V35z"/><path class="m1" d="M50 4 92 27v48L50 98 8 75V27z"/><path class="m2" d="M50 16 81 33v36L50 86 19 69V33z"/>'+(got?'':'<path class="m4" pathLength="100" stroke-dasharray="'+clamp(pc,0,100).toFixed(0)+' 100" d="M50 10 86.500 30v42L50 92 13.500 72V30z"/>')+'<g transform="translate(29 20) scale(1.75)" class="m5">'+icoIn('crown')+'</g><text x="50" y="76" text-anchor="middle">'+moisDe(k).slice(0,/^(juin|juil)/.test(moisDe(k))?4:3).toUpperCase()+'</text></svg>';
 PZ.ptab='moi';
 PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T0(),S=G1,lv=PR.level(S.xp),k=counts(),m=PR.mult(S,T.ms),t=PZ.ptab,zc=PZ.zc();let body='';
- if(t==='moi')body='<div class="pf-top"><button type="button" class="pfav" id="pfWear">'+avatarSvg(84,S.av,'Mon avatar')+'<span>'+ico('shirt',16)+'Tenue</span></button><div><form id="nmF"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Mon pseudo" value="'+esc(S.name)+'"></form><div class="psub">Niveau '+lv.n+' · '+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</div>'+barH(lv.got/lv.need*100,'xp')+'</div></div>'
-  +'<div class="pf-st"><div><b>'+fmtN(S.xp)+'</b><span>XP au total</span></div><div><b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours de série':'jour de série')+'</span></div><div><b>'+S.st.best+'</b><span>record de série</span></div><div><b>'+k.mastered+'</b><span>communes solides</span></div></div>'
+ if(t==='moi')body='<div class="pfH"><button type="button" class="pfav" id="pfWear" aria-label="Changer de tenue">'+avatarSvg(132,S.av,'Mon avatar')+'<span class="pfL">'+lv.n+'</span><span class="pfT">'+ico('shirt',20)+'</span></button><form id="nmF"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Mon pseudo" value="'+esc(S.name)+'"></form><div class="pfX" role="img" aria-label="Niveau '+lv.n+' : '+fmtN(lv.got)+' XP sur '+fmtN(lv.need)+'">'+barH(lv.got/lv.need*100,'xp')+'<b>'+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</b></div></div>'
+  +'<div class="tls"><div>'+ico('bolt',30,'#ffb000')+'<b>'+fmtN(S.xp)+'</b><span>XP</span></div><div>'+fireSvg(28,!S.st.n)+'<b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours':'jour')+'</span></div><div>'+ico('check',30,'#3f9d2f',3.4)+'<b>'+fmtN(k.learned)+'</b><span>'+(k.learned>1?'apprises':'apprise')+'</span></div></div>'
   +(PZ.zoneCard?PZ.zoneCard(k):'<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(zc.on?fmtN(zc.n)+' communes choisies sur '+fmtN(C.length)+', dont '+zc.learned+' déjà vues.':fmtN(C.length)+' communes (toutes), dont '+k.learned+' déjà vues.')+'</span></div><button type="button" id="pfZone">Modifier</button></div>')
   +'<div class="row pfb"><button type="button" class="ghost" id="pfStats">'+ico('chart',18)+'Statistiques</button><button type="button" class="ghost" id="pfSet">'+ico('sliders',18)+'Réglages</button></div>';
  else if(t==='serie'){const cal=[],bo=[];for(let d=T.wk-28;d<T.wk+7;d++)cal.push('<i class="'+(S.d[d]&&S.d[d][0]>0?'on':S.fz[d]?'fz':'')+(d===T.J?' td':'')+(d>T.J?' ft':'')+'"></i>');
   if(m>1)bo.push('<p class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>Booster en cours : XP '+boostTxt()+'</span></p>');
   if(S.bn)bo.push('<p class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>XP ×3 pendant '+S.bn.min+' min, dès ta première manche de '+(S.bn.J<T.J?'aujourd’hui':'demain')+'</span></p>');
   S.res.slice(0,1).forEach((r,x)=>bo.push('<div class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>En réserve : XP ×'+fx(r.mul)+' pendant '+r.min+' min'+(S.res.length>1?' (et '+(S.res.length-1)+' autre'+(S.res.length>2?'s':'')+')':'')+'</span><button type="button" data-res="'+x+'">Lancer</button></div>'));
-  body='<div class="pcard"><div class="calh"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal" role="img" aria-label="Jours joués sur les cinq dernières semaines">'+cal.join('')+'</div><p class="psub">En vert, les jours joués. En bleu, un gel.</p></div>'
-   +'<div class="pcard"><div class="gelrow">'+gelsH(S.gels)+'<span>'+S.gels+' gel'+(S.gels>1?'s':'')+' sur 2, posé tout seul un jour sans jeu.</span></div><button type="button" class="ghost" id="buyGel"'+(S.gels>=2||S.coins<100?' disabled':'')+'>'+ico('snow',18,'#3d9be0')+(S.gels>=2?'Réserve de gels pleine':'Acheter un gel · 100 pièces')+'</button><p class="psub">'+fmtN(S.coins)+' pièces · bagage du dimanche : '+S.wk.ch+' / 12.</p></div>'+bo.join('')}
- else{const months=Object.keys(S.mo).filter(x=>S.mo[x].ok).sort().slice(-6),pals=S.pal.slice().sort((a,b)=>a-b).slice(-6);
-  body='<div class="pcard badges">'+(months.length||pals.length?months.map(x=>'<span>'+badgeSvg(52,true,moisDe(x).slice(0,4)+'.')+'<small>'+moisDe(x)+' '+x.slice(0,4)+'</small></span>').join('')+pals.map(p=>'<span><span class="palb">'+ico('flame',22,'#ff7a3d')+'<b>'+p+'</b></span><small>série de '+p+' jours</small></span>').join(''):'')+(()=>{const mo=Object.keys(S.mo).filter(x=>!S.mo[x].ok).sort().pop(),nx=PR.PAL.filter(p=>!S.pal.includes(p)).slice(0,2);
-   return(mo?'<span class="todo">'+badgeSvg(52,false,moisDe(mo).slice(0,4)+'.')+'<small>'+(+S.mo[mo].n||0)+' / '+(+S.mo[mo].g||30)+' bagages ouverts</small></span>':'')+nx.map(p=>'<span class="todo"><span class="palb">'+ico('flame',22,'#8fa9b3')+'<b>'+p+'</b></span><small>'+p+' jours de suite</small></span>').join('')})()+'</div>'}
- PZ.scr('<div class="scr-h"><h2>Profil</h2></div><div class="seg">'+[['moi','Moi'],['serie','Série'],['badges','Badges']].map(([id,l])=>'<button type="button" data-pt="'+id+'" aria-pressed="'+(t===id)+'">'+l+'</button>').join('')+'</div><div class="scb">'+body+'</div>')};
+  const pd=!!(S.d[T.J]&&S.d[T.J][0]>0),wk=[...'LMMJVSD'].map((l,x)=>{const d=T.wk+x,on=S.d[d]&&S.d[d][0]>0,fz=!on&&S.fz[d];return'<div class="'+(on?'on':fz?'fz':d>T.J?'ft':'')+(d===T.J?' td':'')+'"><span>'+l+'</span><i>'+(on?ico('check',22,'#fff',3.8):fz?ico('snow',22,'#fff',2.6):'')+'</i></div>'}).join('');
+  body='<div class="srH" role="img" aria-label="Série : '+pl(S.st.n,'jour')+', record '+S.st.best+'">'+fireSvg(150,!S.st.n||!pd)+'<b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours':'jour')+'</span>'+(S.st.best>S.st.n?'<em>'+ico('trophy',17)+'Record '+S.st.best+'</em>':'')+'</div>'
+   +'<div class="pcard wkd" role="img" aria-label="Cette semaine">'+wk+'</div>'
+   +'<div class="pcard shp"><span class="ics" role="img" aria-label="Gels : '+S.gels+' sur 2">'+iceSvg(58,S.gels>0)+iceSvg(58,S.gels>1)+'</span><div><b>Gels</b><span class="psub">Sauvent ta série</span></div>'+(S.gels>=2?'<span class="okb big" role="img" aria-label="Réserve pleine">'+ico('check',22,'#fff',3.4)+'</span>':'<button type="button" class="buy" id="buyGel" aria-label="Acheter un gel, 100 pièces">'+priceH(100)+'</button>')+'</div>'
+   +'<div class="pcard shp">'+chestSvg(66,'argent')+'<div class="gw"><b>Bagage du dimanche</b><div class="mb">'+barH(S.wk.ch/12*100)+'<span>'+Math.min(12,S.wk.ch)+' / 12</span></div></div></div>'
+   +bo.join('')}
+ else{const months=Object.keys(S.mo).filter(x=>S.mo[x].ok).sort().slice(-6),cur=S.mo[T.mon],nx=PR.PAL.filter(p=>!S.pal.includes(p)).slice(0,Math.max(3,6-S.pal.length)),M=(h,l,no)=>'<div class="'+(no?'no':'')+'">'+h+'<span>'+l+'</span></div>';
+  body='<div class="pcard mds"><h3>Mois</h3><div>'+months.map(x=>M(monSvg(x,true),cap1(moisDe(x)))).join('')+(cur&&!cur.ok?M(monSvg(T.mon,false,cur.n/cur.g*100),cur.n+' / '+cur.g,1):'')+'</div></div>'
+   +'<div class="pcard mds"><h3>Série</h3><div>'+S.pal.slice().sort((a,b)=>a-b).slice(-6).map(p=>M(palSvg(p,true),p+' jours')).join('')+nx.map((p,x)=>M(palSvg(p,false),x?p+' jours':S.st.n+' / '+p,1)).join('')+'</div></div>'}
+ PZ.scr('<div class="scr-h"><h2>Profil</h2>'+PZ.coinH()+'</div><div class="seg">'+[['moi','Moi'],['serie','Série'],['badges','Badges']].map(([id,l])=>'<button type="button" data-pt="'+id+'" aria-pressed="'+(t===id)+'">'+l+'</button>').join('')+'</div><div class="scb">'+body+'</div>')};
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scrX'){LG.open='';PZ.scr('');renderHome();return}
  if(b.dataset.pt)return PZ.profile(b.dataset.pt);
- if(b.id==='buyGel'){if(PR.buyGel(G1,T0())){saveG();toast('Gel acheté.');PZ.profile();PZ.hdr()}return}
+ if(b.id==='buyGel'){if(G1.coins<100)return toast('Il te manque '+(100-G1.coins)+' pièces.');if(PR.buyGel(G1,T0())){saveG();toast('Gel acheté.');PZ.profile();PZ.hdr()}return}
  if(b.dataset.res!=null){const r=PR.useRes(G1,T0(),+b.dataset.res);if(r){PZ.bfx=performance.now()+1600;saveG();toast(r.ext?'Booster prolongé : '+r.left+' min à ×'+fx(r.mul)+'.':'Booster XP ×'+fx(r.mul)+' lancé pour '+r.left+' min.');PZ.profile()}return}
  if(b.id==='pfStats')return openStats();if(b.id==='pfSet')return $('#setBtn').click()});
 $('#scr').addEventListener('submit',e=>{e.preventDefault();const i=$('#nmI');if(i)i.blur()});
@@ -2779,19 +2857,31 @@ document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.clos
  const vv=window.visualViewport,m=document.querySelector('meta[name=viewport]');let t=0;
  const back=()=>{clearTimeout(t);t=setTimeout(()=>{if(!vv||!m||Math.abs(vv.scale-1)<.02)return;const c=m.content;m.content=c.replace('initial-scale=1,','initial-scale=1.0001,').replace('maximum-scale=1,','maximum-scale=1.0001,');requestAnimationFrame(()=>{m.content=c})},120)};
  if(vv)vv.addEventListener('resize',back);window.addEventListener('pageshow',back)}
+/* ---------- the music ----------
+   musique.mp3 is written and played by kelcoin/tools/musique.py (nobody else's rights). Bright on the home screens, softer behind the
+   questions. It is fetched at the first touch (phones allow no sound before), and stops when the game is out of sight. Réglages › Musique. */
+{let M=null,busy=false,T=0;const on=()=>!!P.set.mus&&document.visibilityState==='visible',
+  aim=()=>{if(!M)return;const t=M.c.currentTime,play=app.dataset.view==='play',o=on()&&!document.querySelector('#chest:not([hidden])');M.g.gain.setTargetAtTime(o?(play?.1:.2):0,t,o?.5:.12);M.f.frequency.setTargetAtTime(play?1500:9000,t,.5);
+   clearTimeout(T);if(!on())T=setTimeout(()=>{if(!on())M.c.suspend()},600);else if(M.c.state==='suspended')M.c.resume()},
+  start=async()=>{if(M||busy||!C.length||!on())return;busy=true;try{const c=new(window.AudioContext||window.webkitAudioContext)();c.resume();const r=await fetch('son/musique.mp3');if(!r.ok)throw 0;const b=await c.decodeAudioData(await r.arrayBuffer()),s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=9000;g.gain.value=0;s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+32*4*60/104;s.connect(f);f.connect(g);g.connect(c.destination);s.start(0,.3);M={c,g,f,s};PZ.mus=M;aim()}catch(e){}busy=false};
+ document.addEventListener('pointerup',()=>{if(M)aim();else start()},{passive:true});document.addEventListener('visibilitychange',aim);
+ new MutationObserver(aim).observe(app,{attributes:true,attributeFilter:['data-view']});new MutationObserver(aim).observe($('#chest'),{attributes:true,attributeFilter:['hidden']});
+ $('#setD').addEventListener('change',e=>{if(e.target.name==='mus'){P.set.mus=e.target.checked?1:0;if(M)aim();else start()}})}
 
 /* ---------- Oukcé: a play zone anywhere in France (built by zone.js, kept by kc.js), on the IGN map loaded live ----------
    Inside the game's own block: it uses V, rect(), cv, c2, zFor(), drawSoon(), drawTiles(). Map units = world pixels at zoom 10
    minus G.live.ox / G.live.oy, so an IGN tile (i, j) at zoom z covers [i*T - ox, (i+1)*T - ox] with T = 256 * 2^(10-z). */
 let KLhome=null;
 /* the player's zone (kc.js keeps it in the cache kc-zone), else the example zone around Brive (fr/demo1.json) */
+/* the manche under way goes from one zone to the next (loadSess finds its communes again), except one saved before it said which they were */
+const KLsessK=window.KLsessK=()=>{try{const s=JSON.parse(localStorage.getItem('tplSess1')||'null');if(s&&!s.cc)localStorage.removeItem('tplSess1')}catch(e){localStorage.removeItem('tplSess1')}};
 async function KLgame(){try{let j=null;
  if(localStorage.getItem('kcZone')&&window.caches){const c=await caches.open('kc-zone'),f=await c.match('zone-full.json');
   // the full zone made while the player played on the first one: it takes its place now, before any saved manche is read
-  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));localStorage.removeItem('tplSess1');const n=j.G.communes.length;(window.OUKsp||Promise.resolve()).then(()=>setTimeout(()=>{try{toast('Ta zone complète est chargée : '+fmtN(n)+' communes.')}catch(e){}},700))}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
+  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));KLsessK();const n=j.G.communes.length;(window.OUKsp||Promise.resolve()).then(()=>setTimeout(()=>{try{toast('Ta zone complète est chargée : '+fmtN(n)+' communes.')}catch(e){}},700))}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
   if(!j){const r=await c.match('zone.json');if(r)j=await r.json()}}
  if(!j||!j.G){const r=await fetch('fr/demo1.json');if(!r.ok)return null;j=await r.json();j.demo=1;
-  if(!localStorage.getItem('kcDemo1')){localStorage.removeItem('tplSess1');try{if(G1&&G1.zone){G1.zone=null;saveG()}}catch(e){}localStorage.setItem('kcDemo1','1')}}
+  if(!localStorage.getItem('kcDemo1')){KLsessK();try{if(G1&&G1.zone){G1.zone=null;saveG()}}catch(e){}localStorage.setItem('kcDemo1','1')}}
  if(!j||!j.G||!Array.isArray(j.shapes)||!j.G.live)return null;j.G.shapes=j.shapes;j.G.demo=!!j.demo;for(const c of j.G.communes)if(c.dn==null&&!c.om)c.dn=KLdepOf(c.c);Object.assign(ASK,{dtap:KLexTap,dnum:KLexNum,ptap:KLexPtap,pref4:KLexPref4});KLhome=j.home||null;if(j.prov&&KLhome)KLhome.on=0;await Promise.all([KLchefs(j.G),KLdeps(j.G),KLvois(j.G)]);return j.G}catch(e){return null}}
 let KLCH=null;   // the prefectures and sub-prefectures of France (fr/chefs1.json): [insee, name, population, X, Y, status]
 const KLdepOf=c=>c.startsWith('97')?c.slice(0,3):c.slice(0,2);
@@ -3109,7 +3199,7 @@ PZ.extNote=()=>{const b=window.KC&&window.KC.full?window.KC.full():null;if(!b)re
 window.KLrenderHome=()=>{try{if(app.dataset.view==='home'&&$('#scr').hidden&&C.length)renderHome()}catch(e){}};
 /* Profil › Ma zone: the zone of the account (kc.js), not only the game's own filter */
 PZ.zoneCard=k=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null,zc=PZ.zc();
- return '<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(z?'Autour de '+esc(z.name):'Zone d’exemple, autour de Brive-la-Gaillarde')+' · '+fmtN(C.length)+' communes'+(zc.on?', dont '+fmtN(zc.n)+' choisies pour jouer':'')+'. '+fmtN(zc.on?zc.learned:k.learned)+' déjà vues.</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'};
+ return '<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" transform="translate(0 6)" fill="#2f7d24"/><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" fill="#9ad65c" stroke="#fff" stroke-width="3.500"/><path d="M33 36c-3-6-9-9-9-15a9 9 0 0 1 18 0c0 6-6 9-9 15z" fill="#ff4d5e" stroke="#fff" stroke-width="2.400"/><circle cx="33" cy="21" r="3.200" fill="#fff"/></svg><div><b>'+(z?esc(z.name):'Ma zone')+'</b><span class="psub">'+fmtN(zc.on?zc.n:C.length)+' communes</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'};
 window.KLsetPath=v=>{if(!P||!P.set||!['lvl','ring','agg'].includes(v))return false;if(v==='ring'&&!KLringOk())v='lvl';P.set.path=v;P.set.ts=now();rem.dirtyM=true;dirty();try{if(app.dataset.view==='home')renderHome()}catch(e){}return true};
 /* the overseas départements of the zone, each in its box at sea: a frame, its name, its outline (its communes are drawn by the game on top) */
 function KLinsets(k,ox,oy,d){const I=G.live.insets;if(!I||!I.length)return;

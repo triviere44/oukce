@@ -107,7 +107,8 @@ onmessage = e => {
 async function zone(m) {
   const g = ++gen; run++; G = m.G; G.dl = []; KEY = m.key; KLdt = (G.live.dt || []).map(t => ({ d: t.d, k: t.k, p: new Path2D(t.s) })); KLtr = G.terr ? new Path2D(G.terr) : null;
   await Promise.all([KLvois(G), KLdeps(G)]);
-  try {
+  if (!KEY) { cache = null; have = new Set(); }   // the window where a zone is chosen (kc.js): nothing is kept
+  else try {
     for (const n of await caches.keys()) if (n.startsWith('kc-carte-') && n !== 'kc-carte-' + KEY) await caches.delete(n);   // the pictures of another zone
     const c = await caches.open('kc-carte-' + KEY), s = new Set((await c.keys()).map(r => r.url.split('/carte/')[1]));
     if (g === gen) { cache = c; have = s; }
