@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NFCb43tTw1f8m5AHm5rQ8Q7qNDxU+rOreoA8Jcoyrbw=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-egWsszZgbRiddN6B64b/UdBx3FOG0ZmWlAnnk62+vJA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V+mFWXaQP4xmZTHdZqJj4FFb6WuPc7YrnbhbaA5xDOQ=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-MH5qcxhOT+acK+0oYuBho3ULXyXJjXCUMQxB2QIoWqk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='50c28629ee'</script>
+<script>window.KC_V='c15c5e8ccc'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1027,6 +1027,9 @@ html,dialog,dialog:modal{-webkit-user-select:none;user-select:none;-webkit-touch
 /* to the edges of the screen, without the full screen: --tg, the strip of the phone's own bar, keeps what floats over the map above it */
 :root{--tg:env(safe-area-inset-bottom,0px)}body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 @media(max-width:899px){[data-view=play] #mapBox{border-radius:26px 26px 0 0}}
+
+/* « Je connais », pressed */
+#sheet #dk[aria-pressed=true]{background:#3f9c30;color:#fff;box-shadow:inset 0 -5px 0 #2c7422}#sheet #dk[aria-pressed=true]::before{content:'✓ '}
 </style>
 </head>
 <body>
@@ -1310,7 +1313,7 @@ function applySoft(){if(!V.ok){apply();return}keepIn();const k=VR.s/V.s;soft=tru
  clearTimeout(softT);if(flying)return;if((k>4||k<.3)&&performance.now()-lastDraw>450){commit();return}softT=setTimeout(commit,170)}
 function applyRaf(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;applySoft()})}
 const clampS=s=>{const r=rect();if(!base||!r.width)return clamp(s,sMin,9);const n=covers(),Hv=Math.max(90,r.height-n.t-n.b),fit=Math.max(base.w/r.width,base.h/r.height);
- return clamp(s,sMin,Math.max(Math.max(base.w/r.width,base.h/Hv)*1.17,(F=>Math.max((F[2]-F[0])/r.width,(F[3]-F[1])/Hv))(KLfr())))};
+ return clamp(s,sMin,Math.max(Math.max(base.w/r.width,base.h/Hv)*1.17,(F=>{const a=Math.max((F[2]-F[0])/r.width,(F[3]-F[1])/Hv);return app.dataset.view==='play'&&sess&&!['explore','edit'].includes(sess.kind)?Math.min(a,Math.max(base.w/r.width,base.h/Hv)*1.9):a})(KLfr())))};
 function kbdUp(){const a=document.activeElement;return coarse&&a&&a.tagName==='INPUT'&&Q.contains(a)}
 function insets(){const r=box.getBoundingClientRect();let t=0,b=0;if(app.dataset.view==='play'){t=barEl.getBoundingClientRect().bottom-r.top+4;if(!Q.hidden)t=Q.getBoundingClientRect().bottom-r.top+6;if(!sheet.hidden)b=r.bottom-sheet.getBoundingClientRect().top+6;if(kbdUp())b=Math.max(b,r.height*.42)}return{t:Math.max(0,t),b:Math.max(0,b)}}
 function target(b,pad){const r=rect(),n=insets(),W=r.width,H=Math.max(90,r.height-n.t-n.b);const s=clampS(Math.max(b.w*(1+2*pad)/W,b.h*(1+2*pad)/H));return{cx:b.x+b.w/2,cy:b.y+b.h/2-(n.t+H/2-r.height/2)*s,s}}
@@ -1498,7 +1501,7 @@ function exFind(it,done){const i=it.i,c=C[i],scope=it.scope||'free',dots=scope==
  setup(i,{focus:dots?new Set(it.grp):null});setSheet('');
  const dep=it.dep||c.L>=3?' <small>'+esc(c.d)+'</small>':'';
  setQ(qHead(it,'Où est-ce ?')+'<div class="big"><span class="sg">'+esc(C[i].n)+'</span>'+dep+' '+sayBtn(c.n)+'</div><div class="fb" id="fb">'+tell(dots?'Touche son point sur la carte.':'Touche l\'endroit où elle se trouve.')+'</div><div class="row"><button id="hint">Indice</button><button id="idk">Je ne sais pas</button></div>');
- if(dots)go(boxOf(it.grp),.18);else if(scope==='zone')go(zoneBox(i,ZKM[c.L]),0);else go(it.box||base,.04);
+ if(dots)go(boxOf(it.grp),.18);else if(scope==='zone')go(zoneBox(i,Math.min(110,ZKM[c.L])),0);else go(it.box||base,.04);
  const end=ok=>{if(over)return;over=true;const ms=performance.now()-t0;let g=1;if(ok)g=miss===0?(hint?2:ms<6000&&scope==='free'?4:3):miss===1?2:1;done({ok,first:ok&&!miss&&!hint,wrong,miss,hint,ms,grade:g,tapD,near:nearF,one:max===1})};
  $('#hint').onclick=()=>{hint=true;$('#hint').disabled=true;fb(esc(cap(c.pos)));const a=anchorsOf(i);a.ins.forEach(j=>{forced.add(j);if(!marks.has(j))marks.set(j,'rf')});c.pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});paint();labels()};
  $('#idk').onclick=()=>end(false);
@@ -1521,12 +1524,12 @@ function exMcq(it,done){const i=it.i,c=C[i],wrong=[];let over=false;const opts=s
  setup(i,{hide:opts,marks:[[i,'tg']]});
  setQ(qHead(it)+'<div class="big">Quelle est cette commune ?</div><div class="fb" id="fb"></div>');
  setSheet('<div class="opts">'+opts.map(o=>'<button data-o="'+o+'">'+esc(nm(o))+'</button>').join('')+'</div>');
- go(zoneBox(i,ZKM[c.L]*.5),0);H={};
+ go(zoneBox(i,Math.min(70,ZKM[c.L]*.5)),0);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;const o=+b.dataset.o;if(o===i){over=true;done({ok:true,first:!wrong.length,wrong,grade:wrong.length?2:3})}else{wrong.push(o);b.classList.add('bad');b.disabled=true;if(wrong.length>=2){over=true;done({ok:false,wrong,grade:1})}else fb('Non.')}})}
 function exWrite(it,done){const i=it.i,c=C[i],wrong=[];let tries=0,hint=false,over=false;const t0=performance.now(),goalN=norm(c.n),tol=goalN.length<6?0:goalN.length<12?1:2;
  setup(i,{marks:[[i,'tg']]});setSheet('');
  setQ(qHead(it)+'<div class="big">Comment s\'appelle cette commune ?</div><form class="row" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Nom de la commune"><button class="go">Valider</button></form><div class="fb" id="fb">'+(it.dep||c.L>=3?esc(c.d):'')+'</div><div class="row"><button id="hint">Première lettre</button><button id="idk">Je ne sais pas</button></div>');
- const wi=$('#wi'),zb=zoneBox(i,ZKM[c.L]*.5);wi.addEventListener('focus',()=>setTimeout(()=>{if(!over&&sess&&document.contains(wi))go(zb,0)},300));
+ const wi=$('#wi'),zb=zoneBox(i,Math.min(70,ZKM[c.L]*.5));wi.addEventListener('focus',()=>setTimeout(()=>{if(!over&&sess&&document.contains(wi))go(zb,0)},300));
  go(zb,0);H={};if(!coarse)wi.focus({preventScroll:true});
  const end=(ok,typo)=>{if(over)return;over=true;wi.blur();const ms=performance.now()-t0;done({ok,first:ok&&!tries&&!hint,wrong,hint,typo,name:true,ms,grade:ok?(tries||hint?2:typo?3:ms<12000?4:3):0})};
  $('#wf').onsubmit=e=>{e.preventDefault();const v=norm(wi.value);if(!v||over)return;if(v===goalN)return end(true);
@@ -1557,14 +1560,19 @@ function exDuel(it,done){const i=it.i,o=it.o;let over=false;
  go(boxOf([i,o]),.55);
  needPoly();H={pick(j){if(over||(j!==i&&j!==o))return;over=true;done({ok:j===i,first:j===i,wrong:j===i?[]:[j],grade:j===i?3:1})},
   async tapAt(mx,my){if(over)return;if(!POLY)await needPoly();const j=POLY?communeAt(mx,my):-1;if(j===i||j===o)return H.pick(j);const a=Math.hypot(C[i].x-mx,C[i].y-my),b=Math.hypot(C[o].x-mx,C[o].y-my);if(!POLY&&Math.min(a,b)<Math.hypot(C[i].x-C[o].x,C[i].y-C[o].y))H.pick(a<b?i:o)}}}
-function ctxBox(i,a){const ids=[i,...a.ins],h=HUBS[C[i].h];if(h&&kmB(C[h.i],C[i])<45)ids.push(h.i);const b=boxOf(ids,a.pts),m=Math.max(b.w,b.h,400);return{x:b.x+b.w/2-m/2,y:b.y+b.h/2-m/2,w:m,h:m}}
+/* what stands around a commune, within km */
+const nearA=(i,a,km)=>({ins:a.ins.filter(j=>kmB(C[j],C[i])<=km),pts:a.pts.filter(p=>kmB(p,C[i])<=km)});
+/* the view around a commune is never narrower nor wider than these, in km */
+const wide=(b,lo)=>{const m=lo/KMU,w=Math.max(b.w,m),h=Math.max(b.h,m);return{x:b.x+b.w/2-w/2,y:b.y+b.h/2-h/2,w,h}};
+function ctxBox(i,a){a=nearA(i,a,28);const ids=[i,...a.ins],h=HUBS[C[i].h];if(h&&kmB(C[h.i],C[i])<28)ids.push(h.i);const b=boxOf(ids,a.pts),m=Math.max(b.w,b.h,400);return{x:b.x+b.w/2-m/2,y:b.y+b.h/2-m/2,w:m,h:m}}
 function exDiscover(it,done){const g=it.grp,L=C[g[0]].L,known=new Set(),pk=it.pk!=null?PK[it.pk]:null;let k=0;
  setup(g[0],{hide:[],focus:new Set(g)});
  setQ('<div class="big">'+pl(g.length,'nouvelle commune','nouvelles communes')+'</div>');
  const show=()=>{const i=g[k],a=anchorsOf(i);marks=new Map(g.map(j=>[j,'pk']));marks.set(i,'tg');forced=new Set(g);forcedA=new Set();a.ins.forEach(j=>forced.add(j));C[i].pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});outTg=true;nameAll=true;bmFor('f');paint();
   setSheet('<div class="fiche"><div class="fdots" role="img" aria-label="Fiche '+(k+1)+' sur '+g.length+'">'+g.map((_,x)=>'<i'+(x===k?' class="on"':'')+'></i>').join('')+'</div>'+ficheHtml(i)+'<div class="row"><button id="dp" aria-label="Fiche précédente"'+(k?'':' disabled')+'>‹</button><button id="dk" aria-pressed="'+known.has(i)+'">Je connais</button><button id="dn" class="go">'+(k<g.length-1?'Suivante':'Commencer')+'</button></div></div>');
-  $('#dp').onclick=()=>{k--;show()};$('#dk').onclick=()=>{known.has(i)?known.delete(i):known.add(i);$('#dk').setAttribute('aria-pressed',known.has(i))};
-  $('#dn').onclick=()=>{if(k<g.length-1){k++;show()}else done({skip:true,known:g.filter(j=>known.has(j))})};
+  $('#dp').onclick=()=>{k--;show()};const on=()=>{if(k<g.length-1){k++;show()}else done({skip:true,known:g.filter(j=>known.has(j))})};let gone=false;
+  $('#dk').onclick=()=>{if(gone)return;if(known.has(i)){known.delete(i);$('#dk').setAttribute('aria-pressed',false);return}known.add(i);$('#dk').setAttribute('aria-pressed',true);gone=true;snd('ok');vib(18);setTimeout(()=>{if(sess&&sheet.contains($('#dk')))on()},420)};
+  $('#dn').onclick=()=>{if(!gone)on()};
   go(ctxBox(i,a),.1)};
  show();H={pick(j){const x=g.indexOf(j);if(x>=0){k=x;show()}}}}
 function exFiche(it,done){const i=it.i,a=anchorsOf(i);setup(i,{hide:[],marks:[[i,'tg']]});outTg=true;nameAll=true;bmFor('f');paint();forced.add(i);a.ins.forEach(j=>forced.add(j));C[i].pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});C[i].nb.slice(0,6).forEach(j=>forced.add(j));
@@ -1608,7 +1616,7 @@ function showResult(it,out,cb){const i=it.i,c=C[i],pos=!out.ok||it.ty==='phone'|
  const auto=out.ok&&advMs()>0&&!out.typo,dur=Math.round(advMs()*(pos?1.5:1));
  const title=out.ok?(out.typo?'Presque. Regarde l\'orthographe.':out.near?'Presque : à '+fmtKm(out.tapD)+' du bourg.':pick(['Bravo !','Exact.','Bien vu.','C\'est ça.'])):'Raté'+(out.right?' : '+esc(out.right):out.tapD!=null&&!isPar(c)?', à '+fmtKm(out.tapD):'')+'.';
  setSheet('<div class="res fiche '+(out.ok?'good':'bad')+'"><div class="rt">'+title+PZ.xpChip()+'</div>'+PZ.ladH(it,out)+ficheHtml(i)+'<div class="row"><span></span><button id="cont" class="go">Continuer</button></div>'+(auto?'<div class="cd"><i style="animation-duration:'+dur+'ms"></i></div>':'')+'</div>');
- if(pos||!showsWell(i)){const b=boxOf(pos?[i,...a.ins]:[i],pos?a.pts:null);go(b,pos?.3:1.6)}else schedLabels();
+ if(pos||!showsWell(i)){const n=nearA(i,a,25);go(pos?wide(boxOf([i,...n.ins],[...n.pts,...tapPts.filter(p=>kmB(p,C[i])<=35)]),18):boxOf([i]),pos?.3:1.6)}else schedLabels();
  PZ.xpFly();let gone=false;const next=()=>{if(gone)return;gone=true;clearTimeout(resT);cb()};
  $('#cont').onclick=next;
  /* touching the card or the map stops the automatic move to the next question: there is time to read */
@@ -1627,7 +1635,7 @@ function startSession(s){snd('');sess=Object.assign({done:0,learn:{},duels:0,st:
 function updBar(){if(sess.cap)return PZ.bar();const tot=sess.done+sess.queue.length+1;$('#pbi').style.width=(sess.done/tot*100).toFixed(1)+'%';$('#pcnt').textContent=(sess.done+1)+' / '+tot;$('#combo').textContent=sess.st.combo>=3?'Série de '+sess.st.combo:''}
 function nextItem(){if(!sess)return;if(sess.cap&&sess.st.n>=sess.cap&&!PZ.extra()){sess.cur=null;saveSess();return endSession()}saveSess();const pick=()=>{let k=0;while(k<sess.queue.length&&sess.queue[k].w>0)k++;return k<sess.queue.length?sess.queue.splice(k,1)[0]:null};let it=pick();if(!it&&sess.kind==='day'&&sess.cap&&sess.st.n<sess.cap){sess.queue=mkManche().queue;it=pick()}if(!it)it=sess.queue.shift();sess.cur=it||null;if(!it)return endSession();updBar();ASK[it.ty](it,out=>afterAnswer(it,out))}
 function afterAnswer(it,out){if(!sess)return;const st=sess.st;
- if(out.skip){if(it.ty==='disc')out.known.slice().reverse().forEach(i=>insertAt(0,{i,ty:'find',scope:'free',ph:'known',max:1,label:'Tu la connais ? Un seul essai'}));sess.done++;return nextItem()}
+ if(out.skip){if(it.ty==='disc')out.known.slice().reverse().forEach(i=>insertAt(0,{i,ty:'find',scope:'free',ph:'known',max:1,quick:1,label:'Tu la connais ? Un seul essai'}));sess.done++;return nextItem()}
  st.n++;for(const q of sess.queue)if(q.w>0)q.w--;bump(0);tyBump(it.ty,!!out.first);if(out.first){st.first++;st.combo++;st.best=Math.max(st.best,st.combo);bump(1)}else st.combo=0;PZ.ans(it,out);updBar();feedback(out,st);
  showResult(it,out,()=>{if(!sess)return;route(it,out);sess.done++;nextItem()})}
 function noteConf(i,wrong,sched){let du=false;for(const j of(wrong||[]).slice(0,1)){if(j===i||(kmB(C[i],C[j])>15&&C[i].n!==C[j].n))continue;const k=ckey(i,j),e=P.conf[k]||[0,0];e[0]=Math.min(3,e[0]+1);e[1]=Math.round(now()/6e4);P.conf[k]=e;rem.dirtyM=true;
