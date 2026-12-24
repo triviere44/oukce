@@ -2,11 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="only light">
+<style>html,body{background:#2aa7c9}</style>
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ppnXlAzINsoH+tAvgv0brmcCMPQYldCT0YYOuoOzXx8=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-pdfU3J6MAnBmXtD4Y5O7GhXSRLZfwHshPt8n8I1Q/6I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fDE05CwEbH9333cuRuF6n4kIwFpkdP3Vp2BfJcD14DQ=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-n39WRGArahgWLzF2gC13mBEvmUQZXh9/QtWfYn4TEfg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -14,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='0690c74e2d'</script>
+<script>window.KC_V='a6a00343ae'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -33,9 +35,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sub{color:var(--mut);font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
-<body>
-<svg id="oukSp" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100%" height="100%" fill="#2aa7c9"/></svg><script>try{if(sessionStorage.getItem('kcNoSp')){sessionStorage.removeItem('kcNoSp');document.getElementById('oukSp').remove()}}catch(e){}</script>
 <style>
 #app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
 #hdr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
@@ -58,10 +57,6 @@ main{display:grid;min-height:0}
 [data-view=home] main{grid-template-rows:minmax(190px,38dvh) minmax(0,1fr)}
 @media(min-width:900px){[data-view=home] main{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 430px}}
 </style>
-<div id="app" data-view="home">
-<header id="hdr"><h1 aria-label="Oukcé"></h1><span class="grow"></span><button type="button" id="kcInstH" hidden>Installer</button><button type="button" class="chip" id="chS"></button><button type="button" class="chip" id="chC"></button><button id="pfBtn" aria-label="Mon profil"></button><button id="setBtn" aria-label="Réglages" hidden></button></header>
-<div id="bar"><button id="quit" aria-label="Quitter">✕</button><div class="pb"><i id="pbi"></i></div><div id="segs"></div><span id="combo"></span><span id="pcnt"></span></div>
-<main>
 <style>
 #mapBox{position:relative;overflow:hidden;background:var(--sea);min-height:0}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -150,17 +145,6 @@ main{display:grid;min-height:0}
 #toast{left:50%;transform:translateX(-50%);bottom:calc(max(var(--sh,0px),var(--tg,0px)) + 14px);max-width:calc(100% - 120px);white-space:normal;text-align:center}[data-view=home] #toast{bottom:66px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);background:var(--sea)}
 </style>
-<div id="mapBox">
-<div id="tiles" aria-hidden="true"></div><svg id="map" xmlns="http://www.w3.org/2000/svg"><defs id="gF"></defs><defs><linearGradient id="fdL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient><linearGradient id="fdR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient><linearGradient id="fdT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient><linearGradient id="fdB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient></defs><g id="gE"><rect x="-30" y="-30" width="190" height="4156" fill="url(#fdL)"/><rect x="3936" y="-30" width="190" height="4156" fill="url(#fdR)"/><rect x="-30" y="-30" width="4156" height="190" fill="url(#fdT)"/><rect x="-30" y="3936" width="4156" height="190" fill="url(#fdB)"/></g><path id="gT2"/><g id="gO"></g><g id="gC"></g><g id="gP"></g><g id="gM"></g><g id="gL"></g></svg>
-<div id="attr">© IGN · © OpenStreetMap</div>
-<div id="ring" hidden><i></i></div><div id="cross" hidden></div>
-<div id="load">Chargement de la carte…</div>
-<div id="q" hidden></div>
-<div id="zoom"><button id="bmB" aria-label="Changer de fond de carte" hidden>Plan</button><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zr" aria-label="Vue d'ensemble"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></div>
-<div id="legend"></div>
-<div id="tip"></div><div id="toast" hidden></div><div id="pop" hidden></div>
-<div id="sheet" hidden></div><div id="hud" hidden></div>
-</div>
 <style>
 #home{overflow:auto;padding:14px 16px 30px;border-top:1px solid var(--line)}
 @media(min-width:900px){#home{border-top:0;border-left:1px solid var(--line)}}
@@ -205,56 +189,6 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #stTxt h3{font:700 16px 'Space Grotesk',Inter,sans-serif;margin:14px 0 6px}#stTxt .hard{padding-left:18px;margin:4px 0 8px}#stTxt li button{border:0;background:none;padding:2px 0;min-height:0;text-decoration:underline}#stTxt .lv{padding:7px 10px;margin-bottom:6px}#stTxt .lv .lb{margin:5px 0}
 #endTxt li button{border:0;background:none;padding:2px 0;min-height:0;text-decoration:underline}
 </style>
-<section id="home"></section>
-</main>
-<section id="scr" hidden></section>
-</div>
-<dialog id="setD"><form method="dialog">
-<h2>Réglages</h2>
-<fieldset><legend>Questions</legend>
-<label>Réponse sur la carte <select name="quick"><option value="0">précise · 3 essais</option><option value="1">rapide · 1 toucher, noté à la distance</option></select></label></fieldset>
-<fieldset><legend>Types de questions</legend><div id="qtOpts"></div>
-<p class="sub" style="margin:4px 0 2px">« Temps de trajet » et « département » sont des questions bonus : elles ne déplacent pas les dates de révision.</p></fieldset>
-<fieldset><legend>Mes lieux</legend><div id="plList"></div>
-<div class="row" style="margin:6px 0 2px"><button type="button" id="plAdd">Ajouter un lieu</button></div>
-<p class="sub" style="margin:4px 0 2px">Coche jusqu'à 2 lieux : les fiches donnent le temps de trajet depuis chacun. Pour un lieu ajouté, le temps est estimé à quelques minutes près (signe ≈).</p></fieldset>
-<fieldset><legend>Carte</legend>
-<label><input type="checkbox" name="refs"> Nommer les villes repères pendant les questions</label>
-<label><input type="checkbox" name="pins"> Afficher mes lieux sur la carte</label>
-<label hidden><input type="checkbox" name="ch"> Montrer mes chantiers (carte, légende et fiches)</label>
-<label><input type="checkbox" name="lim"> Afficher les limites des communes</label>
-<div id="layerOpts"></div></fieldset>
-<fieldset><legend>Confort</legend>
-<label><input type="checkbox" name="fs"> Plein écran pendant le jeu</label>
-<label><input type="checkbox" name="snd"> Sons</label>
-<label><input type="checkbox" name="vib"> Vibrations</label>
-<label><input type="checkbox" name="ani"> Animations</label>
-<label id="remL" hidden><input type="checkbox" name="rem"> Rappel quotidien à 20 h 30 si aucune manche n'est jouée</label></fieldset>
-<p class="sub" style="margin:0">Fonds de carte : © IGN (relief, routes et rivières de la BD CARTO). Bourgs : © les contributeurs d'OpenStreetMap.</p>
-<p class="sub" id="syncNote" style="margin:0"></p>
-<p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcZoneS">Ma zone de jeu</button><button type="button" id="kcAcc">Compte et sauvegarde</button><a class="sub" id="kcPriv" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
-<p class="sub" style="margin:0">Effacer les communes apprises remet la carte à zéro. Les XP, les pièces, la série et les badges sont gardés.<button type="button" id="resetP">Effacer mes communes apprises</button></p>
-<div class="act"><button class="go" value="ok">Fermer</button></div>
-</form></dialog>
-<dialog id="bkD"><form method="dialog"><h2>Sauvegarde de ma progression</h2>
-<p class="sub" id="bkTxt" style="margin:0">Ce code contient toute ta progression : communes, XP, pièces, tenues et réglages. Garde-le en lieu sûr, ou colle-le sur un autre appareil : Réglages › Compte et sauvegarde › Importer une progression.</p>
-<textarea id="bkCode" readonly rows="5" aria-label="Code de ta progression"></textarea><p class="sub" id="bkMsg" role="status" style="margin:0"></p>
-<div class="act"><button type="button" id="bkCopy">Copier le code</button><button class="go" value="x">Fermer</button></div></form></dialog>
-<dialog id="cfgD"><form method="dialog" id="cfgF">
-<h2>Sélection pour le jeu libre</h2>
-<fieldset><legend>Territoire</legend>
-<label><input type="radio" name="ter" value="0" checked> Les deux</label><label><input type="radio" name="ter" value="1"> 1er territoire</label><label><input type="radio" name="ter" value="2"> 2nd territoire</label></fieldset>
-<fieldset><legend>Départements</legend><div id="depBox"></div></fieldset>
-<fieldset><legend>Communes</legend>
-<label>Population minimum <select name="pop"><option value="0">Toutes</option><option value="300">300 hab. et +</option><option value="500">500 hab. et +</option><option value="1000">1 000 hab. et +</option><option value="2000">2 000 hab. et +</option><option value="5000">5 000 hab. et +</option></select></label>
-<label><input type="checkbox" name="hint"> Indiquer le département dans la question</label>
-<div class="sub" id="poolN"></div></fieldset>
-<div class="act"><button value="cancel">Annuler</button><button class="go" value="go">Enregistrer</button></div>
-</form></dialog>
-<dialog id="pkD"><form method="dialog"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
-<dialog id="stD"><form method="dialog"><h2>Statistiques</h2><div id="stTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
-<dialog id="lgD"><form method="dialog"><h2>Les couleurs de la carte</h2><div id="lgTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
-<dialog id="endD"><form method="dialog"><h2 id="endT"></h2><div id="endTxt"></div><div class="act" id="endAct"></div><div id="chest" hidden></div></form></dialog>
 <style>
 /* ---------- Patelin: the look (« Îlot »: the zone is a green island in the sea, a mobile game) and the screens. ilot.css has the last word ---------- */
 :root{--sea:#2aa7c9;--deep:#14637a;--blue:#14637a;--blued:#0e4c5f;--y:#ffc21a;--yd:#e28a00;--on:#5b2a00;--red:#d93a24;
@@ -678,12 +612,21 @@ html[data-vtd]::view-transition-old(root),html[data-vtd]::view-transition-new(ro
 @media (prefers-reduced-motion:reduce){#chest .bagSky.on i{animation:none}}
 
 /* the bag in real 3D (app): a transparent canvas over the rays */
-#chest .bag3W{position:relative;width:min(100%,460px);height:clamp(220px,43dvh,420px);margin:0 auto}
-#chest .bag3W canvas{display:block;width:100%;height:100%;animation:bag3In .3s ease-out both;-webkit-mask-image:linear-gradient(#0000,#000 12%);mask-image:linear-gradient(#0000,#000 12%)}
+#chest .bag3W{position:relative;flex:none;width:min(100% + 32px,500px);height:clamp(220px,43dvh,420px);margin:0 auto}
+#chest .bag3W canvas{display:block;width:100%;height:100%;animation:bag3In .3s ease-out both;-webkit-mask-image:linear-gradient(#0000,#000 12%),linear-gradient(90deg,#0000,#000 5%,#000 94%,#0000);mask-image:linear-gradient(#0000,#000 12%),linear-gradient(90deg,#0000,#000 5%,#000 94%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
 @keyframes bag3In{from{opacity:0}to{opacity:1}}
 #chest[data-fit="1"] .bag3W{height:clamp(190px,35dvh,330px)}
 #chest[data-fit="2"] .bag3W{height:clamp(150px,25dvh,240px)}
 #chest[data-fit="3"] .bag3W{height:130px}
+
+/* the bag waits, closed: it can be tapped like the button */
+#chest .bagW.shut{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#endAct.bags>:not(#bagGo){display:none}
+#endAct #bagGo{flex-direction:row;align-items:center;justify-content:center;gap:12px;margin-bottom:0}
+#endAct #bagGo svg,#endAct #bagGo img{flex:none;margin:-10px 0 -6px;animation:bagNod 2.2s 1s ease-in-out infinite}
+@keyframes bagNod{0%,72%,100%{transform:none}78%{transform:translateY(-4px) rotate(-7deg)}84%{transform:translateY(-4px) rotate(7deg)}90%{transform:translateY(0) rotate(-3deg)}}
+html[data-ani="0"] #bagGo *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#endAct #bagGo *{animation:none!important}}
 
 /* ---------- « Panneaux » (December 2026): the interface as French road signs ----------
    Signal blue for what is played (header, home panel, question, end of a manche), white paper for what is read (modes, league,
@@ -770,7 +713,7 @@ button.chip:active{background:var(--fill)}
 #zoom{gap:0;border:1px solid #cfd7e2;border-radius:8px;overflow:hidden;background:#fff}
 #zoom button{width:44px;height:44px;border:0;border-radius:0;background:#fff;color:#10203a;box-shadow:none}#zoom button+button{border-top:1px solid #e3e8ef}
 #legend{border-radius:8px}
-#sheet{background:#fff;border:0;border-top:1px solid #cfd7e2;border-radius:0;box-shadow:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom) + var(--tg,0px))}
+#sheet{background:#fff;border:0;border-top:1px solid #cfd7e2;border-radius:0;box-shadow:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 .opts{gap:8px}.opts button{min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font:700 17px/1.2 var(--bd)}
 .opts button.good{background:#0b8a50;border-color:#0b8a50;color:#fff}.opts button.bad{background:var(--red);border-color:var(--red);color:#fff}
 #toast,#tip{border-radius:6px;background:#10203a;color:#fff;font:700 14px/1.3 var(--bd);padding:9px 14px 7px}
@@ -930,7 +873,7 @@ button.chip{position:relative}button.chip::after{content:'';position:absolute;in
 #q input{background:#e6f4f8;border-radius:14px;color:var(--ink)}
 .sg,#q .sg{margin:2px 0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:#d93a24;font:400 34px/1.05 var(--hd);letter-spacing:.3px}
 @media(min-width:900px){#app[data-view=play] #q{left:50%;right:auto;width:560px;border-radius:20px}}
-#sheet{border:0;border-radius:24px 24px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom) + var(--tg,0px))}
+#sheet{border:0;border-radius:24px 24px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .opts{gap:9px}.opts button{border:0;border-radius:16px;background:#d9eef4;color:#0e4c5f;box-shadow:inset 0 -5px 0 #a9d3df;font:400 19px/1.15 var(--hd);min-height:56px;padding:6px 14px 11px}
 .opts button:active{box-shadow:inset 0 -1px 0 #a9d3df;transform:translateY(3px)}.opts button.good{background:#3f9c30;box-shadow:inset 0 -5px 0 #2b7320}.opts button.bad{background:#d93a24;box-shadow:inset 0 -5px 0 #a82514}
 #toast,#tip{border-radius:14px;background:#0b3d4c;font:800 14.5px/1.3 var(--bd);padding:11px 16px}#pop{border-radius:16px;font:400 25px var(--hd);box-shadow:var(--lip)}
@@ -1074,7 +1017,84 @@ fieldset[hidden]{display:none!important}
 .bx-t{margin-top:16px;min-width:132px;text-align:center;padding:7px 20px 10px;border-radius:24px;background:var(--y);color:var(--on);font:400 32px/1 var(--hd);font-variant-numeric:tabular-nums;box-shadow:0 5px 0 #0b3d4c;animation:bxm .4s .5s cubic-bezier(.2,1.6,.4,1) both}
 .bs{position:absolute;left:50%;top:32%;width:15px;height:15px;margin:-8px;border-radius:4px;background:var(--y);opacity:0;animation:bxs .75s calc(.24s + var(--d)) cubic-bezier(.15,.8,.4,1)}.bs:nth-child(3n){background:#fff;border-radius:50%}@keyframes bxs{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--bx),var(--by)) rotate(200deg) scale(.3);opacity:0}}
 #boostX.out{background:#0000;transition:background .34s}#boostX.out :is(.bx-r,.bx-b,.bx-t){opacity:0;transition:opacity .2s;animation-play-state:paused}#boostX.still *{animation:none!important}#boostX.still{animation:none}
+/* ---------- 24/12, after a game on a phone ---------- */
+/* a card while playing: dots for « 1 of 3 », the name, where it is */
+.fdots{display:flex;gap:7px;justify-content:center;margin:-2px 0 10px}.fdots i{width:9px;height:9px;border-radius:5px;background:#c5dde5;transition:width .2s}.fdots i.on{width:24px;background:var(--deep)}
+.fiche .wh{margin:5px 0 16px;font:700 16.5px/1.3 var(--bd);color:var(--mut)}.fiche .wh.nt{margin-top:-10px;color:var(--ink)}
+.lad{justify-content:flex-start}
+/* a game, not a page: nothing is selected, no menu under a long press; what is typed or pasted works as usual (jeu.js stops the menu) */
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img,svg,a{-webkit-user-drag:none}
+/* to the edges of the screen, without the full screen: --tg, the strip of the phone's own bar, keeps what floats over the map above it */
+:root{--tg:env(safe-area-inset-bottom,0px)}body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+@media(max-width:899px){[data-view=play] #mapBox{border-radius:26px 26px 0 0}}
 </style>
+</head>
+<body>
+<svg id="oukSp" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100%" height="100%" fill="#2aa7c9"/></svg><script>try{if(sessionStorage.getItem('kcNoSp')){sessionStorage.removeItem('kcNoSp');document.getElementById('oukSp').remove()}}catch(e){}</script>
+<div id="app" data-view="home">
+<header id="hdr"><h1 aria-label="Oukcé"></h1><span class="grow"></span><button type="button" id="kcInstH" hidden>Installer</button><button type="button" class="chip" id="chS"></button><button type="button" class="chip" id="chC"></button><button id="pfBtn" aria-label="Mon profil"></button><button id="setBtn" aria-label="Réglages" hidden></button></header>
+<div id="bar"><button id="quit" aria-label="Quitter">✕</button><div class="pb"><i id="pbi"></i></div><div id="segs"></div><span id="combo"></span><span id="pcnt"></span></div>
+<main>
+<div id="mapBox">
+<div id="tiles" aria-hidden="true"></div><svg id="map" xmlns="http://www.w3.org/2000/svg"><defs id="gF"></defs><defs><linearGradient id="fdL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient><linearGradient id="fdR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient><linearGradient id="fdT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient><linearGradient id="fdB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f0f0ed"/><stop offset="1" stop-color="#f0f0ed" stop-opacity="0"/></linearGradient></defs><g id="gE"><rect x="-30" y="-30" width="190" height="4156" fill="url(#fdL)"/><rect x="3936" y="-30" width="190" height="4156" fill="url(#fdR)"/><rect x="-30" y="-30" width="4156" height="190" fill="url(#fdT)"/><rect x="-30" y="3936" width="4156" height="190" fill="url(#fdB)"/></g><path id="gT2"/><g id="gO"></g><g id="gC"></g><g id="gP"></g><g id="gM"></g><g id="gL"></g></svg>
+<div id="attr">© IGN · © OpenStreetMap</div>
+<div id="ring" hidden><i></i></div><div id="cross" hidden></div>
+<div id="load">Chargement de la carte…</div>
+<div id="q" hidden></div>
+<div id="zoom"><button id="bmB" aria-label="Changer de fond de carte" hidden>Plan</button><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zr" aria-label="Vue d'ensemble"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></div>
+<div id="legend"></div>
+<div id="tip"></div><div id="toast" hidden></div><div id="pop" hidden></div>
+<div id="sheet" hidden></div><div id="hud" hidden></div>
+</div>
+<section id="home"></section>
+</main>
+<section id="scr" hidden></section>
+</div>
+<dialog id="setD"><form method="dialog">
+<h2>Réglages</h2>
+<fieldset><legend>Questions</legend>
+<label>Réponse sur la carte <select name="quick"><option value="0">précise · 3 essais</option><option value="1">rapide · 1 toucher, noté à la distance</option></select></label></fieldset>
+<fieldset><legend>Types de questions</legend><div id="qtOpts"></div>
+<p class="sub" style="margin:4px 0 2px">« Temps de trajet » et « département » sont des questions bonus : elles ne déplacent pas les dates de révision.</p></fieldset>
+<fieldset><legend>Mes lieux</legend><div id="plList"></div>
+<div class="row" style="margin:6px 0 2px"><button type="button" id="plAdd">Ajouter un lieu</button></div>
+<p class="sub" style="margin:4px 0 2px">Coche jusqu'à 2 lieux : les fiches donnent le temps de trajet depuis chacun. Pour un lieu ajouté, le temps est estimé à quelques minutes près (signe ≈).</p></fieldset>
+<fieldset><legend>Carte</legend>
+<label><input type="checkbox" name="refs"> Nommer les villes repères pendant les questions</label>
+<label><input type="checkbox" name="pins"> Afficher mes lieux sur la carte</label>
+<label hidden><input type="checkbox" name="ch"> Montrer mes chantiers (carte, légende et fiches)</label>
+<label><input type="checkbox" name="lim"> Afficher les limites des communes</label>
+<div id="layerOpts"></div></fieldset>
+<fieldset><legend>Confort</legend>
+<label><input type="checkbox" name="snd"> Sons</label>
+<label><input type="checkbox" name="vib"> Vibrations</label>
+<label><input type="checkbox" name="ani"> Animations</label>
+<label id="remL" hidden><input type="checkbox" name="rem"> Rappel quotidien à 20 h 30 si aucune manche n'est jouée</label></fieldset>
+<p class="sub" style="margin:0">Fonds de carte : © IGN (relief, routes et rivières de la BD CARTO). Bourgs : © les contributeurs d'OpenStreetMap.</p>
+<p class="sub" id="syncNote" style="margin:0"></p>
+<p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcZoneS">Ma zone de jeu</button><button type="button" id="kcAcc">Compte et sauvegarde</button><a class="sub" id="kcPriv" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
+<p class="sub" style="margin:0">Effacer les communes apprises remet la carte à zéro. Les XP, les pièces, la série et les badges sont gardés.<button type="button" id="resetP">Effacer mes communes apprises</button></p>
+<div class="act"><button class="go" value="ok">Fermer</button></div>
+</form></dialog>
+<dialog id="bkD"><form method="dialog"><h2>Sauvegarde de ma progression</h2>
+<p class="sub" id="bkTxt" style="margin:0">Ce code contient toute ta progression : communes, XP, pièces, tenues et réglages. Garde-le en lieu sûr, ou colle-le sur un autre appareil : Réglages › Compte et sauvegarde › Importer une progression.</p>
+<textarea id="bkCode" readonly rows="5" aria-label="Code de ta progression"></textarea><p class="sub" id="bkMsg" role="status" style="margin:0"></p>
+<div class="act"><button type="button" id="bkCopy">Copier le code</button><button class="go" value="x">Fermer</button></div></form></dialog>
+<dialog id="cfgD"><form method="dialog" id="cfgF">
+<h2>Sélection pour le jeu libre</h2>
+<fieldset><legend>Territoire</legend>
+<label><input type="radio" name="ter" value="0" checked> Les deux</label><label><input type="radio" name="ter" value="1"> 1er territoire</label><label><input type="radio" name="ter" value="2"> 2nd territoire</label></fieldset>
+<fieldset><legend>Départements</legend><div id="depBox"></div></fieldset>
+<fieldset><legend>Communes</legend>
+<label>Population minimum <select name="pop"><option value="0">Toutes</option><option value="300">300 hab. et +</option><option value="500">500 hab. et +</option><option value="1000">1 000 hab. et +</option><option value="2000">2 000 hab. et +</option><option value="5000">5 000 hab. et +</option></select></label>
+<label><input type="checkbox" name="hint"> Indiquer le département dans la question</label>
+<div class="sub" id="poolN"></div></fieldset>
+<div class="act"><button value="cancel">Annuler</button><button class="go" value="go">Enregistrer</button></div>
+</form></dialog>
+<dialog id="pkD"><form method="dialog"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
+<dialog id="stD"><form method="dialog"><h2>Statistiques</h2><div id="stTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
+<dialog id="lgD"><form method="dialog"><h2>Les couleurs de la carte</h2><div id="lgTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
+<dialog id="endD"><form method="dialog"><h2 id="endT"></h2><div id="endTxt"></div><div class="act" id="endAct"></div><div id="chest" hidden></div></form></dialog>
 <script>
 {
    // the fonts come after the first display, never before it
@@ -1102,7 +1122,7 @@ const NEWPER={5:4,10:8,15:12,20:16},REVCAP={5:25,10:45,15:70,20:95},ZKM=[0,260,1
 
 /* ---------- saved state ---------- */
 const LS='tplParcours1',LSS='tplSess1',LSC='tplQuizCfg';
-const SET0={min:10,write:1,auto:1,adv:3000,refs:1,pins:1,ch:1,lay:{},ts:0,quick:0,snd:1,vib:1,ani:1,fs:1,rem:1,qt:{}};
+const SET0={min:10,write:1,auto:1,adv:3000,refs:1,pins:1,ch:1,lay:{},ts:0,quick:0,snd:1,vib:1,ani:1,rem:1,qt:{}};
 /* kinds of questions; « find » (touch the place) is always there, the others can be switched off in the settings */
 const QT=[['find','Toucher l\'endroit sur la carte'],['mcq','Quelle commune ? (un point, quatre noms)'],['phone','Au téléphone : « J\'habite à… »'],['phoneRev','Au téléphone : « C\'est entre… »'],['write','Écrire le nom'],['time','Combien de minutes de trajet'],['dept','Quel département'],['duel','Duels entre communes confondues']];
 const qtOn=t=>t==='find'||(t==='write'?!!P.set.write:(P.set.qt||{})[t]!==0);
@@ -1428,12 +1448,7 @@ function nearest(px,py,thr){const[mx,my]=toMap(px,py);let b=-1,bd=1e9,b2=1e9;for
 /* ---------- small UI helpers ---------- */
 function setQ(h){Q.hidden=!h;Q.innerHTML=h||'';cov=null}
 const shSync=()=>{box.style.setProperty('--sh',(sheet.hidden?0:sheet.offsetHeight)+'px');cov=null};
-/* Chrome on Android lays its own message (« … pour quitter le plein écran ») over the bottom of the page for some seconds each time the page takes the whole screen, and what lies under it cannot be touched.
-   From the request for the whole screen until that message has gone, the sheet and the map buttons keep above that strip; the room is given back when the sheet next changes, never under a finger. */
-const TGOK=/Android/i.test(navigator.userAgent)&&!/; wv\)/.test(navigator.userAgent);let tgT=0,tgTm=0;
-function tgArm(){if(!TGOK)return;tgT=performance.now()+8000;box.style.setProperty('--tg','100px');clearTimeout(tgTm);tgTm=setTimeout(()=>{if(sheet.hidden)tgEnd()},8100);shSync()}
-function tgEnd(){if(!tgT)return;tgT=0;clearTimeout(tgTm);box.style.removeProperty('--tg');shSync()}
-function setSheet(h){if(tgT&&performance.now()>tgT)tgEnd();sheet.hidden=!h;sheet.innerHTML=h||'';shSync()}
+function setSheet(h){sheet.hidden=!h;sheet.innerHTML=h||'';shSync()}
 const fb=h=>{const f=$('#fb');if(f)f.innerHTML=h};
 const sayBtn=t=>tts?'<button type="button" class="say" data-say="'+esc(t)+'" aria-label="Écouter">'+SPK+'</button>':'';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-say]');if(b&&tts){try{tts.speak(b.dataset.say,{language:'fr'}).catch(()=>{})}catch(x){}}});
@@ -1460,28 +1475,34 @@ function refreshPlaces(){if(!C.length)return;if(app.dataset.view==='home')render
 function activePlaces(){const out=[];for(const p of (G&&G.live&&KLhome?[KLhome]:PERSO.places)){if(!p.on||out.length>=2||(p.ref==='tt'&&!(C.length&&C[0].tt!=null)))continue;if(p.ref==='tt')out.push({id:p.id,n:p.n,x:p.x,y:p.y,approx:false,min:i=>C[i].tt,km:i=>C[i].km});else if(exactT(p))out.push({id:p.id,n:p.n,x:p.x,y:p.y,approx:false,min:i=>p.t[i],km:Array.isArray(p.km)&&p.km.length===C.length?i=>p.km[i]:null});else if(ptOk(p)){const t=PT[p.id].t;out.push({id:p.id,n:p.n,x:p.x,y:p.y,approx:true,min:i=>t[i],km:null})}else ensureTimes(p)}return out}
 function timesHtml(i){const a=activePlaces().map(p=>{const m=p.min(i);if(m==null)return'';const k=p.km&&p.km(i);return esc(p.n)+' : '+(p.approx?'≈ ':'')+(m>=254&&p.approx?'plus de 4 h':fmtT(m))+(k!=null?' ('+k+' km)':'')}).filter(Boolean);return a.length?'<li>'+a.join(' · ')+'</li>':''}
 function applyCh(){const ch=PERSO.ch||{};for(const c of C){const v=ch[c.c];if(Array.isArray(v)&&v.length)c.ch=v.map(String);else delete c.ch}}
-function ficheHtml(i,extra){const c=C[i],nb=c.nb.slice(0,extra?8:4).map(j=>C[j].n).join(', '),k=getCard(i),note=P.notes[c.c];
- let mem='';if(k){const d=k.due-today();mem='<li>Souvenir estimé : '+Math.round(Rnow(i)*100)+' %. Prochaine révision '+(d<=0?"aujourd'hui":d===1?'demain':'dans '+d+' jours')+'.</li>'}
- return'<div class="big">'+esc(nm(i))+' '+sayBtn(c.n)+'</div><div class="sub">'+esc(c.d)+' · '+fmtN(c.p)+' hab. · '+'niveau '+c.L+'</div><ul><li>'+esc(cap(c.pos))+'</li>'+timesHtml(i)+(HUBS[c.h]&&HUBS[c.h].i!==i&&c.ht?'<li>'+fmtT(c.ht)+' '+esc(de(HUBS[c.h].n))+'</li>':'')+(c.ax&&AXES.length?'<li>Sur '+esc(c.ax.slice(0,3).map(k=>axLab(AXES[k])).join(', '))+'</li>':'')+(nb?'<li>Voisines : '+esc(nb)+'</li>':'')+(c.ch&&chOn()?'<li>Chantier : '+esc(c.ch.join(' ; '))+'</li>':'')+(note&&note[0]&&!extra?'<li>Ma note : '+esc(note[0])+'</li>':'')+(extra?mem:'')+'</ul>'}
+/* extra: the card one opens on purpose (Explorer), with the figures. While playing: the name, where it is, the player's own note */
+function ficheHtml(i,extra){const c=C[i],note=P.notes[c.c],top='<div class="big">'+esc(nm(i))+' '+sayBtn(c.n)+'</div>';
+ if(!extra)return top+'<p class="wh">'+esc(cap(c.pos))+'</p>'+(note&&note[0]?'<p class="wh nt">'+esc(note[0])+'</p>':'');
+ const nb=c.nb.slice(0,4).map(j=>C[j].n).join(', ');
+ return top+'<div class="sub">'+esc(c.d)+' · '+fmtN(c.p)+' hab.</div><ul><li>'+esc(cap(c.pos))+'</li>'+timesHtml(i)+(nb?'<li>Voisines : '+esc(nb)+'</li>':'')+(c.ch&&chOn()?'<li>Chantier : '+esc(c.ch.join(' ; '))+'</li>':'')+'</ul>'}
+/* the instruction under a question: only for someone who has hardly played; and the small line above, only when it says something the question does not */
+const tell=t=>Object.keys(P.cards).length<4?t:'';
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
 function near(i,k){const c=C[i];return C.map((d,j)=>[j,(d.x-c.x)**2+(d.y-c.y)**2]).filter(a=>a[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,k).map(a=>a[0])}
 function distractors(i,n,grp){const c=C[i],seen=new Set([i]),out=[],push=j=>{if(out.length<n&&!seen.has(j)&&C[j].n!==c.n){seen.add(j);out.push(j)}};
  if(grp)shuffle(grp.slice()).forEach(push);confOf(i).forEach(push);shuffle(c.nb.slice()).forEach(push);if(out.length<n)near(i,14).forEach(push);return out}
 function setup(i,o){PZ.pin(-1);olx=[];outTg=false;nameAll=false;noDn=!!o.noDn;tapPts=[];tapTo=null;bmFor('');mapMode=o.mode||'plain';marks=new Map(sessMarks);forced=new Set();forcedA=new Set();refL=Math.min(C[i].L,4);hideLab=new Set(o.hide||[i]);focus=o.focus||null;showAll=false;for(const[k,v]of o.marks||[])marks.set(k,v);paint()}
-const qHead=(it,d)=>'<div class="k">'+esc(it.label||d)+'</div>';
+const qHead=(it,d)=>it.label||d?'<div class="k">'+esc(it.label||d)+'</div>':'';
 
 /* ---------- exercises ---------- */
 const fmtKm=d=>d<10?(Math.round(d*10)/10).toString().replace('.',',')+' km':Math.round(d)+' km';
+/* inside the zone, learned commune or not */
+const inTerr=(x,y)=>typeof KLin==='function'?KLin(x,y):C.some(c=>kmB(c,{x,y})<6);
 function exFind(it,done){const i=it.i,c=C[i],scope=it.scope||'free',dots=scope==='packet',quick=!dots&&(!!P.set.quick||!!it.quick),max=quick?1:it.max||3,wrong=[];let hint=false,over=false,miss=0,tapD=null,nearF=false;const t0=performance.now();
  setup(i,{focus:dots?new Set(it.grp):null});setSheet('');
  const dep=it.dep||c.L>=3?' <small>'+esc(c.d)+'</small>':'';
- setQ(qHead(it,'Où est-ce ?')+'<div class="big"><span class="sg">'+esc(C[i].n)+'</span>'+dep+' '+sayBtn(c.n)+'</div><div class="fb" id="fb">'+(dots?'Touche son point sur la carte.':quick?'Touche l\'endroit où elle se trouve. Un seul essai.':'Touche l\'endroit où elle se trouve.')+'</div><div class="row"><button id="hint">Indice</button><button id="idk">Je ne sais pas</button></div>');
+ setQ(qHead(it,'Où est-ce ?')+'<div class="big"><span class="sg">'+esc(C[i].n)+'</span>'+dep+' '+sayBtn(c.n)+'</div><div class="fb" id="fb">'+tell(dots?'Touche son point sur la carte.':'Touche l\'endroit où elle se trouve.')+'</div><div class="row"><button id="hint">Indice</button><button id="idk">Je ne sais pas</button></div>');
  if(dots)go(boxOf(it.grp),.18);else if(scope==='zone')go(zoneBox(i,ZKM[c.L]),0);else go(it.box||base,.04);
- const end=ok=>{if(over)return;over=true;const ms=performance.now()-t0;let g=1;if(ok)g=miss===0?(hint?2:ms<6000&&scope==='free'?4:3):miss===1?2:1;done({ok,first:ok&&!miss&&!hint,wrong,hint,ms,grade:g,tapD,near:nearF,one:max===1})};
- $('#hint').onclick=()=>{hint=true;$('#hint').disabled=true;fb('Indice : '+esc(c.pos)+'.');const a=anchorsOf(i);a.ins.forEach(j=>{forced.add(j);if(!marks.has(j))marks.set(j,'rf')});c.pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});paint();labels()};
+ const end=ok=>{if(over)return;over=true;const ms=performance.now()-t0;let g=1;if(ok)g=miss===0?(hint?2:ms<6000&&scope==='free'?4:3):miss===1?2:1;done({ok,first:ok&&!miss&&!hint,wrong,miss,hint,ms,grade:g,tapD,near:nearF,one:max===1})};
+ $('#hint').onclick=()=>{hint=true;$('#hint').disabled=true;fb(esc(cap(c.pos)));const a=anchorsOf(i);a.ins.forEach(j=>{forced.add(j);if(!marks.has(j))marks.set(j,'rf')});c.pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});paint();labels()};
  $('#idk').onclick=()=>end(false);
  const no=(j,from)=>{miss++;if(j>=0&&j!==i&&!wrong.includes(j)){wrong.push(j);marks.set(j,'wx');forced.add(j)}paint();if(miss>=max)return end(false);
-  fb('Non'+(j>=0?', là c\'est <b>'+esc(nm(j))+'</b>':'')+'. Cherche à '+Math.max(1,Math.round(kmB(from,c)))+' km '+dirWord(from,c)+'. Encore '+pl(max-miss,'essai')+'.')};
+  fb((j>=0?'Là, c\'est <b>'+esc(nm(j))+'</b>. ':'')+'Cherche '+Math.max(1,Math.round(kmB(from,c)))+' km '+dirWord(from,c)+'.')};
  if(dots)H={pick(j){if(over)return;if(!focus.has(j)){toast("C'est l'un des gros points bleus.");return}if(j===i)return end(true);if(wrong.includes(j))return;no(j,C[j])}};
  else{needPoly();H={async tapAt(mx,my,e){if(over)return;if(!POLY&&!(await needPoly()))return;if(over)return;
    const j=communeAt(mx,my),mouse=e&&e.pointerType==='mouse',sz=j>=0?PSIZE[j]:50;
@@ -1490,32 +1511,33 @@ function exFind(it,done){const i=it.i,c=C[i],scope=it.scope||'free',dots=scope==
    if(e&&sz/V.s<(mouse?12:30)&&V.s>sMin*1.05){zoomAt(Math.max(.2,sz/(V.s*(mouse?40:80))),e.clientX,e.clientY,true);toast('Zoom. Touche maintenant l\'endroit précis.');return}
    const p={x:mx,y:my},d=kmB(p,c);
    if(j===i||d<=Math.max(1.2,Math.min(3,16*V.s*KMU))){tapPts.push({x:mx,y:my,ok:1});tapD=d;return end(true)}
-   if(j<0){toast('C\'est en dehors du territoire.');return}
+   if(j<0){if(!inTerr(mx,my)){toast('C\'est en dehors du territoire.');return}
+    if(tapPts.some(t=>!t.ok&&Math.hypot(t.x-mx,t.y-my)<14*V.s))return}
    if(wrong.includes(j)){toast('Déjà essayé : '+nm(j)+'.');return}
    tapPts.push({x:mx,y:my,ok:0});tapD=d;no(j,p)}}}}
 function exMcq(it,done){const i=it.i,c=C[i],wrong=[];let over=false;const opts=shuffle([i,...distractors(i,3,it.grp)]);
  setup(i,{hide:opts,marks:[[i,'tg']]});
- setQ(qHead(it,'Quelle commune ?')+'<div class="big">Quelle est cette commune ?</div><div class="fb" id="fb"></div>');
+ setQ(qHead(it)+'<div class="big">Quelle est cette commune ?</div><div class="fb" id="fb"></div>');
  setSheet('<div class="opts">'+opts.map(o=>'<button data-o="'+o+'">'+esc(nm(o))+'</button>').join('')+'</div>');
  go(zoneBox(i,ZKM[c.L]*.5),0);H={};
- sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;const o=+b.dataset.o;if(o===i){over=true;done({ok:true,first:!wrong.length,wrong,grade:wrong.length?2:3})}else{wrong.push(o);b.classList.add('bad');b.disabled=true;if(wrong.length>=2){over=true;done({ok:false,wrong,grade:1})}else fb('Non. Encore un essai.')}})}
+ sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;const o=+b.dataset.o;if(o===i){over=true;done({ok:true,first:!wrong.length,wrong,grade:wrong.length?2:3})}else{wrong.push(o);b.classList.add('bad');b.disabled=true;if(wrong.length>=2){over=true;done({ok:false,wrong,grade:1})}else fb('Non.')}})}
 function exWrite(it,done){const i=it.i,c=C[i],wrong=[];let tries=0,hint=false,over=false;const t0=performance.now(),goalN=norm(c.n),tol=goalN.length<6?0:goalN.length<12?1:2;
  setup(i,{marks:[[i,'tg']]});setSheet('');
- setQ(qHead(it,'Écris le nom')+'<div class="big">Comment s\'appelle cette commune ?</div><form class="row" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Nom de la commune"><button class="go">Valider</button></form><div class="fb" id="fb">'+(it.dep||c.L>=3?esc(c.d):'')+'</div><div class="row"><button id="hint">Première lettre</button><button id="idk">Je ne sais pas</button></div>');
+ setQ(qHead(it)+'<div class="big">Comment s\'appelle cette commune ?</div><form class="row" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Nom de la commune"><button class="go">Valider</button></form><div class="fb" id="fb">'+(it.dep||c.L>=3?esc(c.d):'')+'</div><div class="row"><button id="hint">Première lettre</button><button id="idk">Je ne sais pas</button></div>');
  const wi=$('#wi'),zb=zoneBox(i,ZKM[c.L]*.5);wi.addEventListener('focus',()=>setTimeout(()=>{if(!over&&sess&&document.contains(wi))go(zb,0)},300));
  go(zb,0);H={};if(!coarse)wi.focus({preventScroll:true});
  const end=(ok,typo)=>{if(over)return;over=true;wi.blur();const ms=performance.now()-t0;done({ok,first:ok&&!tries&&!hint,wrong,hint,typo,name:true,ms,grade:ok?(tries||hint?2:typo?3:ms<12000?4:3):0})};
  $('#wf').onsubmit=e=>{e.preventDefault();const v=norm(wi.value);if(!v||over)return;if(v===goalN)return end(true);
   const other=(byNorm.get(v)||[]).filter(j=>j!==i);let m='Non.';
   if(other.length){wrong.push(other[0]);m='Non : '+esc(nm(other[0]))+' est ailleurs.'}else if(lev(v,goalN)<=tol)return end(true,true);
-  tries++;if(tries>=3)return end(false);fb(m+' Encore '+pl(3-tries,'essai')+'.');wi.select()};
- $('#hint').onclick=()=>{hint=true;$('#hint').disabled=true;fb('Indice : '+esc(c.n.split('').map((ch,x)=>x===0||/[\s\-']/.test(ch)?ch:'•').join('')))};
+  tries++;if(tries>=3)return end(false);fb(m);wi.select()};
+ $('#hint').onclick=()=>{hint=true;$('#hint').disabled=true;fb(esc(c.n.split('').map((ch,x)=>x===0||/[\s\-']/.test(ch)?ch:'•').join('')))};
  $('#idk').onclick=()=>end(false)}
 function posOptions(i){const c=C[i],A=new Set(c.pr),pool=[];for(let j=0;j<C.length;j++){const d=C[j];if(j===i||d.pos===c.pos||Math.abs(d.L-c.L)>1||d.pr.some(r=>A.has(r)))continue;const km=kmB(d,c);if(km<12||km>110)continue;pool.push(j)}
  shuffle(pool);const out=[],seen=new Set([c.pos]);for(const j of pool){if(!seen.has(C[j].pos)){seen.add(C[j].pos);out.push(C[j].pos)}if(out.length===3)break}return shuffle([c.pos,...out])}
 function exPhone(it,done){const i=it.i,c=C[i];let over=false;const opts=posOptions(i);
  setup(i,{});
- setQ(qHead(it,'Au téléphone')+'<div class="big">« J\'habite à '+esc(nm(i))+'. » '+sayBtn("J'habite à "+c.n+'.')+'</div><div class="fb" id="fb">'+(typeof OUKLOGO!=='undefined'?OUKLOGO:'Ouk’cé ?')+'</div>');
+ setQ(qHead(it)+'<div class="big">« J\'habite à '+esc(nm(i))+'. » '+sayBtn("J'habite à "+c.n+'.')+'</div><div class="fb" id="fb">'+(typeof OUKLOGO!=='undefined'?OUKLOGO:'Ouk’cé ?')+'</div>');
  setSheet('<div class="opts">'+opts.map((o,x)=>'<button data-o="'+x+'">'+esc(cap(o))+'</button>').join('')+'</div>');
  go(base,.04);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=opts[+b.dataset.o]===c.pos;done({ok,first:ok,wrong:[],grade:ok?3:1})})}
@@ -1523,43 +1545,43 @@ function exPhoneRev(it,done){const i=it.i,c=C[i],a=anchorsOf(i);let over=false;c
  for(let j=0;j<C.length;j++){const d=C[j];if(j===i||d.pos===c.pos||d.n===c.n||Math.abs(d.L-c.L)>1||a.ins.includes(j))continue;const km=kmB(d,c);if(km>=8&&km<=70)pool.push(j)}
  const opts=shuffle([i,...shuffle(pool).slice(0,3)]);
  setup(i,{hide:opts});a.ins.forEach(j=>forced.add(j));c.pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});
- setQ(qHead(it,'Au téléphone')+'<div class="big">« C\'est '+esc(c.pos)+'. »</div><div class="fb" id="fb">De quelle commune parle le client ?</div>');
+ setQ(qHead(it)+'<div class="big">« C\'est '+esc(c.pos)+'. »</div><div class="fb" id="fb">Quelle commune ?</div>');
  setSheet('<div class="opts">'+opts.map(o=>'<button data-o="'+o+'">'+esc(nm(o))+'</button>').join('')+'</div>');
  const b=boxOf(a.ins,[...a.pts,{x:c.x,y:c.y}]),m=30/KMU;go({x:b.x-m,y:b.y-m,w:b.w+2*m,h:b.h+2*m},0);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const o=+b.dataset.o,ok=o===i;done({ok,first:ok,wrong:ok?[]:[o],grade:ok?3:1})})}
 function exDuel(it,done){const i=it.i,o=it.o;let over=false;
  setup(i,{hide:[i,o],focus:new Set([i,o]),marks:[[i,'pk'],[o,'pk']]});olx=[i,o];paint();refL=Math.min(C[i].L,C[o].L,4);setSheet('');
- setQ(qHead(it,'À ne pas confondre')+'<div class="big">Laquelle est '+esc(nm(i))+' ?</div><div class="fb" id="fb">Touche l\'une des deux communes entourées.</div>');
+ setQ(qHead(it,'À ne pas confondre')+'<div class="big">Laquelle est '+esc(nm(i))+' ?</div><div class="fb" id="fb">'+tell('Touche l\'une des deux communes entourées.')+'</div>');
  go(boxOf([i,o]),.55);
  needPoly();H={pick(j){if(over||(j!==i&&j!==o))return;over=true;done({ok:j===i,first:j===i,wrong:j===i?[]:[j],grade:j===i?3:1})},
   async tapAt(mx,my){if(over)return;if(!POLY)await needPoly();const j=POLY?communeAt(mx,my):-1;if(j===i||j===o)return H.pick(j);const a=Math.hypot(C[i].x-mx,C[i].y-my),b=Math.hypot(C[o].x-mx,C[o].y-my);if(!POLY&&Math.min(a,b)<Math.hypot(C[i].x-C[o].x,C[i].y-C[o].y))H.pick(a<b?i:o)}}}
 function ctxBox(i,a){const ids=[i,...a.ins],h=HUBS[C[i].h];if(h&&kmB(C[h.i],C[i])<45)ids.push(h.i);const b=boxOf(ids,a.pts),m=Math.max(b.w,b.h,400);return{x:b.x+b.w/2-m/2,y:b.y+b.h/2-m/2,w:m,h:m}}
 function exDiscover(it,done){const g=it.grp,L=C[g[0]].L,known=new Set(),pk=it.pk!=null?PK[it.pk]:null;let k=0;
  setup(g[0],{hide:[],focus:new Set(g)});
- setQ('<div class="k">'+(it.ax!=null&&AXES[it.ax]?'Le long de '+esc(axLab(AXES[it.ax]))+' · '+esc(AXES[it.ax].sub):pk&&!pk.L?'Autour '+esc(de(pk.n))+' · '+esc(pk.sub):'Nouveau paquet · niveau '+L+' · '+LV[L][0].toLowerCase())+'</div><div class="big">'+pl(g.length,'commune')+' à découvrir</div><div class="fb">Fais défiler les fiches ou touche les points bleus.</div>');
+ setQ('<div class="big">'+pl(g.length,'nouvelle commune','nouvelles communes')+'</div>');
  const show=()=>{const i=g[k],a=anchorsOf(i);marks=new Map(g.map(j=>[j,'pk']));marks.set(i,'tg');forced=new Set(g);forcedA=new Set();a.ins.forEach(j=>forced.add(j));C[i].pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});outTg=true;nameAll=true;bmFor('f');paint();
-  setSheet('<div class="fiche"><div class="sub">Fiche '+(k+1)+' sur '+g.length+'</div>'+ficheHtml(i)+'<div class="row"><button id="dp" aria-label="Fiche précédente"'+(k?'':' disabled')+'>‹</button><button id="dk" aria-pressed="'+known.has(i)+'">Je la connais déjà</button><button id="dn" class="go">'+(k<g.length-1?'Suivante':'Commencer')+'</button></div></div>');
+  setSheet('<div class="fiche"><div class="fdots" role="img" aria-label="Fiche '+(k+1)+' sur '+g.length+'">'+g.map((_,x)=>'<i'+(x===k?' class="on"':'')+'></i>').join('')+'</div>'+ficheHtml(i)+'<div class="row"><button id="dp" aria-label="Fiche précédente"'+(k?'':' disabled')+'>‹</button><button id="dk" aria-pressed="'+known.has(i)+'">Je connais</button><button id="dn" class="go">'+(k<g.length-1?'Suivante':'Commencer')+'</button></div></div>');
   $('#dp').onclick=()=>{k--;show()};$('#dk').onclick=()=>{known.has(i)?known.delete(i):known.add(i);$('#dk').setAttribute('aria-pressed',known.has(i))};
   $('#dn').onclick=()=>{if(k<g.length-1){k++;show()}else done({skip:true,known:g.filter(j=>known.has(j))})};
   go(ctxBox(i,a),.1)};
  show();H={pick(j){const x=g.indexOf(j);if(x>=0){k=x;show()}}}}
 function exFiche(it,done){const i=it.i,a=anchorsOf(i);setup(i,{hide:[],marks:[[i,'tg']]});outTg=true;nameAll=true;bmFor('f');paint();forced.add(i);a.ins.forEach(j=>forced.add(j));C[i].pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});C[i].nb.slice(0,6).forEach(j=>forced.add(j));
- setQ('<div class="k">Celle-ci te résiste</div><div class="big">Prends dix secondes pour la regarder</div>');
- setSheet('<div class="fiche">'+ficheHtml(i)+'<div class="row"><span></span><button id="dn" class="go">J\'ai regardé</button></div></div>');
+ setQ('<div class="big">Celle-ci te résiste</div>');
+ setSheet('<div class="fiche">'+ficheHtml(i)+'<div class="row"><span></span><button id="dn" class="go">Continuer</button></div></div>');
  go(boxOf([i,...a.ins,...C[i].nb],a.pts),.15);H={};$('#dn').onclick=()=>done({skip:true})}
 function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)==null)return done({skip:true});const t=p.min(i);let over=false;const opts=new Set([t]),far=v=>[...opts].every(o=>Math.abs(o-v)>=Math.max(4,Math.round(Math.min(o,v)*.16)));
  for(const f of shuffle([.5,.68,1.36,1.7,2.1,.35])){if(opts.size>=4)break;const v=Math.max(2,Math.round(t*f+Math.random()*4-2));if(far(v))opts.add(v)}
  for(let v=t+7;opts.size<4;v+=7)if(far(v))opts.add(v);
  const list=[...opts].sort((a,b)=>a-b);
  setup(i,{hide:[],marks:[[i,'tg']]});forced.add(i);
- setQ(qHead(it,'Temps de trajet')+'<div class="big"><span class="sg">'+esc(nm(i))+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Trajet depuis « '+esc(p.n)+' » : combien de temps ?</div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(nm(i))+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">À combien de temps de '+esc(p.n)+' ?</div>');
  setSheet('<div class="opts two">'+list.map(o=>'<button data-o="'+o+'">'+fmtT(o)+'</button>').join('')+'</div>');
  go(boxOf([i],[{x:p.x,y:p.y}]),.3);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=+b.dataset.o===t;done({ok,first:ok,wrong:[],grade:ok?3:1,right:fmtT(t)+' depuis '+p.n})})}
 function exDept(it,done){const i=it.i,c=C[i];let over=false;const dist={};for(const d of C){if(d.d===c.d)continue;const k=(d.x-c.x)**2+(d.y-c.y)**2;if(!(dist[d.d]<=k))dist[d.d]=k}
  const opts=[c.d,...Object.keys(dist).sort((a,b)=>dist[a]-dist[b]).slice(0,3)].sort((a,b)=>a.localeCompare(b,'fr'));
  setup(i,{noDn:true});
- setQ(qHead(it,'Département')+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Dans quel département ?</div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Dans quel département ?</div>');
  setSheet('<div class="opts two">'+opts.map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>');
  go(base,.04);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=b.dataset.o===c.d;done({ok,first:ok,wrong:[],grade:ok?3:1,right:'c\'est '+(EN_DEP[c.d]||'dans '+c.d)})})}
@@ -1573,10 +1595,6 @@ function snd(kind){if(!P.set.snd)return;try{AC=AC||new(window.AudioContext||wind
 const vib=p=>{if(!P.set.vib)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 let popT=0;function pop(txt){if(!P.set.ani||reduce)return;const e=$('#pop');e.textContent=txt;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>e.hidden=true,1600)}
 function feedback(out,st){if(out.first){const m=st.combo>0&&st.combo%5===0;snd(m?'combo':'ok');vib(m?[20,40,20,40,40]:18);if(m)pop(sess&&sess.px&&sess.px.cmNew?'Série de 5 : XP ×1,5':'Série de '+st.combo+' !')}else if(out.ok){snd('near');vib(18)}else{snd('ko');vib([45,70,45])}}
-/* during a game the page asks for the whole screen (asked from the tap that starts the game; some viewers refuse, nothing breaks) */
-function fsOn(){if(!P.set.fs)return;try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){tgArm();const p=f.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>tgEnd())}}catch(e){tgEnd()}}
-for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))tgEnd()});for(const ev of['fullscreenerror','webkitfullscreenerror'])document.addEventListener(ev,()=>tgEnd());
-function fsOff(){try{if(document.fullscreenElement||document.webkitFullscreenElement){const f=document.exitFullscreen||document.webkitExitFullscreen,p=f&&f.call(document);if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 
 /* ---------- result banner ---------- */
 let resT=0,resHold=null;
@@ -1586,9 +1604,8 @@ function showResult(it,out,cb){const i=it.i,c=C[i],pos=!out.ok||it.ty==='phone'|
  if(out.ok)PZ.pin(i);
  hideLab=new Set();focus=null;outTg=true;nameAll=true;noDn=false;tapTo=tapPts.length?{x:c.x,y:c.y}:null;bmFor('r');paint();Q.querySelectorAll('.row,form').forEach(e=>e.remove());fb('');
  const auto=out.ok&&advMs()>0&&!out.typo,dur=Math.round(advMs()*(pos?1.5:1));
- const title=out.ok?(out.typo?'Presque. Regarde l\'orthographe.':out.near?'Presque : à '+fmtKm(out.tapD)+' du bourg.':pick(['Bravo !','Exact.','Bien vu.','C\'est ça.'])):'Raté'+(out.right?' : '+esc(out.right):'')+'.';
- const fing=out.tapD!=null&&!out.near?'<p class="td">'+(out.ok?'Ton doigt : à ':out.one?'Ton essai : à ':'Ton dernier essai : à ')+fmtKm(out.tapD)+' du bourg.</p>':'';
- setSheet('<div class="res fiche '+(out.ok?'good':'bad')+'"><div class="rt">'+title+PZ.xpChip()+'</div>'+PZ.ladH(it,out)+ficheHtml(i)+fing+'<div class="row"><span></span><button id="cont" class="go">Continuer</button></div>'+(auto?'<div class="cd"><i style="animation-duration:'+dur+'ms"></i></div>':'')+'</div>');
+ const title=out.ok?(out.typo?'Presque. Regarde l\'orthographe.':out.near?'Presque : à '+fmtKm(out.tapD)+' du bourg.':pick(['Bravo !','Exact.','Bien vu.','C\'est ça.'])):'Raté'+(out.right?' : '+esc(out.right):out.tapD!=null?', à '+fmtKm(out.tapD):'')+'.';
+ setSheet('<div class="res fiche '+(out.ok?'good':'bad')+'"><div class="rt">'+title+PZ.xpChip()+'</div>'+PZ.ladH(it,out)+ficheHtml(i)+'<div class="row"><span></span><button id="cont" class="go">Continuer</button></div>'+(auto?'<div class="cd"><i style="animation-duration:'+dur+'ms"></i></div>':'')+'</div>');
  if(pos||!showsWell(i)){const b=boxOf(pos?[i,...a.ins]:[i],pos?a.pts:null);go(b,pos?.3:1.6)}else schedLabels();
  PZ.xpFly();let gone=false;const next=()=>{if(gone)return;gone=true;clearTimeout(resT);cb()};
  $('#cont').onclick=next;
@@ -1604,7 +1621,7 @@ const BACK=3,later=(n,item)=>{item.w=n;insertAt(n,item)};
 function loadSess(){try{const s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&s.day===today()&&Array.isArray(s.queue))return s;if(s)localStorage.removeItem(LSS)}catch(e){}return null}
 function saveSess(){if(sess&&sess.kind==='day')try{localStorage.setItem(LSS,JSON.stringify({kind:'day',day:sess.day,queue:sess.queue,done:sess.done,st:sess.st,learn:sess.learn,duels:sess.duels}))}catch(e){}}
 const clearSess=()=>{try{localStorage.removeItem(LSS)}catch(e){}};
-function startSession(s){fsOn();snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;PZ.boostGo(nextItem)}
+function startSession(s){snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;PZ.boostGo(nextItem)}
 function updBar(){if(sess.cap)return PZ.bar();const tot=sess.done+sess.queue.length+1;$('#pbi').style.width=(sess.done/tot*100).toFixed(1)+'%';$('#pcnt').textContent=(sess.done+1)+' / '+tot;$('#combo').textContent=sess.st.combo>=3?'Série de '+sess.st.combo:''}
 function nextItem(){if(!sess)return;if(sess.cap&&sess.st.n>=sess.cap&&!PZ.extra()){sess.cur=null;saveSess();return endSession()}saveSess();const pick=()=>{let k=0;while(k<sess.queue.length&&sess.queue[k].w>0)k++;return k<sess.queue.length?sess.queue.splice(k,1)[0]:null};let it=pick();if(!it&&sess.kind==='day'&&sess.cap&&sess.st.n<sess.cap){sess.queue=mkManche().queue;it=pick()}if(!it)it=sess.queue.shift();sess.cur=it||null;if(!it)return endSession();updBar();ASK[it.ty](it,out=>afterAnswer(it,out))}
 function afterAnswer(it,out){if(!sess)return;const st=sess.st;
@@ -1672,7 +1689,7 @@ function startExam(mode,list){const pool=list&&list.length?list.slice():filtered
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
 function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=pool.length>=12?'tes communes apprises':'les repères du niveau 1';if(pool.length<12)pool=C.map((c,i)=>i).filter(i=>C[i].L===1);
  const bx=boxOf(pool),T=window.__chronoT||60000;let order=shuffle(pool.slice()),k=0,cur=-1,lock=true,over=false,tick=0,t0=0;
- fsOn();snd('');sess={kind:'chrono',st:{t0:now()},score:0,n:0,miss:[],stop:()=>{over=true;clearInterval(tick)}};app.dataset.view='play';
+ snd('');sess={kind:'chrono',st:{t0:now()},score:0,n:0,miss:[],stop:()=>{over=true;clearInterval(tick)}};app.dataset.view='play';
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;nameAll=false;noDn=false;tapPts=[];tapTo=null;outTg=false;homeBox=bx;bmFor('');paint();setSheet('');
  $('#pbi').style.width='100%';$('#pcnt').textContent='0';$('#combo').textContent='60 s';
  const ask=()=>{if(over)return;if(k>=order.length){order=shuffle(pool.slice());k=0}cur=order[k++];marks=new Map();forced=new Set();tapPts=[];tapTo=null;paint();
@@ -1684,7 +1701,7 @@ function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=
    tapPts=[{x:mx,y:my,ok:ok?1:0}];marks.set(cur,ok?'ok':'tg');forced=new Set([cur]);if(ok){sess.score++;snd('ok');vib(18)}else{sess.miss.push(cur);tapTo={x:c.x,y:c.y};snd('ko');vib([45,70,45])}
    paint();labels();$('#pcnt').textContent=sess.score;fb(ok?'<b style="color:var(--ok1)">Oui.</b>':'<b style="color:var(--ko)">Non, elle est là.</b>');setTimeout(ask,ok?380:950)}};
  requestAnimationFrame(()=>{go(bx,.06,true);t0=performance.now();ask();tick=setInterval(()=>{const left=Math.max(0,T-(performance.now()-t0));$('#pbi').style.width=(left/T*100).toFixed(1)+'%';$('#combo').textContent=Math.ceil(left/1000)+' s';if(left<=0)fin()},200)})}
-function startFill(pool){fsOn();sess={kind:'fill',st:{t0:now()}};app.dataset.view='play';nameAll=false;noDn=false;const inPool=new Set(pool),found=new Set();mapMode='plain';marks=new Map();sessMarks=new Map();focus=inPool.size<C.length?inPool:null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;paint();setSheet('');
+function startFill(pool){sess={kind:'fill',st:{t0:now()}};app.dataset.view='play';nameAll=false;noDn=false;const inPool=new Set(pool),found=new Set();mapMode='plain';marks=new Map();sessMarks=new Map();focus=inPool.size<C.length?inPool:null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;paint();setSheet('');
  $('#pbi').style.width='0%';$('#pcnt').textContent='0 / '+pool.length;$('#combo').textContent='';
  setQ('<div class="k">Remplis la carte</div><form class="row" id="ff"><input id="fi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape un nom de commune"><button type="button" id="give">Terminer</button></form><div class="fb" id="fb">Les communes trouvées se colorent toutes seules.</div>');
  homeBox=boxOf(pool);requestAnimationFrame(()=>go(homeBox,.06));H={};const fi=$('#fi');$('#ff').onsubmit=e=>e.preventDefault();
@@ -1692,7 +1709,7 @@ function startFill(pool){fsOn();sess={kind:'fill',st:{t0:now()}};app.dataset.vie
  fi.oninput=()=>{const hits=(byNorm.get(norm(fi.value))||[]).filter(i=>inPool.has(i)&&!found.has(i));if(!hits.length)return;hits.forEach(i=>{found.add(i);marks.set(i,'r1');forced.add(i)});paint();labels();bump(0,hits.length);dirty();
   $('#pbi').style.width=(found.size/pool.length*100)+'%';$('#pcnt').textContent=found.size+' / '+pool.length;fb('<b style="color:var(--ok1)">'+esc(C[hits[0]].n)+'</b>'+(hits.length>1?' ('+hits.length+' communes)':''));fi.value='';if(found.size===pool.length)fin()};
  $('#give').onclick=fin}
-function startPick(){if(PERSO.places.length>=6)return toast('Six lieux au maximum. Supprimes-en un dans les Réglages.');fsOn();
+function startPick(){if(PERSO.places.length>=6)return toast('Six lieux au maximum. Supprimes-en un dans les Réglages.');
  const cross=$('#cross'),put=()=>{if(!sess||sess.kind!=='pick')return;const r=rect(),[mx,my]=mid();cross.style.transform='translate('+(mx-r.left).toFixed(1)+'px,'+(my-r.top).toFixed(1)+'px)';cross.hidden=false},later=()=>setTimeout(put,350);
  const ro=window.ResizeObserver?new ResizeObserver(()=>put()):null;
  sess={kind:'pick',stop:()=>{cross.hidden=true;if(ro)ro.disconnect();removeEventListener('resize',put)}};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');
@@ -1708,9 +1725,9 @@ function startPick(){if(PERSO.places.length>=6)return toast('Six lieux au maximu
  $('#pkOk').onclick=()=>{const cr=cross.getBoundingClientRect(),[mx,my]=toMap(cr.left,cr.top);if(!(mx>=0&&my>=0&&mx<=EXT&&my<=EXT))return fb('La croix est hors de la carte.');
   const n=($('#pn').value.trim()||'Lieu '+(PERSO.places.length+1)).slice(0,24),p={id:'p'+Math.round(now()).toString(36),n,x:Math.round(mx*10)/10,y:Math.round(my*10)/10,on:PERSO.places.filter(q=>q.on).length<2?1:0};
   PERSO.places.push(p);placesChanged();goHome();toast('Lieu « '+n+' » ajouté'+(p.on?'':' (pas coché : 2 lieux le sont déjà)')+'.')}}
-function startExplore(sel){fsOn();sess={kind:'explore'};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');mapMode='mastery';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=true;homeBox=null;paint();
+function startExplore(sel){sess={kind:'explore'};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');mapMode='mastery';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=true;homeBox=null;paint();
  $('#pbi').style.width='0%';$('#pcnt').textContent='';$('#combo').textContent='';
- setQ('<div class="k">Explorer</div><form class="row" id="ef"><input id="ei" list="dl" autocomplete="off" placeholder="Chercher une commune"><button>Voir</button></form><datalist id="dl">'+C.map(c=>'<option value="'+esc(c.n)+'">').join('')+'</datalist><div class="fb" id="fb">Touche une commune sur la carte pour ouvrir sa fiche.</div>');
+ setQ('<div class="k">Explorer</div><form class="row" id="ef"><input id="ei" list="dl" autocomplete="off" placeholder="Chercher une commune"><button>Voir</button></form><datalist id="dl">'+C.map(c=>'<option value="'+esc(c.n)+'">').join('')+'</datalist><div class="fb" id="fb">Touche une commune sur la carte.</div>');
  setSheet('');let cur=null;
  const open=(i,zoom)=>{PZ.fiche();if(cur!=null)marks.delete(cur);cur=i;marks.set(i,'sel');forced=new Set([i]);paint();const c=C[i],note=P.notes[c.c];
   setSheet('<div class="fiche">'+ficheHtml(i,true)+'<label class="sub" for="note">Ma note (moyen mnémotechnique, client…)</label><textarea id="note" maxlength="300">'+esc(note?note[0]:'')+'</textarea><div class="row"><span></span><button id="cl">Fermer la fiche</button></div></div>');
@@ -1723,7 +1740,7 @@ function startExplore(sel){fsOn();sess={kind:'explore'};app.dataset.view='play';
 
 /* ---------- home ---------- */
 function counts(){let learned=0,mastered=0;const per=[0,[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];C.forEach((c,i)=>{per[c.L][0]++;const k=P.cards[c.c];if(k){learned++;per[c.L][1]++;if(k[0]>=SOLID*100){mastered++;per[c.L][2]++}}});return{learned,mastered,per}}
-function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();fsOff();tgEnd();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?' · '+STN[mclass(i)]+' · souvenir '+Math.round(Rnow(i)*100)+' %':' · pas encore apprise'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>go(base,.03,true));PZ.leave()}
+function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?' · '+STN[mclass(i)]+' · souvenir '+Math.round(Rnow(i)*100)+' %':' · pas encore apprise'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>go(base,.03,true));PZ.leave()}
 function renderHome(){const k=counts(),p=plan();
  const fc=[...Array(7)].map((_,x)=>x?0:p.due.length);for(const c in P.cards){const x=P.cards[c][6]-p.d;if(x>0&&x<7)fc[x]++}const mx=Math.max(1,...fc),dn=['dim','lun','mar','mer','jeu','ven','sam'],wd=new Date(now()-4*36e5).getDay();
  const lv=[1,2,3,4,5].map(L=>{const[t,l,m]=k.per[L];return'<div class="lv"><div class="lt"><b>Niveau '+L+' · '+LV[L][0]+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="sub">'+LV[L][1]+'</div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-pk="'+L+'">Voir les paquets</button>'+(l<t?'<button data-test="'+L+'">Tester ce que je connais déjà</button>':'')+'</div></div>'}).join('');
@@ -1780,7 +1797,7 @@ function openCfg(){const t2=new Set(C.map(c=>c.t)).size>1;F.querySelector('field
 F.addEventListener('change',poolN);
 $('#cfgD').addEventListener('close',()=>{if($('#cfgD').returnValue!=='go')return;const d=new FormData(F),ds=d.getAll('dep');cfg={ter:+d.get('ter'),pop:+d.get('pop'),len:10,hint:!!d.get('hint'),deps:ds.length===DEPS.length?null:ds};try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}renderHome()});
 const SF=$('#setD form');
-$('#setBtn').onclick=()=>{SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','fs','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
+$('#setBtn').onclick=()=>{SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
  $('#qtOpts').innerHTML=QT.map(([t,l])=>'<label><input type="checkbox" data-qt="'+t+'"'+(qtOn(t)?' checked':'')+(t==='find'?' disabled':'')+'> '+esc(l)+'</label>').join('');
  $('#layerOpts').innerHTML=LAYERS.map((l,x)=>'<label><input type="checkbox" data-ly="'+x+'"'+(l.on?' checked':'')+'> '+esc(l.name)+'</label>').join('');
  plDraft=PERSO.places.map(p=>({...p}));plRender();
@@ -1791,7 +1808,7 @@ $('#plList').addEventListener('change',e=>{const t=e.target;if(t.dataset.plon!=n
 $('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-pld]');if(b){plDraft.splice(+b.dataset.pld,1);plRender()}});
 $('#plAdd').onclick=()=>$('#setD').close('pick');
 function placesChanged(){PERSO.pts=now();for(const k in PT)if(!PERSO.places.some(p=>p.id===k))delete PT[k];savePerso();flushPerso();refreshPlaces()}
-$('#setD').addEventListener('close',()=>{P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','fs','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
+$('#setD').addEventListener('close',()=>{P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
  if(!P.set.qt||typeof P.set.qt!=='object')P.set.qt={};$('#qtOpts').querySelectorAll('[data-qt]').forEach(x=>{const t=x.dataset.qt;if(t==='find')return;if(t==='write')P.set.write=x.checked?1:0;else P.set.qt[t]=x.checked?1:0});
  $('#layerOpts').querySelectorAll('[data-ly]').forEach(x=>{const l=LAYERS[+x.dataset.ly];l.on=x.checked;P.set.lay[l.id]=x.checked?1:0});
  $('#plList').querySelectorAll('[data-pln]').forEach(x=>{const v=x.value.trim().slice(0,24),p=plDraft[+x.dataset.pln];if(v&&p)p.n=v});
@@ -2273,7 +2290,7 @@ PZ.begin=s=>{sess.cap=0;sess.px=null;if(!['day','exam','extra','ahead','test'].i
  const N=PZ.N();sess.cap=s.kind==='test'?Math.min(10,nq):s.kind==='day'?N:Math.min(N,nq);sess.cap0=sess.cap;sess.px={xp:0,seq:[],bad:[],old:[],xt:0,rev:[],good:0,packs:0,eve:b.eve,cm:0,bm:1,run:0,last:0,mode:s.pmode||null,zone:s.pzone?1:0};app.dataset.cap=1;
  if(b.eve)setTimeout(()=>toast('Manche du soir : XP ×1,5.'),600)};
 PZ.mulNow=()=>{const x=sess&&sess.px;return Math.max(PR.mult(G1,now()),x&&x.cm?1.5:1,x&&x.eve?1.5:1)};   // bonuses never multiply each other: the highest counts
-PZ.ans=(it,out)=>{const x=sess&&sess.px;if(!x)return;const nt=(out.wrong?out.wrong.length:0)+(out.hint?1:0),f=out.first?2:out.ok?1:0;
+PZ.ans=(it,out)=>{const x=sess&&sess.px;if(!x)return;const nt=(out.miss!=null?out.miss:out.wrong?out.wrong.length:0)+(out.hint?1:0),f=out.first?2:out.ok?1:0;
  const bm=PR.mult(G1,now());if(bm>x.bm)x.bm=bm;x.last=Math.round(PR.xpBase(!!out.ok,out.first?0:Math.max(1,nt))*(sess.kind==='exam'?XPT[it.ty]||1:1)*PZ.mulNow());x.xp+=x.last;x.seq.push(f);if(f!==2&&it.i!=null&&C[it.i]){(x.bad||(x.bad=[])).push(C[it.i].c);PZ.missed(it)}x.run=f===2?x.run+1:0;x.cmNew=0;if(x.run>=5&&!x.cm){x.cm=1;x.cmNew=1}};
 /* every question not found at the first try comes back at the end of the manche, as « Ancienne erreur »: the same question, once per commune */
 /* in the modes, the harder the question the more it pays: writing a name is worth 20 XP at the first try, picking a département 6 */
@@ -2285,8 +2302,7 @@ PZ.extra=()=>{const x=sess&&sess.px;if(!x||x.xt||sess.kind==='test')return false
  if(!keep.length)return false;sess.queue=sess.queue.filter(q=>!(q.ph==='rel'&&keep.some(o=>o.i===q.i)));   // the easy question that was still waiting for it is not needed any more
  sess.queue.unshift(...keep.map(o=>Object.assign({},o.it,{ph:'old',label:'Ancienne erreur'})));sess.cap+=keep.length;return true};
 PZ.ladH=(it,out)=>{let g=out.grade||1;if(it.cap)g=Math.min(g,it.cap);const p=ladPlan(it,out,g);if(!p||p.fs)return'';const k=p.k,pips=[...Array(KMAX)].map((_,x)=>'<i'+(x<k?' class="on"':'')+'></i>').join('');
- const t=p.up?(k>=KMAX?'6 sans-faute sur la carte : commune solide':k+' sans-faute sur 6 sur la carte · la suite dans '+pl(LAD[k],'jour')):p.miss?(k<p.k0?'Un sans-faute en moins':'Raté')+' : '+k+' sur 6 · on la revoit demain':'Pas du premier coup : on la revoit demain';
- return'<div class="lad'+(p.up?' up':p.miss?' dn':'')+'"><span class="pips" role="img" aria-label="'+k+' sans-faute sur 6">'+pips+'</span><span>'+t+'</span></div>'};
+ return'<div class="lad'+(p.up?' up':p.miss?' dn':'')+'"><span class="pips" role="img" aria-label="'+k+' sans-faute sur 6">'+pips+'</span></div>'};   // the pips say it, without a sentence
 PZ.xpChip=()=>{const x=sess&&sess.px;return x&&x.last?' <span class="xpc">+'+x.last+' XP</span>':''};
 PZ.rv=(i,a,b)=>{const x=sess&&sess.px;if(!x)return;x.rev.push(C[i].c);if(a<GOOD&&b>=GOOD)x.good++};
 PZ.gr=i=>{const x=sess&&sess.px;if(!x)return;const p=PK[aggOn()?C[i].ka:C[i].k];if(p&&p.ids.every(j=>P.cards[C[j].c]))x.packs++};
@@ -2323,22 +2339,23 @@ PZ.showEnd=o=>{const D=$('#endD'),out=o.out,d=G1.day,lv=PR.level(G1.xp);
   +(rows?'<div class="pcard ems"><h3>Missions du jour</h3>'+rows+'</div>':'')
   +(o.lines||[]).slice(0,1).map(l=>'<p class="eline">'+l+'</p>').join('')
   +(ms.length?'<p class="eline miss">À revoir : '+ms.slice(0,3).map(i=>'<button type="button" data-z="'+i+'">'+esc(C[i].n)+'</button>').join('')+(ms.length>3?'<span>+ '+(ms.length-3)+'</span>':'')+'</p>':'');
- $('#endAct').innerHTML=o.acts;$('#endAct').hidden=out.loots.length>0;D._s=o.s;D._miss=ms;PZ.hdr();D.returnValue='';if(!D.open)D.showModal();D.scrollTop=0;PZ.fit();
- if(out.loots.length)setTimeout(()=>PZ.chests(out.loots),P.set.ani&&!reduce?1700:0)};
-/* the chests won open by themselves, one after the other, before the buttons can be reached */
+ $('#endAct').innerHTML=o.acts;$('#endAct').hidden=false;if(out.loots.length)PZ.bagAct(out.loots);D._s=o.s;D._miss=ms;PZ.hdr();D.returnValue='';if(!D.open)D.showModal();D.scrollTop=0;PZ.fit();
+};
+/* bags won: the result stays on screen as long as the player wants, one button leads to the bags, and each one opens at their tap only */
+PZ.bagAct=loots=>{const A=$('#endAct'),n=loots.length;if(location.hash==='#nochest')return;A.classList.add('bags');
+ A.insertAdjacentHTML('afterbegin','<button type="button" class="cta" id="bagGo">'+chestSvg(44,loots[0].up?'or':loots[0].r)+'<b>'+(n>1?n+' bagages à ouvrir':'Ouvrir le bagage')+'</b></button>');
+ $('#bagGo').onclick=()=>PZ.chests(loots)};
 const LW={matin:'Bagage du matin',soir:'Bagage du soir',jour:'Mission réussie',semaine:'Bagage de la semaine',parfaite:'Semaine parfaite',palier:'Palier de série',ligue:'Ligue de la semaine dernière'};
 const RAYS=[...Array(16)].map((_,k)=>{const a=k*Math.PI/8,p=(b)=>(260*Math.cos(b)).toFixed(1)+' '+(260*Math.sin(b)).toFixed(1);return'<path d="M0 0L'+p(a-.11)+'L'+p(a+.11)+'z"/>'}).join('');
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
 function lootH(L){const g=[],b=L.boost,t=(ic,big,small,cls)=>g.push('<div class="gain'+(cls?' '+cls:'')+'" style="animation-delay:'+(.35+g.length*.2).toFixed(2)+'s">'+ic+'<b>'+big+'</b><span>'+small+'</span></div>');
  t(ico('coin',26,'#ffcc00'),'+'+L.coins,L.conv?'pièces, dont 50 pour le gel en trop':'pièces');
- if(b)t(ico('bolt',26,'#ff9d00'),'XP ×'+fx(b.m||b.mul),b.w==='now'?'pendant '+b.min+' min':b.w==='next'?'demain, '+b.min+' min dès ta 1re manche':b.min+' min en réserve');
- if(L.gel)t(ico('snow',26,'#a9d4f5'),'+1','gel de série');else if(!L.conv&&(L.r==='argent'||L.r==='or'))t(ico('snow',26,'#7ea6d9'),'—','pas de gel cette fois','off');
+ if(b)t(ico('bolt',26,'#ff9d00'),'XP ×'+fx(b.m||b.mul),b.w==='now'?'pendant '+b.min+' min':b.w==='next'?'demain, '+b.min+' min':'plus tard, '+b.min+' min');
+ if(L.gel)t(ico('snow',26,'#a9d4f5'),'+1','gel de série');
  if(L.out)t(avatarSvg(30,{hat:L.out,hc:'#ffcc00',vest:0}),'Rare',esc(HATS[L.out]||'tenue')+' pour ton avatar');
  let bm='';
  if(b&&b.w==='now'){const m0=b.ext?b.mul0:b.mul,s0=b.ext?b.s0:0;
-  bm='<div class="bm'+(b.ext?' ext':'')+'" data-m0="'+m0+'" data-m1="'+b.mul+'" data-s0="'+s0+'" data-s1="'+b.s1+'" role="img" aria-label="Booster en cours : XP ×'+fx(b.mul)+' pendant '+b.left+' minutes">'+ico('bolt',24,'#3a0a20',2.4)+'<b class="bm-mul">×'+fx(m0)+'</b><span class="bm-t">'+mmss(s0)+'</span>'+(b.ext?'<span class="bm-add">+'+b.min+' min</span>':'')+'<i class="bm-ring"></i></div>'
-   +'<p class="cnote">'+(b.ext?(b.mul>b.mul0?'Ton booster passe de ×'+fx(b.mul0)+' à ×'+fx(b.mul)+' : '+b.was+' min + '+b.min+' min = '+b.left+' min.':'Ton booster ×'+fx(b.mul)+' est prolongé : '+b.was+' min + '+b.min+' min = '+b.left+' min.'):'Booster lancé : tes XP comptent ×'+fx(b.mul)+' pendant '+b.left+' min.')+'</p>'}
- else if(b&&b.w==='res')bm='<p class="cnote">Il se lancera tout seul au début d’une prochaine manche.</p>';
+  bm='<div class="bm'+(b.ext?' ext':'')+'" data-m0="'+m0+'" data-m1="'+b.mul+'" data-s0="'+s0+'" data-s1="'+b.s1+'" role="img" aria-label="Booster en cours : XP ×'+fx(b.mul)+' pendant '+b.left+' minutes">'+ico('bolt',24,'#3a0a20',2.4)+'<b class="bm-mul">×'+fx(m0)+'</b><span class="bm-t">'+mmss(s0)+'</span>'+(b.ext?'<span class="bm-add">+'+b.min+' min</span>':'')+'<i class="bm-ring"></i></div>'}
  return'<div class="gains">'+g.join('')+'</div>'+bm}
 /* the booster chip that grows: the minutes count up, the multiplier flips to the higher one */
 PZ.bmFx=el=>{const m0=+el.dataset.m0,m1=+el.dataset.m1,s0=+el.dataset.s0,s1=+el.dataset.s1,mu=el.querySelector('.bm-mul'),tm=el.querySelector('.bm-t');
@@ -2348,23 +2365,25 @@ PZ.bmFx=el=>{const m0=+el.dataset.m0,m1=+el.dataset.m1,s0=+el.dataset.s0,s1=+el.
   if(k>=.45&&!sw){sw=true;mu.textContent='×'+fx(m1);if(m1!==m0||!s0)mu.classList.add('flip')}if(k<1)requestAnimationFrame(step);else{tm.textContent=mmss(s1);el.classList.add('done')}};requestAnimationFrame(step)};
 PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0,s3=null;const fast=!P.set.ani||reduce,end3=()=>{if(s3){try{s3.dispose()}catch(e){}s3=null}};
  if(location.hash==='#nochest'){$('#endAct').hidden=false;PZ.hdr();if(done)done();return}   // for the older automatic tests, which know nothing of chests
- const fin=()=>{clearTimeout(tm);end3();el.hidden=true;el.innerHTML='';$('#endAct').hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
+ const fin=()=>{clearTimeout(tm);end3();el.hidden=true;el.innerHTML='';const A=$('#endAct'),bg=$('#bagGo');A.classList.remove('bags');if(bg)bg.remove();A.hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
  const show=()=>{clearTimeout(tm);end3();const L=loots[k],cr=L.up?'or':L.r,eyebrow=(LW[L.w]||'Bagage gagné')+(L.w==='palier'&&L.n?' · '+L.n+' jours':L.w==='ligue'&&L.n?' · '+L.n+(L.n===1?'re':'e')+' place':'')+(loots.length>1?' · '+(k+1)+' sur '+loots.length:'');el.hidden=false;
   if(!$('#endD').open)return fin();
-  el.innerHTML='<div class="bagSky"><i></i></div><p class="eyebrow">'+eyebrow+'</p><h2 id="bagH">'+BAGNAME[cr]+'</h2><div class="bagW">'+(window.OUK3D?'<div class="bag3W"></div>':bagStage(cr))+'</div><div class="bagOut wait">'+(L.up?'<p class="cnote up">Ta valise de luxe s’est changée en malle légendaire.</p>':'')+lootH(L)+'</div><button type="button" class="cta sm" id="chGo" hidden><b>'+(k<loots.length-1?'Bagage suivant':'Continuer')+'</b></button>';
+  el.innerHTML='<div class="bagSky"><i></i></div><p class="eyebrow">'+eyebrow+'</p><h2 id="bagH">'+BAGNAME[cr]+'</h2><div class="bagW">'+(window.OUK3D?'<div class="bag3W"></div>':bagStage(cr))+'</div><div class="bagOut wait">'+(L.up?'<p class="cnote up">Ta valise de luxe s’est changée en malle légendaire.</p>':'')+lootH(L)+'</div><button type="button" class="cta sm" id="chGo"><b>Ouvrir</b></button>';
   /* the bag in real 3D when the app has it (bags3d.js), else the drawn one */
   if(window.OUK3D){try{s3=window.OUK3D.create(el.querySelector('.bag3W'),cr,{fast})}catch(e){s3=null;el.querySelector('.bagW').innerHTML=bagStage(cr)}}
-  const go=$('#chGo'),sky=el.querySelector('.bagSky');go.onclick=()=>{k++;if(k<loots.length)show();else fin()};
+  const go=$('#chGo'),sky=el.querySelector('.bagSky');bw=el.querySelector('.bagW');
   const aim=()=>{const st=el.querySelector('.bagSt,.bag3W');if(!st)return;const r=st.getBoundingClientRect(),E=el.getBoundingClientRect();sky.style.setProperty('--bx',(r.left+r.width/2-E.left)+'px');sky.style.setProperty('--by',(r.top+r.height*.46-E.top+el.scrollTop)+'px')};
-  /* it falls, shakes, then opens with a flash (about 1.5 s), the gains come out; the button only comes at the end (about 3 s in all) */
+  /* it falls and waits, closed. The tap (on the bag or the button) opens it: a rattle, the flash, the gains come out; they stay until the button is pressed */
+  let shut=true;const next=()=>{k++;if(k<loots.length)show();else fin()},
+  tap=()=>{if(!shut)return;shut=false;clearTimeout(tm);go.hidden=true;bw.classList.remove('shut');vib(20);if(s3)s3.open();if(fast||!s3)pop();else tm=setTimeout(pop,480)};
   const pop=()=>{let st=el.querySelector('.bagSt');
-   if(s3){if(L.up)s3.swap(L.r);s3.open()}
+   if(s3){if(L.up)s3.swap(L.r)}
    else{if(!st)return;if(L.up){el.querySelector('.bagW').innerHTML=bagStage(L.r);st=el.querySelector('.bagSt');if(fast)st.classList.add('still');void st.offsetWidth}
    st.classList.add('open');if(fast)st.classList.add('still')}sky.classList.remove('pre');sky.classList.add('on');$('#bagH').textContent=BAGNAME[L.r]+' !';const o=el.querySelector('.bagOut');o.classList.remove('wait');o.classList.add('in');
-   snd('chest');vib([30,50,30,50,80]);const bm=el.querySelector('.bm');PZ.fitBox(el,3);aim();if(bm)PZ.bmFx(bm);
+   snd('chest');vib([30,50,30,50,80]);go.onclick=next;go.innerHTML='<b>'+(k<loots.length-1?'Bagage suivant':'Continuer')+'</b>';const bm=el.querySelector('.bm');PZ.fitBox(el,3);aim();if(bm)PZ.bmFx(bm);
    if(fast){go.hidden=false;if(!coarse)go.focus({preventScroll:true})}else tm=setTimeout(()=>{go.hidden=false;if(!coarse)go.focus({preventScroll:true})},bm?1900:1400)};
   PZ.fitBox(el,3);aim();
-  if(fast)pop();else{const st=el.querySelector('.bagSt');requestAnimationFrame(()=>{if(st)st.classList.add('go');sky.classList.add('pre')});tm=setTimeout(pop,1450)}};
+  bw.classList.add('shut');go.onclick=bw.onclick=tap;const st=el.querySelector('.bagSt');requestAnimationFrame(()=>{if(st&&!fast)st.classList.add('go');sky.classList.add('pre')});if(!coarse)go.focus({preventScroll:true})};
  show()};
 /* things done outside a manche (60-second challenge, fiches opened, a chest that waits) */
 PZ.other=ev=>PZ.finish(Object.assign({full:false,seq:[],xp:0},ev));
@@ -2697,6 +2716,8 @@ window.OUKfly=()=>{if(calm()||!G||!G.live||!V.ok||app.dataset.view!=='home'||PZ.
  cancelAnimationFrame(anim);Object.assign(V,{cx:t.cx+(( f[0]+f[2])/2-t.cx)*.5,cy:t.cy+((f[1]+f[3])/2-t.cy)*.5,s});keepIn();fly(t,false,1700)};
 /* a light tick under the finger for what changes the page */
 document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;const b=e.target.closest('.pnav button,.cta,button.go,.seg button,.wd-i,.modes button,.chip');if(b&&!b.disabled&&b.id!=='cont'){snd('tap');vib(8)}},true);
+/* a long press opens no menu, except where one types */
+document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input,textarea,[contenteditable]')))e.preventDefault()});
 
 /* ---------- Oukcé: a play zone anywhere in France (built by zone.js, kept by kc.js), on the IGN map loaded live ----------
    Inside the game's own block: it uses V, rect(), cv, c2, zFor(), drawSoon(), drawTiles(). Map units = world pixels at zoom 10
@@ -2863,12 +2884,12 @@ function KLdraw(){const r=rect();if(!r.width||!r.height)return;const d=Math.min(
    The communes around come from the department files (fr/dXX.json), drawn thin so the player sees what can be touched */
 let KLE=null,KLhit=null;
 const KLkey=(a,b)=>JSON.stringify([[...a].sort(),[...b].sort()]);
-function KLeditStart(o){if(!G||!G.live||!C.length)return;fsOn();
+function KLeditStart(o){if(!G||!G.live||!C.length)return;
  KLE={add:new Set(o.add||[]),del:new Set(o.del||[]),add0:new Set(o.add||[]),del0:new Set(o.del||[]),home:o.home,own:new Map(C.map((c,i)=>[c.c,i])),out:[],sh:new Map(),busy:false};KLE.k0=KLkey(KLE.add,KLE.del);
  sess={kind:'edit',stop:()=>{KLE=null;drawSoon()}};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;homeBox=null;paint();
  $('#pbi').style.width='0%';$('#pcnt').textContent='';$('#combo').textContent='';
- setQ('<div class="k">Ma zone</div><div class="fb" id="fb">Touche une commune de ta zone pour la retirer, ou une commune autour pour l’ajouter.</div>');
+ setQ('<div class="k">Ma zone</div><div class="fb" id="fb">Touche une commune pour l’ajouter ou la retirer.</div>');
  setSheet('<div class="row" style="justify-content:space-between"><button id="edC">Annuler</button><button id="edOk" class="go">Valider</button></div>');
  $('#edC').onclick=()=>goHome();
  $('#edOk').onclick=async()=>{if(!KLE||KLE.busy)return;if(KLkey(KLE.add,KLE.del)===KLE.k0){goHome();return}
@@ -2897,6 +2918,9 @@ async function KLeditTap(mx,my){if(!POLY)await needPoly();if(!KLE)return;const j
  else if(KLE.del.has(o.c)){KLE.del.delete(o.c);if(KLE.add0.has(o.c))KLE.add.add(o.c);fb(esc(o.n)+' revient dans la zone.')}
  else{KLE.add.add(o.c);fb(esc(o.n)+' sera ajoutée.')}
  drawSoon()}
+/* is this point in the zone? (its shape, or for a zone without one, close to a commune of it) */
+function KLin(x,y){if(!G.terr)return C.some(c=>kmB(c,{x,y})<6);
+ const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d'));return ctx.isPointInPath(KLtr||(KLtr=new Path2D(G.terr)),x,y,'evenodd')}
 /* the territory: all the land within the zone's longest drive time (G.terr, made by zone.js), pale and flat (veil made
    with each picture, KLcompose), with a pale edge and a cliff below: the zone is an island. Not while the zone is being edited (it has its own), nor during the questions on the départements */
 /* The edge costs more than all the rest of a frame. It is drawn on a sheet wider than the view, and the sheet follows the map; it is drawn
@@ -2924,7 +2948,7 @@ function KLeditDraw(k,d){if(!KLE)return;const r=rect(),m=300/1,x0=V.cx-r.width*V
  for(const c of KLE.del){const i=KLE.own.get(c);if(i==null)continue;const p=KLsh(i);c2.fillStyle='rgba(215,45,45,.45)';c2.fill(p,'evenodd');c2.strokeStyle='rgba(150,20,20,.95)';c2.stroke(p)}}
 window.KLdq=(i,l)=>KLdq(i,l);
 /* for the tests: a point inside a département (its own when right, a neighbour's when wrong) */
-window.KLtest={dep(code,wrong){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),t=KLdepT(code);
+window.KLtest={in:(x,y)=>KLin(x,y),at:(x,y)=>communeAt(x,y),dep(code,wrong){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),t=KLdepT(code);
  const u=wrong?KLD.filter(v=>v.d!==code&&!v.om).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy))[0]:t;
  for(let k=0;k<400;k++){const x=u.bx.x+Math.random()*u.bx.w,y=u.bx.y+Math.random()*u.bx.h;if(ctx.isPointInPath(u.p,x,y,'evenodd')&&!KLD.some(v=>v!==u&&!v.om&&ctx.isPointInPath(v.p,x,y,'evenodd')))return[x,y]}return[u.cx,u.cy]}};window.KLedit={start:KLeditStart,state:()=>KLE&&{add:[...KLE.add],del:[...KLE.del],out:KLE.out.length}};
 /* questions on the départements, for the prefectures and sub-prefectures:
@@ -2944,7 +2968,7 @@ function KLprefOpts(c){const same=[],seen=new Set([c.n]);
 const KLright=c=>'c’est '+(EN_DEP[c.d]||'dans '+c.d)+' ('+c.dn+')';
 function KLexTap(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t||c.om)return exDept(it,done);let over=false;
  setup(i,{noDn:true});setSheet('');
- setQ(qHead(it,'Département')+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Touche son département sur la carte.</div><div class="row"><button id="idk">Je ne sais pas</button></div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Touche son département sur la carte.</div><div class="row"><button id="idk">Je ne sais pas</button></div>');
  // a wide view where the département is, but not in the middle
  const W=Math.max(420/KMU,t.bx.w*3.2,t.bx.h*3.2),a=Math.random()*Math.PI*2,o=W*(.12+Math.random()*.16);
  go({x:t.cx+Math.cos(a)*o-W/2,y:t.cy+Math.sin(a)*o-W/2,w:W,h:W},0);
@@ -2956,7 +2980,7 @@ function KLexNum(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t)return exDept
  const near=c.om?shuffle(['971','972','973','974','976'].filter(d=>d!==c.dn)):KLD.filter(u=>u.d!==c.dn&&!u.om).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).map(u=>u.d);
  const opts=[...new Set([c.dn,...shuffle(near.slice(0,5)).slice(0,3)])].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
  setup(i,{noDn:true});
- setQ(qHead(it,'Département')+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Numéro de son département ?</div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Numéro de son département ?</div>');
  setSheet('<div class="opts two">'+opts.map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>');
  go(base,.04);H={};KLq={H};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=b.dataset.o===c.dn;KLq={H,ok:c.dn,ko:ok?null:b.dataset.o};drawSoon();done({ok,first:ok,wrong:[],grade:ok?3:1,right:'c’est le '+c.dn+' ('+c.d+')'})})}
@@ -2966,7 +2990,7 @@ function KLexPtap(it,done){const c=C[it.i],t=KLdepT(c.dn);if(!t)return exFind(it
 function KLexPref4(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn),dis=t&&KLprefOpts(c);if(!dis)return KLexNum(it,done);let over=false;
  const opts=shuffle([c.n,...dis]),idx=opts.map(n=>C.findIndex(d=>d.n===n&&d.dn===c.dn)).filter(j=>j>=0);
  setup(i,{noDn:true,hide:idx});
- setQ(qHead(it,'Préfecture')+'<div class="big"><span class="sg">'+esc(c.d)+'</span> <small>'+esc(c.dn)+'</small></div><div class="fb" id="fb">Quelle est sa préfecture ?</div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.d)+'</span> <small>'+esc(c.dn)+'</small></div><div class="fb" id="fb">Quelle est sa préfecture ?</div>');
  setSheet('<div class="opts two">'+opts.map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>');
  go(t.bx,.1);H={};KLq={H,sel:c.dn,hide:new Set(opts)};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=b.dataset.o===c.n,j=C.findIndex(d=>d.n===b.dataset.o&&d.dn===c.dn);
@@ -3029,7 +3053,7 @@ window.KL={terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!(KLtr&&!KLE&&!K
   else if(ty==='nom'){const w=$('#wi');rep=out.ok&&w?norm(w.value):''}
   else if(ty==='dep')rep=out.ok?c.dn:'';
   else rep=out.ok?c.c:'';
-  window.KC.answer({p_code:c.c,p_type:ty,p_rep:rep,p_miss:out.first?0:Math.max(1,(out.wrong?out.wrong.length:0)+(out.hint?1:0))})}catch(e){}};
+  window.KC.answer({p_code:c.c,p_type:ty,p_rep:rep,p_miss:out.first?0:Math.max(1,(out.miss!=null?out.miss:out.wrong?out.wrong.length:0)+(out.hint?1:0))})}catch(e){}};
  /* the points the server just counted: the league shows them at once */
  window.KLpts=r=>{if(!rem.uid)return;const o=LG.rows.get(rem.uid)||sanRow({});for(const k of['w','wk','wx','pw','px'])o[k]=num(r[k]);LG.rows.set(rem.uid,o);if(LG.open==='league')PZ.league(1)}}
 
@@ -3050,7 +3074,7 @@ window.KL={terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!(KLtr&&!KLE&&!K
  $('#load').remove();goHome();initSync();limits();needPoly();
  try{const l=G.live?KLlayers():await(await fetch('labels.json')).json();for(const y of l){if(y.sh){y.labels=y.sh.map(a=>({x:a[0],y:a[1],t:a[2],z:a[3],k:a[4]?'sa':'sd',p:a[5]}));delete y.sh}y.on=P.set.lay[y.id]!=null?!!P.set.lay[y.id]:true;LAYERS.push(y)}schedLabels()}catch(e){}
 })().catch(e=>{const l=$('#load');if(l)l.textContent='La carte n\'a pas pu être chargée.';console.error(e)});
-window.__quiz={PR,PZ,LG,SHOP,ZC,mkManche,ladPlan,KMAX,LAD,get G1(){return G1},set G1(v){G1=PR.fix(v)},get G(){return G},ask1:q=>startSession({kind:'extra',queue:q}),saveG,chestSvg,go,tilesInfo:()=>{const n={};for(const t of tiles.values()){const k=t.b+t.z;n[k]=n[k]||[0,0];n[k][0]++;if(t.ok)n[k][1]++}return{drawn,n,want:want.size,z:zFor(),bm:BM,cv:[cv.width,cv.height],resK}},timeOf:i=>activePlaces()[0].min(i),get PERSO(){return PERSO},get PT(){return PT},activePlaces,computeTimes,get P(){return P},get C(){return C},get sess(){return sess},get H(){return H},get V(){return V},getCard,review,graduate,plan,rem,goHome,flush,mclass,openLegend,tgArm,tgEnd,tg:()=>({ok:TGOK,on:!!tgT,left:tgT?Math.round(tgT-performance.now()):0})};
+window.__quiz={PR,PZ,LG,SHOP,ZC,mkManche,ladPlan,KMAX,LAD,get G1(){return G1},set G1(v){G1=PR.fix(v)},get G(){return G},ask1:q=>startSession({kind:'extra',queue:q}),saveG,chestSvg,go,tilesInfo:()=>{const n={};for(const t of tiles.values()){const k=t.b+t.z;n[k]=n[k]||[0,0];n[k][0]++;if(t.ok)n[k][1]++}return{drawn,n,want:want.size,z:zFor(),bm:BM,cv:[cv.width,cv.height],resK}},timeOf:i=>activePlaces()[0].min(i),get PERSO(){return PERSO},get PT(){return PT},activePlaces,computeTimes,get P(){return P},get C(){return C},get sess(){return sess},get H(){return H},get V(){return V},getCard,review,graduate,plan,rem,goHome,flush,mclass,openLegend};
 }
 </script>
 </body>
