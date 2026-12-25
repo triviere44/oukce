@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pSwEU+OPJOxi21AYfU8EbGHLejPnHMZyD5z7Z8BxDeQ=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-qqzwHIPjfqMVdU6YGx+Slb+TTssIPankpuaP7LtqTEk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZXqmchI23p1ZVIrtV/uquXL3Qqt8dXZigk8y3V6tj3o=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-zl7l8A3gZ6Tr4MW0HANc12nPLJUCq0QDjZPHOm+zYCg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='20f91070a2'</script>
+<script>window.KC_V='4155b572d3'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1139,6 +1139,9 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 .lgl.lg3>div{display:flex;align-items:center;gap:14px;padding:10px 2px}.lgl.lg3 i{flex:none;width:34px;height:34px;border-radius:10px;border:3px solid #fff;box-shadow:0 3px 0 rgba(20,60,75,.25),0 0 0 1px rgba(20,60,75,.12)}.lgl.lg3 b{flex:1;font:400 20px/1.2 var(--hd)}.lgl.lg3 .num{font:400 20px/1.2 var(--hd)}
 .lgl.lg3 .c0{background:#efcf86}.lgl.lg3 .c1{background:#c4e85c}.lgl.lg3 .c2{background:#4fb52f}
 .lgl.lg3 .c3{background:#f3f4e0}
+
+/* a field sent empty */
+input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:not(:placeholder-shown){box-shadow:none}
 </style>
 </head>
 <body>
@@ -2609,6 +2612,8 @@ const homeTap=e=>{const b=e.target.closest('button');if(!b)return;const inD=PZ.t
 homeEl.addEventListener('click',homeTap);$('#scr').addEventListener('click',e=>{if(PZ.tab==='bags'&&e.target.closest('.scb'))homeTap(e)});
 
 /* ----- the profile ----- */
+/* « Valider » or « OK » with nothing written: the field shakes and takes the cursor, instead of a button that seems dead */
+document.addEventListener('submit',e=>{const f=e.target,i=f.matches&&f.matches('#wf,.lgn')&&f.querySelector('input');if(!i||i.value.trim())return;e.preventDefault();e.stopPropagation();i.classList.remove('void');void i.offsetWidth;i.classList.add('void');i.focus()},true);
 /* to the map (a round, the free map, a place to put, the zone drawn by hand): no tab page may stay on top of it */
 PZ.table=()=>{if(!$('#scr').hidden){LG.open='';PZ.tab='play';PZ.scr('')}app.dataset.view='play'};
 PZ.scr=h=>{const e=$('#scr');e.hidden=!h;e.innerHTML=h?h+PZ.nav(PZ.tab):'';/* the tabs stay at the foot of every screen */$('main').inert=!!h;$('#hdr').inert=!!h;if(h){e.scrollTop=0;const x=$('#scrX');if(x&&!coarse)x.focus({preventScroll:true});PZ.fit()}};
