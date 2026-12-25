@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2Kr1ccxblWZoMoKxQ+6Qsjk3tb4IZhafVKRY0XrnVLE=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-43AUwdIKylXMulGb/ptNMtZPzhGpBaYpQcSEcMH0L3Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-votER3HputTUuS1TsVlmqnrIW/dk+r+PXp6y16b0q1o=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-mSkjbNg1S3My70Vo+2UvviS4ISPNYl85CnAm8mYwveM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='2023a2ad6e'</script>
+<script>window.KC_V='73bcaf253f'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1725,11 +1725,15 @@ let sess=null;
 const insertAt=(k,item)=>sess.queue.splice(Math.min(k,sess.queue.length),0,item);
 /* comes back n questions later, never sooner, even if the manche ends in between */
 const BACK=3,later=(n,item)=>{item.w=n;insertAt(n,item)};
-function loadSess(){try{const s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&s.day===today()&&Array.isArray(s.queue))return sessTo(s);if(s)localStorage.removeItem(LSS)}catch(e){}return null}
+function loadSess(){try{let s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&s.day===today()&&Array.isArray(s.queue))return sessTo(s);if(s&&(s=sessNight(s)))return sessTo(s);if(s)localStorage.removeItem(LSS)}catch(e){}return null}
 const sessCc=()=>{const m={},a=i=>{if(C[i])m[i]=C[i].c};for(const q of sess.queue){if(q.i!=null)a(q.i);if(q.o!=null)a(q.o);(q.grp||[]).forEach(a)}for(const k in sess.learn)a(k);return m};
 function sessTo(s){const cc=s.cc;if(!cc||!C.length||Object.keys(cc).every(i=>C[i]&&C[i].c===cc[i]))return s;const to=i=>cc[i]==null?null:IDX[cc[i]]==null?null:IDX[cc[i]],l={},n={};
  const q=s.queue.map(q=>{const r={...q};for(const k of['i','o'])if(q[k]!=null&&(r[k]=to(q[k]))==null)return null;if(q.grp){r.grp=q.grp.map(to).filter(i=>i!=null);if(!r.grp.length)return null;if(q.ty!=='disc'&&r.grp.length<Math.min(3,q.grp.length))r.grp=padGroup(r.grp);r.grp.pk=q.grp.pk}return r}).filter(Boolean);
  for(const k in s.learn||{}){const i=to(k);if(i!=null)l[i]=s.learn[k]}for(const k in cc)if(to(k)!=null)n[to(k)]=cc[k];return{...s,queue:q,learn:l,cc:n,st:{...s.st,miss:[]}}}
+/* the days after (a week at most): the lessons under way go on where they stopped; the reviews, drills and old mistakes of that day are not kept, today's plan makes its own */
+function sessNight(s){const n=today()-s.day;if(!(n>0&&n<=7)||!Array.isArray(s.queue))return null;const cc=s.cc||{},has=i=>!!P.cards[cc[i]!=null?cc[i]:C[i]&&C[i].c];
+ const q=s.queue.filter(it=>it&&(it.ty==='disc'?Array.isArray(it.grp)&&!it.grp.some(has):(it.ph==='new'||it.ph==='known')&&!has(it.i))).map(({w,...it})=>it);
+ return q.length?{...s,day:today(),queue:q,duels:0,done:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}}:null}
 function saveSess(){if(sess&&sess.kind==='day')try{localStorage.setItem(LSS,JSON.stringify({kind:'day',day:sess.day,cc:sessCc(),queue:sess.queue,done:sess.done,st:sess.st,learn:sess.learn,duels:sess.duels}))}catch(e){}}
 const clearSess=()=>{try{localStorage.removeItem(LSS)}catch(e){}};
 function startSession(s){snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;PZ.boostGo(nextItem)}
@@ -2008,12 +2012,16 @@ const sevenFull=(S,T)=>{for(let d=T.J-7;d<T.J;d++)if(!(S.d[d]&&S.d[d][3]))return
 function boost(S,T,mul,min){const left=S.bo&&S.bo.until>T.ms?S.bo.until-T.ms:0;
  if(left>0){const m0=S.bo.mul,s0=Math.round(left/1000);S.bo.mul=Math.max(m0,mul);S.bo.until+=min*6e4;return{mul:S.bo.mul,mul0:m0,ext:1,was:Math.round(left/6e4),left:Math.round((left+min*6e4)/6e4),s0,s1:s0+min*60}}
  S.bo={mul,until:T.ms+min*6e4};return{mul,left:min,s0:0,s1:min*60}}
+/* a booster « now »: it waits in the reserve until the player opens the bag (useBag), so that no minute is lost before. A bag never opened
+   (the app closed on it) leaves it there: it starts by itself with the next manche. */
+function kept(S,T,mul,min){let id=T.ms;while(S.res.some(b=>b.id===id))id++;S.res.push({mul,min,id});return{w:'now',m:mul,mul,min,id}}
+function useBag(S,T,L){const b=L.boost;if(!b||b.w!=='now'||b.id==null)return null;const k=S.res.findIndex(x=>x.id===b.id);if(k<0)return null;delete b.id;return Object.assign(b,useRes(S,T,k))}
 /* opens one chest: what it holds is drawn here, once, and added to the player's counters */
 function open(S,T,r,rng,why){const L={r,w:why||'',coins:0,gel:0,conv:0,boost:null,out:null};
  if(r==='or'&&rng()<(sevenFull(S,T)?.1:.05)){L.r=r='legendaire';L.up=1}
  const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));let gel=false;
- if(r==='bois'){L.coins=ri(10,20);if(rng()<1/3)L.boost={w:'now',min:10,m:1.5,...boost(S,T,1.5,10)}}
- else if(r==='argent'){L.coins=ri(20,40);gel=rng()<.1;L.boost={w:'now',min:15,m:2,...boost(S,T,2,15)}}
+ if(r==='bois'){L.coins=ri(10,20);if(rng()<1/3)L.boost=kept(S,T,1.5,10)}
+ else if(r==='argent'){L.coins=ri(20,40);gel=rng()<.1;L.boost=kept(S,T,2,15)}
  else if(r==='or'){L.coins=ri(40,80);gel=rng()<.2;S.bn={mul:3,min:(S.bn?S.bn.min:0)+10,J:T.J};L.boost={w:'next',mul:3,min:10}}
  else{L.coins=150;gel=true;S.res.push({mul:3,min:30});L.boost={w:'res',mul:3,min:30};const o=RARE.find(x=>!S.own.includes(x));if(o){S.own.push(o);L.out=o}else L.coins+=100}
  if(gel){if(S.gels<2){S.gels++;L.gel=1}else{L.conv=50;L.coins+=50}}
@@ -2070,7 +2078,7 @@ function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '
  case'pack':return'Finir un paquet de nouvelles communes';case'good':return'Faire passer '+g+' commune'+s+' à « bon »';case'mode':return c.a==='chrono'?'Essayer le défi 60 secondes':'Jouer une manche « '+MODES[c.a]+' »';
  case'fiche':return'Ouvrir '+g+' fiches de communes';case'zone':return'Jouer une manche par agglomération ou par axe';case'rec60':return'Battre ton record au défi 60 secondes';
  case'ampm':return'Jouer une manche le matin (avant 9 h) et une le soir (après 18 h)';case'friend':return'Ajouter un ami';default:return''}}
-return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,open,boost,progress,begin,tick,play,useRes,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
+return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,open,boost,progress,begin,tick,play,useRes,useBag,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
 })();
 
 /* ----- the luggage that replaces the chests: bois = backpack, argent = suitcase, or = luxury case, legendaire = legendary trunk.
@@ -2466,7 +2474,7 @@ function lootH(L){const g=[],b=L.boost,t=(ic,big,small,cls)=>g.push('<div class=
  if(L.gel)t(ico('snow',26,'#a9d4f5'),'+1','gel de série');
  if(L.out)t(avatarSvg(30,{hat:L.out,hc:'#ffcc00',vest:0}),'Rare',esc(HATS[L.out]||'tenue')+' pour ton avatar');
  let bm='';
- if(b&&b.w==='now'){const m0=b.ext?b.mul0:b.mul,s0=b.ext?b.s0:0;
+ if(b&&b.w==='now'&&b.s1){const m0=b.ext?b.mul0:b.mul,s0=b.ext?b.s0:0;
   bm='<div class="bm'+(b.ext?' ext':'')+'" data-m0="'+m0+'" data-m1="'+b.mul+'" data-s0="'+s0+'" data-s1="'+b.s1+'" role="img" aria-label="Booster en cours : XP ×'+fx(b.mul)+' pendant '+b.left+' minutes">'+ico('bolt',24,'#3a0a20',2.4)+'<b class="bm-mul">×'+fx(m0)+'</b><span class="bm-t">'+mmss(s0)+'</span>'+(b.ext?'<span class="bm-add">+'+b.min+' min</span>':'')+'<i class="bm-ring"></i></div>'}
  return'<div class="gains">'+g.join('')+'</div>'+bm}
 /* the booster chip that grows: the minutes count up, the multiplier flips to the higher one */
@@ -2476,7 +2484,7 @@ PZ.bmFx=el=>{const m0=+el.dataset.m0,m1=+el.dataset.m1,s0=+el.dataset.s0,s1=+el.
  const step=t=>{if(!el.isConnected)return;const k=clamp((t-t0)/D,0,1),e=1-Math.pow(1-k,3);tm.textContent=mmss(s0+(s1-s0)*e);
   if(k>=.45&&!sw){sw=true;mu.textContent='×'+fx(m1);if(m1!==m0||!s0)mu.classList.add('flip')}if(k<1)requestAnimationFrame(step);else{tm.textContent=mmss(s1);el.classList.add('done')}};requestAnimationFrame(step)};
 PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0,s3=null;const fast=!P.set.ani||reduce,end3=()=>{if(s3){try{s3.dispose()}catch(e){}s3=null}};
- if(location.hash==='#nochest'){$('#endAct').hidden=false;PZ.hdr();if(done)done();return}   // for the older automatic tests, which know nothing of chests
+ if(location.hash==='#nochest'){loots.forEach(L=>PR.useBag(G1,T0(),L));saveG();$('#endAct').hidden=false;PZ.hdr();if(done)done();return}   // for the older automatic tests, which know nothing of chests
  const fin=()=>{clearTimeout(tm);end3();el.hidden=true;el.innerHTML='';const A=$('#endAct'),bg=$('#bagGo');A.classList.remove('bags');if(bg)bg.remove();A.hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
  const show=()=>{clearTimeout(tm);end3();const L=loots[k],cr=L.up?'or':L.r,eyebrow=(LW[L.w]||'Bagage gagné')+(L.w==='palier'&&L.n?' · '+L.n+' jours':L.w==='ligue'&&L.n?' · '+L.n+(L.n===1?'re':'e')+' place':'')+(loots.length>1?' · '+(k+1)+' sur '+loots.length:'');el.hidden=false;
   if(!$('#endD').open)return fin();
@@ -2487,7 +2495,9 @@ PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0,s3=null;const fast=!P
   const aim=()=>{const st=el.querySelector('.bagSt,.bag3W');if(!st)return;const r=st.getBoundingClientRect(),E=el.getBoundingClientRect();sky.style.setProperty('--bx',(r.left+r.width/2-E.left)+'px');sky.style.setProperty('--by',(r.top+r.height*.46-E.top+el.scrollTop)+'px')};
   /* it falls and waits, closed. The tap (on the bag or the button) opens it: a rattle, the flash, the gains come out; they stay until the button is pressed */
   let shut=true;const next=()=>{k++;if(k<loots.length)show();else fin()},
-  tap=()=>{if(!shut)return;shut=false;clearTimeout(tm);go.hidden=true;bw.classList.remove('shut');vib(20);if(s3)s3.open();if(fast||!s3)pop();else tm=setTimeout(pop,480)};
+  tap=()=>{if(!shut)return;shut=false;clearTimeout(tm);
+   if(PR.useBag(G1,T0(),L)){saveG();const g=el.querySelector('.bagOut'),n=g.querySelector('.cnote');g.innerHTML=(n?n.outerHTML:'')+lootH(L)}   // the booster starts now, not at the end of the manche
+   go.hidden=true;bw.classList.remove('shut');vib(20);if(s3)s3.open();if(fast||!s3)pop();else tm=setTimeout(pop,480)};
   const pop=()=>{let st=el.querySelector('.bagSt');
    if(s3){if(L.up)s3.swap(L.r)}
    else{if(!st)return;if(L.up){el.querySelector('.bagW').innerHTML=bagStage(L.r);st=el.querySelector('.bagSt');if(fast)st.classList.add('still');void st.offsetWidth}
