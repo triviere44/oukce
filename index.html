@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-votER3HputTUuS1TsVlmqnrIW/dk+r+PXp6y16b0q1o=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-mSkjbNg1S3My70Vo+2UvviS4ISPNYl85CnAm8mYwveM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vsfNXceNwHA2h9RDbOvPBTyA25UGB5fA9r6YBTBKxDE=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-OXBYk1yp0fQXxXsCuSOA0DKzVRvzm1ZuwLgfy3RkcNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='73bcaf253f'</script>
+<script>window.KC_V='5c132aac7a'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1802,7 +1802,7 @@ function startExam(mode,list){const pool=list&&list.length?list.slice():filtered
  if(mode==='chrono')return startChrono();if(mode==='temps'&&!activePlaces().length)return toast('Ajoute d\'abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
  startSession({kind:'exam',mode,pmode:{tel:'tel',temps:'temps',dept:'dept',ecris:'ecris'}[mode]||null,pool:pool.length,box:bx,queue:ids.map(i=>({i,ph:'exam',ty:ty||(Math.random()<.65?'phone':'phoneRev'),scope:'free',box:bx,dep:cfg.hint,label:{trouve:'Trouve la commune',qcm:'Quelle commune ?',ecris:'Écris le nom',tel:'Au téléphone',temps:'Temps de trajet',dept:'Quel département ?'}[mode]}))})}
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
-function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=pool.length>=12?'tes communes apprises':'les repères du niveau 1';if(pool.length<12)pool=C.map((c,i)=>i).filter(i=>C[i].L===1);
+function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=pool.length>=12?'tes communes apprises':'les plus grandes';if(pool.length<12){pool=C.map((c,i)=>i).filter(i=>C[i].L===1);if(pool.length<12)pool=C.map((c,i)=>i).sort((a,b)=>C[b].p-C[a].p).slice(0,12)}
  const bx=boxOf(pool),T=window.__chronoT||60000;let order=shuffle(pool.slice()),k=0,cur=-1,lock=true,over=false,tick=0,t0=0;
  snd('');sess={kind:'chrono',st:{t0:now()},score:0,n:0,miss:[],stop:()=>{over=true;clearInterval(tick)}};app.dataset.view='play';
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;nameAll=false;noDn=false;tapPts=[];tapTo=null;outTg=false;homeBox=bx;bmFor('');paint();setSheet('');
@@ -1971,11 +1971,23 @@ function goalOf(id,m,ctx){const u=ctx&&ctx.u>1?ctx.u:1;switch(id){case'man':retu
 function options(slot,m,ctx,T){const o=[],add=(id,a)=>o.push(a?{id,a}:{id});
  if(slot===0){add('man');add('xp');return o}
  add('first');add('combo');add('perfect');add('xp');
- if(ctx.frag.length>=2)add('frag');if(m>=3&&ctx.newLeft&&ctx.due<=10)add('pack');if(ctx.good>=m)add('good');
+ if(ctx.frag.length>=2)add('frag');if(ctx.pack>0&&ctx.pack<=3*Math.floor(m/2)&&ctx.due<=10)add('pack');if(ctx.good>m)add('good');   // good: one to spare, each has a single chance a day
+
  if(slot===2){add('man');for(const k of ctx.modes||[])add('mode',k);if(ctx.fiche)add('fiche');if(ctx.zone)add('zone');if(ctx.rec60>0)add('rec60');if(T.h>=4&&T.h<8)add('ampm');if(ctx.friend)add('friend')}
  return o}
 function mk(c,m,slot,ctx,S){if(S&&S.day)ctx=Object.assign({},ctx,{u:(S.day.N||10)/10});const o={r:RAR[slot],id:c.id,m,g:Math.max(1,goalOf(c.id,m,ctx)),p:0,o:0};if(c.a)o.a=c.a;
  if(c.id==='frag'){o.ids=ctx.frag.slice(0,o.g);o.dn=[]}if(c.id==='combo')o.run=0;if(c.id==='ampm'&&S&&S.day)o.p=(S.day.m9||0)+(S.day.e18||0);return o}
+/* can the rest of this mission still be done today, by playing normally? The player's state changes during the day (a commune missed, another
+   zone, nine o'clock gone by), so what was possible when it was dealt may not be any more */
+function doable(S,T,ctx,c){const left=c.g-c.p;if(c.o||left<=0)return true;switch(c.id){
+ case'good':return ctx.good>=left;case'frag':return ctx.fragLeft>=left;case'pack':return ctx.pack>0&&ctx.pack<=Math.max(6,3*Math.floor(c.m/2));
+ case'mode':return c.a!=='temps'||!!ctx.temps;case'zone':return!!ctx.zone;case'rec60':return ctx.rec60>0;case'friend':return!!ctx.friend;
+ case'ampm':return!!S.day.m9||(T.h>=4&&T.h<9);default:return true}}
+/* a mission that cannot be done any more is replaced, for free; the others stay. Another family than theirs if there is one, else another mission. Says how many */
+function mend(S,T,ctx,rng){const d=S.day;let n=0;if(!d||d.J!==T.J)return 0;
+ d.ch.forEach((cur,k)=>{if(doable(S,T,ctx,cur))return;const oth=d.ch.filter((c,x)=>x!==k),of=oth.map(c=>FAM[c.id]),all=options(k,cur.m,ctx,T).filter(c=>key(c)!==key(cur)&&!oth.some(x=>x.id===c.id));
+  const pool=all.filter(c=>!of.includes(FAM[c.id])),P=pool.length?pool:all;if(!P.length)return;d.ch[k]=mk(wpick(P,P.map(c=>WGT[c.id]),rng),cur.m,k,ctx,S);n++});
+ if(n)S.ts=T.ms;return n}
 const wpick=(pool,w,rng)=>{let r=rng()*w.reduce((a,b)=>a+b,0),k=0;while(k<pool.length-1&&(r-=w[k])>=0)k++;return pool[k]};
 /* three missions: three different families, none of yesterday's, a never-played mode first on the gold chest */
 function draw(T,ctx,rng,ms,prev,back){const sl=[0,1,2].map(k=>options(k,ms[k],ctx,T));if(back)sl[0]=[{id:'man'}];
@@ -2074,11 +2086,11 @@ function buyGel(S,T){if(S.gels>=2||S.coins<100)return false;S.coins-=100;S.gels+
 /* XP of one answer: 10 right first time, 5 with one miss or a hint, 3 after two misses, nothing when missed */
 const xpBase=(ok,nt)=>!ok?0:nt<=0?10:nt===1?5:3;
 function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '+g+' manche'+s;case'first':return'Trouver '+g+' communes du premier coup';case'combo':return'Enchaîner '+g+' bonnes réponses d’affilée';
- case'perfect':return g===1?'Réussir une manche parfaite':'Réussir '+g+' manches parfaites';case'xp':return'Gagner '+g+' XP';case'frag':return'Reprendre '+g+' commune'+s+' fragile'+s;
- case'pack':return'Finir un paquet de nouvelles communes';case'good':return'Faire passer '+g+' commune'+s+' à « bon »';case'mode':return c.a==='chrono'?'Essayer le défi 60 secondes':'Jouer une manche « '+MODES[c.a]+' »';
- case'fiche':return'Ouvrir '+g+' fiches de communes';case'zone':return'Jouer une manche par agglomération ou par axe';case'rec60':return'Battre ton record au défi 60 secondes';
+ case'perfect':return g===1?'Réussir une manche parfaite':'Réussir '+g+' manches parfaites';case'xp':return'Gagner '+g+' XP';case'frag':return'Revoir '+g+' commune'+s+' un peu oubliée'+s;
+ case'pack':return'Finir un paquet de nouvelles communes';case'good':return'Retrouver du premier coup '+g+' commune'+s+' presque acquise'+s;case'mode':return c.a==='chrono'?'Essayer le défi 60 secondes':'Jouer une manche « '+MODES[c.a]+' »';
+ case'fiche':return'Ouvrir '+g+' fiches de communes';case'zone':return'Jouer une manche par agglomération';case'rec60':return'Battre ton record au défi 60 secondes';
  case'ampm':return'Jouer une manche le matin (avant 9 h) et une le soir (après 18 h)';case'friend':return'Ajouter un ami';default:return''}}
-return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,open,boost,progress,begin,tick,play,useRes,useBag,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
+return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,doable,mend,open,boost,progress,begin,tick,play,useRes,useBag,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
 })();
 
 /* ----- the luggage that replaces the chests: bois = backpack, argent = suitcase, or = luxury case, legendaire = legendary trunk.
@@ -2339,14 +2351,25 @@ PZ.zs=()=>{const z=G1.zone;if(!z||(!z.deps&&!z.pop&&!z.tmax))return null;const a
 const inZone=i=>{const s=PZ.zs();return!s||s.has(i)};
 PZ.zc=()=>{const s=PZ.zs();let n=0,learned=0;for(let i=0;i<C.length;i++)if(!s||s.has(i)){n++;if(P.cards[C[i].c])learned++}return{n,learned,on:!!s}};
 /* ----- what the rules need to know about the learning ----- */
+/* « presque acquise »: three good answers out of six, due today, not missed today: the next one takes it to « bon » */
+PZ.near=i=>{const c=getCard(i);return!!c&&c.k===3&&c.due<=today()&&c.md!==today()};
+/* how many new communes, in the order in which the game brings them, until a packet is complete (0: none within reach) */
+PZ.packIn=()=>{const at=new Map();for(const s of sources()){for(const i of s.ids)if(!P.cards[C[i].c]&&inZone(i)&&!at.has(i))at.set(i,at.size+1);if(at.size>=24)break}
+ let best=0;for(const p of new Set([...at.keys()].map(i=>PK[aggOn()?C[i].ka:C[i].k]))){if(!p)continue;const n=Math.max(...p.ids.map(j=>P.cards[C[j].c]?0:at.get(j)||1e9));if(n<=24&&(!best||n<best))best=n}return best};
+/* a mission that has become impossible today is replaced (rules.js, mend). Never during a manche, nor before the account has said what it knows */
+PZ.mend=()=>{const k=window.KC&&KC.state?KC.state():null;if(!C.length||!G1.day||(k&&k.signed&&!k.lost&&!k.pulled&&navigator.onLine))return;
+ if(PR.mend(G1,T0(),PZ.ctx(),Math.random)){saveG();setTimeout(()=>toast('Nouvelle mission : l’ancienne n’était plus possible aujourd’hui.'),700)}};
 PZ.ctx=()=>{const d=today(),frag=[];let good=0,due=0;
- for(let i=0;i<C.length;i++){const k=P.cards[C[i].c];if(!k||!inZone(i))continue;if(k[6]<=d){due++;if(k[0]<GOOD*100&&k[0]*4>=GOOD*100)good++}if(mclass(i)===1)frag.push([Rnow(i),C[i].c])}
- frag.sort((a,b)=>a[0]-b[0]);const modes=['tel','dept','ecris','chrono'].filter(m=>!G1.modes[m]);if(!G1.modes.temps&&PERSO.places.some(p=>p.on))modes.push('temps');
- return{frag:frag.map(a=>a[1]),due,good,newLeft:C.some((c,i)=>!P.cards[c.c]&&inZone(i)),modes,fiche:true,zone:HUBS.length>0||AXES.length>0,rec60:P.best.c60|0,friend:!!PZ.friendOk}};
+ for(let i=0;i<C.length;i++){const k=P.cards[C[i].c];if(!k||!inZone(i))continue;if(k[6]<=d){due++;if(PZ.near(i))good++}if(mclass(i)===1)frag.push([Rnow(i),C[i].c])}
+ frag.sort((a,b)=>a[0]-b[0]);const modes=['tel','dept','ecris','chrono'].filter(m=>!G1.modes[m]&&(m!=='dept'||DEPS.length>1)),temps=activePlaces().length>0;if(!G1.modes.temps&&temps)modes.push('temps');
+ return{frag:frag.map(a=>a[1]),due,good,pack:PZ.packIn(),fragLeft:PZ.fragIdx().length,temps,modes,fiche:true,zone:HUBS.length>0||AXES.length>0,rec60:P.best.c60|0,friend:!!PZ.friendOk}};
 PZ.roll=()=>{if(!C.length)return;const T=T0(),j=G1.day&&G1.day.J;
  if(!G1.ts&&!G1.st.n&&!G1.lp){const n=streak();if(n>0){const v=P.days[T.J];G1.st.n=n;G1.st.best=n;G1.st.last=v&&(v[3]||v[0]>=20)?T.J:T.J-1}}   // a streak earned before Patelin is kept
  PR.roll(G1,T,PZ.ctx(),Math.random);const tk=PR.tick(G1,T);if(j!==G1.day.J||tk)try{localStorage.setItem(LSG,JSON.stringify(G1))}catch(e){}};
 PZ.fragIdx=()=>{const out=[];if(G1.day)for(const c of G1.day.ch)if(c.id==='frag'&&!c.o)for(const k of c.ids)if(!c.dn.includes(k)&&IDX[k]!=null&&getCard(IDX[k]))out.push(IDX[k]);return out};
+
+/* the communes the mission « presque acquises » waits for come first in the reviews, like those of the mission above */
+PZ.goodIdx=()=>G1.day&&G1.day.ch.some(c=>c.id==='good'&&!c.o)?C.map((c,i)=>i).filter(i=>PZ.near(i)&&inZone(i)):[];
 
 /* ----- building a manche: the reviews that are due, then two or three new communes, ten questions in all ----- */
 const isQ=it=>it.ty!=='disc'&&it.ty!=='fiche';
@@ -2385,9 +2408,9 @@ function mkManche(o){o=o||{};const N=PZ.N(),one=PZ.first(),half=one?N:Math.ceil(
     the lessons of communes already discovered go on */
  if(focus){const gone=new Set();for(const it of carry)if(it.ty==='disc')it.grp.forEach(j=>gone.add(j));carry=carry.filter(it=>it.ty!=='disc'&&!((it.ph==='new'||it.ph==='known')&&gone.has(it.i)))}
  const news=[...(o.grp?learnItems(o.grp,[]):[]),...carry.filter(isNew)],rest=carry.filter(it=>!isNew(it)),busy=new Set(rest.filter(it=>it.ph==='rev'||it.ph==='recheck').map(it=>it.i));
- const fr=PZ.fragIdx().filter(i=>!busy.has(i)),due=dueList(d).filter(i=>!busy.has(i)&&!fr.includes(i)&&inZone(i)&&!live[i]).sort((a,b)=>Rnow(a)-Rnow(b)),list=[...fr,...due];
+ const fr=[...new Set([...PZ.fragIdx(),...PZ.goodIdx()])].filter(i=>!busy.has(i)),due=dueList(d).filter(i=>!busy.has(i)&&!fr.includes(i)&&inZone(i)&&!live[i]).sort((a,b)=>Rnow(a)-Rnow(b)),list=[...fr,...due];
  const room=Math.max(0,N-nQ(rest)-Math.min(half,nQ(news))),revs=list.slice(0,o.grp?room:Math.max(room,Math.min(Math.round(.6*N),list.length))),items=[];
- for(let x=0;x<revs.length;x+=6)items.push(...shuffle(revs.slice(x,x+6)).map(i=>({i,ph:'rev',label:'Révision',...chooseType(i)})));
+ for(let x=0;x<revs.length;x+=6)items.push(...shuffle(revs.slice(x,x+6)).map(i=>({i,ph:'rev',label:PZ.near(i)?'Presque acquise':'Révision',...chooseType(i)})));
  if(!o.dry&&items.length&&Math.random()<.35){const b=shuffle(bonusItems(revs,1)).find(x=>revs.includes(x.i));if(b)items.splice(Math.min(items.length,items.findIndex(x=>x.i===b.i)+2),0,b)}
  const oth=[...items,...rest];
  let grp=o.grp||null;if(!grp&&!focus&&nQ(news)<half&&!(one&&news.length)&&list.length<=revs.length){grp=nextGroup([...news,...oth]);if(grp)news.push(...learnItems(grp,[]))}
@@ -2401,7 +2424,7 @@ function mkManche(o){o=o||{};const N=PZ.N(),one=PZ.first(),half=one?N:Math.ceil(
  if(!o.dry&&!q.some(it=>it.ty==='duel')&&nQ(q)>=5){const du=duelItems(1)[0];if(du){let n=0,at=q.length;for(let x=0;x<q.length;x++)if(isQ(q[x])&&++n===5){at=x+1;break}q.splice(at,0,du)}}
  if(o.dry)return{rev:revs.length,nw:grp?grp.length:0,grp,fill,carry:nQ(carry),n:Math.min(N,nQ(q)),focus};
  return{kind:'day',day:d,queue:q,learn:sv&&sv.learn||{},duels:sv&&sv.duels||0,pzone:aggOn()||axeOn()||!!(PZ.prio&&PZ.prio.zone)}}
-PZ.play=o=>{PZ.roll();startSession(mkManche(o))};
+PZ.play=o=>{PZ.roll();PZ.mend();startSession(mkManche(o))};
 
 /* ----- during a manche ----- */
 PZ.begin=s=>{sess.cap=0;sess.px=null;if(!['day','exam','extra','ahead','test'].includes(s.kind)){app.dataset.cap='';return}
@@ -2528,7 +2551,7 @@ PZ.fitBox=(el,max)=>{if(!el)return 0;let k=0;for(;k<=max;k++){el.dataset.fit=k;i
 PZ.fit=()=>{if(location.hash==='#nochest')return;if(app.dataset.view==='home'&&homeEl.dataset.pg==='play')PZ.fitBox($('#home .hp[data-pg="play"]'),4);if($('#endD').open){PZ.fitBox($('#endD'),4);if(!$('#chest').hidden)PZ.fitBox($('#chest'),3)}if(!$('#scr').hidden&&$('#scr .scb')&&!$('#scr .lgl')&&!$('#scr .wd-g'))PZ.fitBox($('#scr .scb'),3)};
 addEventListener('resize',()=>{clearTimeout(PZ.fitT);PZ.fitT=setTimeout(PZ.fit,120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>PZ.fit()).catch(()=>{});
 /* the first page of the home: everything fits on a phone screen, nothing scrolls. One line of news at most, the most useful first. */
-PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),mp=mkManche({dry:1}),ctx=PZ.ctx(),mo=S.mo[T.mon];
+PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),mp=mkManche({dry:1}),ctx=PZ.ctx(),mo=S.mo[T.mon];
  const bits=[];if(mp.rev)bits.push(pl(mp.rev,'révision'));if(mp.nw)bits.push(mp.rev?pl(mp.nw,'nouvelle','nouvelles'):pl(mp.nw,'nouvelle commune','nouvelles communes'));if(mp.focus&&!mp.nw)bits.push('on consolide');if(!bits.length)bits.push(mp.carry?'la suite de tes communes':'entraînement');
  const N=(ic,col,t,id)=>id?'<button type="button" class="pnote hi" id="'+id+'">'+ico(ic,18,col)+'<span>'+t+'</span>'+ico('next',16)+'</button>':'<p class="pnote">'+ico(ic,18,col)+'<span>'+t+'</span></p>';
  const b=S.st.brk,nts=S.notes||[],gel=nts.find(n=>n.t==='gel'),brk=nts.find(n=>n.t==='brk');let nt='';
@@ -2541,7 +2564,7 @@ PZ.homeTop=k=>{PZ.roll();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),
   +'<div class="today"><button class="cta" id="start"><b>Jouer</b><span>'+cap1(bits.join(', '))+'</span></button></div>'};
 PZ.zname=()=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null;return z&&z.list?'Ma liste':z&&z.name?'Autour '+de(z.name):'Autour de Brive-la-Gaillarde'};
 /* the bags tab: the bags that wait, the missions of the day, the badge of the month and the bag of the week */
-PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.tab='bags';LG.open='';const T=T0(),ctx=PZ.ctx(),S=G1,d=S.day,mo=S.mo[T.mon],n=S.pend.length;
+PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.mend();PZ.tab='bags';LG.open='';const T=T0(),ctx=PZ.ctx(),S=G1,d=S.day,mo=S.mo[T.mon],n=S.pend.length;
  const later=[];if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)later.push('Bagage du matin gagné : reviens après 18 h pour l’ouvrir.');if(S.no&&S.no.J===T.J&&!S.no.o)later.push('Bagage du soir gagné : reviens demain entre 4 h et midi pour l’ouvrir.');
  PZ.scr('<div class="scr-h"><h2>Bagages</h2><span class="chip" role="img" aria-label="Pièces : '+S.coins+'">'+ico('coin',19)+'<b>'+fmtN(S.coins)+'</b></span></div><div class="scb bgs">'
   +(n?'<button type="button" class="cta sm" id="pend"><b>'+(n>1?'Ouvrir mes '+n+' bagages':'Ouvrir mon bagage')+'</b></button>':'')
@@ -2558,7 +2581,7 @@ PZ.pg=p=>{if(p)PZ.cur=p;const c=PZ.cur||'play';app.dataset.legacy=location.hash=
 const homeTap=e=>{const b=e.target.closest('button');if(!b)return;const inD=PZ.tab==='bags'&&!$('#scr').hidden;if(inD&&b.dataset.go){PZ.scr('');renderHome()}
  if(b.dataset.pgo)return PZ.pg(b.dataset.pgo);
  if(b.id==='pend')return PZ.openPend();
- if(b.dataset.go){const g=b.dataset.go;if(g==='chrono'||g==='rec60')return startChrono();if(g==='fiche')return startExplore();if(g==='zone'){PZ.pg('path');return toast('Choisis « Par agglo. » ou « Par axe », puis joue une manche.')}return PZ.pickMode(g)}
+ if(b.dataset.go){const g=b.dataset.go;if(g==='chrono'||g==='rec60')return startChrono();if(g==='fiche')return startExplore();if(g==='zone'){PZ.pg('path');return toast('Choisis « Par agglo. », puis joue une manche.')}return PZ.pickMode(g)}
  if(b.dataset.rr!=null){const k=+b.dataset.rr;if(G1.coins<20)return toast('Il faut 20 pièces pour changer une mission.');
   if(!(b._ok>performance.now())){b._ok=performance.now()+4000;b.classList.add('sure');b.innerHTML=ico('coin',16)+'<b>20</b>';return toast('Touche encore pour changer cette mission (20 pièces).')}
   if(PR.reroll(G1,T0(),PZ.ctx(),Math.random,k)){saveG();renderHome();PZ.hdr();if(inD)PZ.bags();toast('Nouvelle mission.')}else toast('Pas d’autre mission possible aujourd’hui.')}};
