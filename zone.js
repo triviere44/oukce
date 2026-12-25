@@ -361,7 +361,7 @@ async function build(opts) {
   const G = { communes: C, packets, hubs: HUBS, anchors: out.map(a => ({ n: a.n, p: a.p, x: a.x, y: a.y })), dl, axes: [], tiles: {},
     box: [bx, by, Math.ceil(Math.max(...C.map(c => c.x))) - bx, Math.ceil(Math.max(...C.map(c => c.y))) - by], kmu: +KM.toFixed(5), out: zo.d, terr,
     live: { ox, oy, ext, dt, home: opts.home, rings, deps: want, insets: insets.map(i => ({ d: i.d, n: i.n, x: +(i.x - ox).toFixed(1), y: +(i.y - oy).toFixed(1), w: 1000, h: 1000, s: i.s, tx: +(i.tx - ox).toFixed(2), ty: +(i.ty - oy).toFixed(2) })) } };
-  const home = { id: 'dom', n: 'Domicile', x: +(hx - ox).toFixed(1), y: +(hy - oy).toFixed(1), on: 1, t: TT, tk: C[0].c + '-' + C[N - 1].c + '-' + N };
+  const home = { id: 'dom', n: 'Domicile', x: +(hx - ox).toFixed(1), y: +(hy - oy).toFixed(1), on: 1, t: TT, est: Z.map((z, i) => opts.quick || (z.m == null && z.tm == null) ? i : -1).filter(i => i >= 0), tk: C[0].c + '-' + C[N - 1].c + '-' + N };
   return { G, shapes, home };
 }
 

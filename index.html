@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vsfNXceNwHA2h9RDbOvPBTyA25UGB5fA9r6YBTBKxDE=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-OXBYk1yp0fQXxXsCuSOA0DKzVRvzm1ZuwLgfy3RkcNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pSwEU+OPJOxi21AYfU8EbGHLejPnHMZyD5z7Z8BxDeQ=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-qqzwHIPjfqMVdU6YGx+Slb+TTssIPankpuaP7LtqTEk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='5c132aac7a'</script>
+<script>window.KC_V='20f91070a2'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -948,6 +948,10 @@ dialog select,.zl select,:is(#kcD,#kcW,#kcZ) select,:is(#kcD,#kcW,#kcZ) .kcf inp
 @media(max-width:899px){[data-hp=play] #home .pnav button:not([data-nav=modes]){text-shadow:var(--ol)}
  [data-view=home][data-hp=play] #mapBox{border-radius:26px}[data-view=home][data-hp=play] #attr{left:14px}[data-view=home][data-hp=play]:has(#home .bchip) #attr{left:150px}}
 
+/* the answer: inhabitants and drive from home, under the name */
+.fxs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;margin-top:9px;font:400 23px/1 var(--hd);color:var(--ink)}.fxs span{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.fxs{animation:fxs .34s .08s cubic-bezier(.2,1.5,.4,1) both}@keyframes fxs{from{opacity:0;transform:scale(.8)}}@media(prefers-reduced-motion:reduce){.fxs{animation:none}}
+
 
 /* ---------- movement (24/12/2026), with jeu.js. Only transform and opacity move: an ordinary phone keeps its 60 frames a second. ---------- */
 /* what floats over the map is its own layer, not repainted while the map moves */
@@ -1129,6 +1133,12 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 #endD.in .etl>div{animation:endin .4s .14s cubic-bezier(.2,1.2,.4,1) both}#endD.in .etl>div:nth-child(2){animation-delay:.24s}#endD.in .etl>div:nth-child(3){animation-delay:.34s}#endD.in .etl>div:nth-child(4){animation-delay:.44s}
 #endD .enotes p{color:#fff;text-shadow:0 2px 0 var(--deep)}#endD .eline{color:#fff;font-weight:800;text-align:center}#endD .eline.miss{text-align:left}
 @media(max-width:345px){.etl b,.etl .xpn{font-size:22px}}
+
+/* 25/12, the island in colour: a commune already met has its colour, its dot is not needed any more; the legend in three words */
+#app[data-view=home] #map.kcol #gP :is(.m1,.m2,.m3,.m4,.m5){display:none}
+.lgl.lg3>div{display:flex;align-items:center;gap:14px;padding:10px 2px}.lgl.lg3 i{flex:none;width:34px;height:34px;border-radius:10px;border:3px solid #fff;box-shadow:0 3px 0 rgba(20,60,75,.25),0 0 0 1px rgba(20,60,75,.12)}.lgl.lg3 b{flex:1;font:400 20px/1.2 var(--hd)}.lgl.lg3 .num{font:400 20px/1.2 var(--hd)}
+.lgl.lg3 .c0{background:#efcf86}.lgl.lg3 .c1{background:#c4e85c}.lgl.lg3 .c2{background:#4fb52f}
+.lgl.lg3 .c3{background:#f3f4e0}
 </style>
 </head>
 <body>
@@ -1192,7 +1202,7 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 <div class="act"><button value="cancel">Annuler</button><button class="go" value="go">Enregistrer</button></div>
 </form></dialog>
 <dialog id="pkD"><form method="dialog"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
-<dialog id="stD"><form method="dialog"><h2>Statistiques</h2><div id="stTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
+<dialog id="stD"><form method="dialog"><h2>Statistiques</h2><div id="stTxt"></div><div class="act"><button class="ghost" value="x">Fermer</button></div></form></dialog>
 <dialog id="lgD"><form method="dialog"><h2>Les couleurs de la carte</h2><div id="lgTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
 <dialog id="endD"><form method="dialog"><h2 id="endT"></h2><div id="endTxt"></div><div class="act" id="endAct"></div><div id="chest" hidden></div></form></dialog>
 <script>
@@ -1476,7 +1486,7 @@ let mapMode='plain',focus=null,marks=new Map(),sessMarks=new Map(),forced=new Se
 const GOOD=7,SOLID=21,STN=['à apprendre','fragile','à réviser','bon','solide','en cours'],STV=['--s0','--sk','--sw','--s2','--s3','--s1'],STO=[0,5,3,4,2,1];
 function mclass(i){const c=getCard(i);if(!c)return 0;if((c.lap>0&&c.n===0)||ret((now()-c.last)/DAY,c.S)<.72)return 1;if(c.due<=today())return 2;return c.S>=SOLID?4:c.S>=GOOD?3:5}
 let qOn=null;
-function paint(){ringI=-1;const mast=mapMode==='mastery',ol=[];for(const[i,h]of marks){if(h==='wx')ol.push([i,1]);else if(h==='ok'||h==='sel'||(h==='tg'&&outTg))ol.push([i,0])}for(const j of olx)if(!ol.some(o=>o[0]===j))ol.push([j,2]);drawOut(ol);
+function paint(){if(window.KLcolUp&&mapMode==='mastery')KLcolUp();ringI=-1;const mast=mapMode==='mastery',ol=[];for(const[i,h]of marks){if(h==='wx')ol.push([i,1]);else if(h==='ok'||h==='sel'||(h==='tg'&&outTg))ol.push([i,0])}for(const j of olx)if(!ol.some(o=>o[0]===j))ol.push([j,2]);drawOut(ol);
  if(qOn!==!mast){qOn=!mast;svg.classList.toggle('q',qOn)}
  for(let i=0;i<pe.length;i++){let k='p L'+C[i].L;if(mast)k+=' m'+mclass(i);const h=marks.get(i);if(h){k+=' on '+h;if(h==='tg'&&ringI<0)ringI=i}else if(focus&&focus.has(i))k+=' on fo';if(pe[i]._k!==k){pe[i].setAttribute('class',k);pe[i]._k=k}}placeRing();schedLabels()}
 function schedLabels(){clearTimeout(ltim);ltim=setTimeout(labels,50)}
@@ -1573,9 +1583,10 @@ function ensureTimes(p){if(p.ref==='tt'||exactT(p)||ptOk(p)||timing.has(p.id)||!
 function refreshPlaces(){if(!C.length)return;if(app.dataset.view==='home')renderHome();schedLabels()}
 /* the (at most two) ticked places: [{id,n,x,y,approx,min:i=>minutes,km:i=>km or null}] */
 function activePlaces(){const out=[];for(const p of (G&&G.live&&KLhome?[KLhome]:PERSO.places)){if(!p.on||out.length>=2||(p.ref==='tt'&&!(C.length&&C[0].tt!=null)))continue;if(p.ref==='tt')out.push({id:p.id,n:p.n,x:p.x,y:p.y,approx:false,min:i=>C[i].tt,km:i=>C[i].km});else if(exactT(p))out.push({id:p.id,n:p.n,x:p.x,y:p.y,approx:false,min:i=>p.t[i],km:Array.isArray(p.km)&&p.km.length===C.length?i=>p.km[i]:null});else if(ptOk(p)){const t=PT[p.id].t;out.push({id:p.id,n:p.n,x:p.x,y:p.y,approx:true,min:i=>t[i],km:null})}else ensureTimes(p)}return out}
-function timesHtml(i){const a=activePlaces().map(p=>{const m=p.min(i);if(m==null)return'';const k=p.km&&p.km(i);return esc(p.n)+' : '+(p.approx?'≈ ':'')+(m>=254&&p.approx?'plus de 4 h':fmtT(m))+(k!=null?' ('+k+' km)':'')}).filter(Boolean);return a.length?'<li>'+a.join(' · ')+'</li>':''}
+function timesHtml(i){const a=activePlaces().map(p=>{const m=p.min(i);if(m==null)return'';const k=p.km&&p.km(i);return esc(p.n)+' : '+(m>=254&&p.approx?'plus de 4 h':fmtT(m))+(k!=null?' ('+k+' km)':'')}).filter(Boolean);return a.length?'<li>'+a.join(' · ')+'</li>':''}
 function applyCh(){const ch=PERSO.ch||{};for(const c of C){const v=ch[c.c];if(Array.isArray(v)&&v.length)c.ch=v.map(String);else delete c.ch}}
 /* extra: the card one opens on purpose (Explorer), with the figures. While playing: the name, where it is, the player's own note */
+const noteHtml=i=>{const n=P.notes[C[i].c];return n&&n[0]?'<p class="wh">'+esc(n[0])+'</p>':''};
 function ficheHtml(i,extra){const c=C[i],note=P.notes[c.c],top='<div class="big">'+esc(nm(i))+' '+sayBtn(c.n)+'</div>';
  if(!extra)return top+(note&&note[0]?'<p class="wh">'+esc(note[0])+'</p>':'');
  const nb=c.nb.slice(0,4).map(j=>C[j].n).join(', ');
@@ -1709,10 +1720,10 @@ function showResult(it,out,cb){const i=it.i,c=C[i],pos=!out.ok||it.ty==='phone'|
  marks=new Map(sessMarks);marks.set(i,out.ok?'ok':'tg');const wj=out.wrong&&out.wrong.length?out.wrong[out.wrong.length-1]:-1;if(wj>=0)marks.set(wj,'wx');
  forced=new Set([i]);if(wj>=0)forced.add(wj);forcedA=new Set();if(pos){a.ins.forEach(j=>forced.add(j));c.pr.forEach(r=>{if(r<0)forcedA.add(-r-1)})}
  if(out.ok)PZ.pin(i);
- hideLab=new Set();focus=null;outTg=true;nameAll=true;noDn=false;tapTo=tapPts.length?{x:c.x,y:c.y}:null;bmFor('r');paint();Q.querySelectorAll('.row,form').forEach(e=>e.remove());fb('');
+ hideLab=new Set();focus=null;outTg=true;nameAll=true;noDn=false;tapTo=tapPts.length?{x:c.x,y:c.y}:null;bmFor('r');paint();Q.querySelectorAll('.row,form').forEach(e=>e.remove());fb('');const up=PZ.facts(it);
  const auto=out.ok&&advMs()>0&&!out.typo,dur=Math.round(advMs()*(pos?1.5:1));
  const title=out.ok?(out.typo?'Presque. Regarde l\'orthographe.':out.near?'Presque : à '+fmtKm(out.tapD)+' du bourg.':pick(['Bravo !','Exact.','Bien vu.','C\'est ça.'])):'Raté'+(out.right?' : '+esc(out.right):out.tapD!=null&&!isPar(c)?', à '+fmtKm(out.tapD):'')+'.';
- setSheet('<div class="res fiche '+(out.ok?'good':'bad')+'"><div class="rt">'+title+PZ.xpChip()+'</div>'+PZ.ladH(it,out)+ficheHtml(i)+'<div class="row"><span></span><button id="cont" class="go">Continuer</button></div>'+(auto?'<div class="cd"><i style="animation-duration:'+dur+'ms"></i></div>':'')+'</div>');
+ setSheet('<div class="res fiche '+(out.ok?'good':'bad')+'"><div class="rt">'+title+PZ.xpChip()+'</div>'+PZ.ladH(it,out)+(up?noteHtml(i):ficheHtml(i))+'<div class="row"><span></span><button id="cont" class="go">Continuer</button></div>'+(auto?'<div class="cd"><i style="animation-duration:'+dur+'ms"></i></div>':'')+'</div>');
  if(pos||!showsWell(i)){const n=nearA(i,a,25);go(pos?wide(boxOf([i,...n.ins],[...n.pts,...tapPts.filter(p=>kmB(p,C[i])<=35)]),18):boxOf([i]),pos?.3:1.6)}else schedLabels();
  PZ.xpFly();let gone=false;const next=()=>{if(gone)return;gone=true;clearTimeout(resT);cb()};
  $('#cont').onclick=next;
@@ -1736,7 +1747,7 @@ function sessNight(s){const n=today()-s.day;if(!(n>0&&n<=7)||!Array.isArray(s.qu
  return q.length?{...s,day:today(),queue:q,duels:0,done:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}}:null}
 function saveSess(){if(sess&&sess.kind==='day')try{localStorage.setItem(LSS,JSON.stringify({kind:'day',day:sess.day,cc:sessCc(),queue:sess.queue,done:sess.done,st:sess.st,learn:sess.learn,duels:sess.duels}))}catch(e){}}
 const clearSess=()=>{try{localStorage.removeItem(LSS)}catch(e){}};
-function startSession(s){snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();app.dataset.view='play';homeBox=s.box||null;PZ.boostGo(nextItem)}
+function startSession(s){snd('');sess=Object.assign({done:0,learn:{},duels:0,st:{n:0,first:0,combo:0,best:0,grad:0,rev:0,miss:[],t0:now()}},s);PZ.begin(s);sessMarks=new Map();PZ.table();homeBox=s.box||null;PZ.boostGo(nextItem)}
 function updBar(){if(sess.cap)return PZ.bar();const tot=sess.done+sess.queue.length+1;$('#pbi').style.width=(sess.done/tot*100).toFixed(1)+'%';$('#pcnt').textContent=(sess.done+1)+' / '+tot;$('#combo').textContent=sess.st.combo>=3?'Série de '+sess.st.combo:''}
 function nextItem(){if(!sess)return;if(sess.cap&&sess.st.n>=sess.cap&&!PZ.extra()){sess.cur=null;saveSess();return endSession()}saveSess();const pick=()=>{let k=0;while(k<sess.queue.length&&sess.queue[k].w>0)k++;return k<sess.queue.length?sess.queue.splice(k,1)[0]:null};let it=pick();if(!it&&sess.kind==='day'&&sess.cap&&sess.st.n<sess.cap){sess.queue=mkManche().queue;it=pick()}if(!it)it=sess.queue.shift();sess.cur=it||null;if(!it)return endSession();updBar();ASK[it.ty](it,out=>afterAnswer(it,out))}
 function afterAnswer(it,out){if(!sess)return;const st=sess.st;
@@ -1804,7 +1815,7 @@ function startExam(mode,list){const pool=list&&list.length?list.slice():filtered
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
 function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=pool.length>=12?'tes communes apprises':'les plus grandes';if(pool.length<12){pool=C.map((c,i)=>i).filter(i=>C[i].L===1);if(pool.length<12)pool=C.map((c,i)=>i).sort((a,b)=>C[b].p-C[a].p).slice(0,12)}
  const bx=boxOf(pool),T=window.__chronoT||60000;let order=shuffle(pool.slice()),k=0,cur=-1,lock=true,over=false,tick=0,t0=0;
- snd('');sess={kind:'chrono',st:{t0:now()},score:0,n:0,miss:[],stop:()=>{over=true;clearInterval(tick)}};app.dataset.view='play';
+ snd('');sess={kind:'chrono',st:{t0:now()},score:0,n:0,miss:[],stop:()=>{over=true;clearInterval(tick)}};PZ.table();
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;nameAll=false;noDn=false;tapPts=[];tapTo=null;outTg=false;homeBox=bx;bmFor('');paint();setSheet('');
  $('#pbi').style.width='100%';$('#pcnt').textContent='0';$('#combo').textContent='60 s';
  const ask=()=>{if(over)return;if(k>=order.length){order=shuffle(pool.slice());k=0}cur=order[k++];marks=new Map();forced=new Set();tapPts=[];tapTo=null;paint();
@@ -1816,7 +1827,7 @@ function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=
    tapPts=[{x:mx,y:my,ok:ok?1:0}];marks.set(cur,ok?'ok':'tg');forced=new Set([cur]);if(ok){sess.score++;snd('ok');vib(18)}else{sess.miss.push(cur);tapTo={x:c.x,y:c.y};snd('ko');vib([45,70,45])}
    paint();labels();$('#pcnt').textContent=sess.score;fb(ok?'<b style="color:var(--ok1)">Oui.</b>':'<b style="color:var(--ko)">Non, elle est là.</b>');setTimeout(ask,ok?380:950)}};
  requestAnimationFrame(()=>{go(bx,.06,true);t0=performance.now();ask();tick=setInterval(()=>{const left=Math.max(0,T-(performance.now()-t0));$('#pbi').style.width=(left/T*100).toFixed(1)+'%';$('#combo').textContent=Math.ceil(left/1000)+' s';if(left<=0)fin()},200)})}
-function startFill(pool){sess={kind:'fill',st:{t0:now()}};app.dataset.view='play';nameAll=false;noDn=false;const inPool=new Set(pool),found=new Set();mapMode='plain';marks=new Map();sessMarks=new Map();focus=inPool.size<C.length?inPool:null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;paint();setSheet('');
+function startFill(pool){sess={kind:'fill',st:{t0:now()}};PZ.table();nameAll=false;noDn=false;const inPool=new Set(pool),found=new Set();mapMode='plain';marks=new Map();sessMarks=new Map();focus=inPool.size<C.length?inPool:null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;paint();setSheet('');
  $('#pbi').style.width='0%';$('#pcnt').textContent='0 / '+pool.length;$('#combo').textContent='';
  setQ('<div class="k">Remplis la carte</div><form class="row" id="ff"><input id="fi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape un nom de commune"><button type="button" id="give">Terminer</button></form><div class="fb" id="fb">Les communes trouvées se colorent toutes seules.</div>');
  homeBox=boxOf(pool);requestAnimationFrame(()=>go(homeBox,.06));H={};const fi=$('#fi');$('#ff').onsubmit=e=>e.preventDefault();
@@ -1827,7 +1838,7 @@ function startFill(pool){sess={kind:'fill',st:{t0:now()}};app.dataset.view='play
 function startPick(){if(PERSO.places.length>=6)return toast('Six lieux au maximum. Supprimes-en un dans les Réglages.');
  const cross=$('#cross'),put=()=>{if(!sess||sess.kind!=='pick')return;const r=rect(),[mx,my]=mid();cross.style.transform='translate('+(mx-r.left).toFixed(1)+'px,'+(my-r.top).toFixed(1)+'px)';cross.hidden=false},later=()=>setTimeout(put,350);
  const ro=window.ResizeObserver?new ResizeObserver(()=>put()):null;
- sess={kind:'pick',stop:()=>{cross.hidden=true;if(ro)ro.disconnect();removeEventListener('resize',put)}};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');
+ sess={kind:'pick',stop:()=>{cross.hidden=true;if(ro)ro.disconnect();removeEventListener('resize',put)}};PZ.table();tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;homeBox=null;paint();
  $('#pbi').style.width='0%';$('#pcnt').textContent='';$('#combo').textContent='';
  setQ('<div class="k">Nouveau lieu</div><div class="row pickf"><input id="pn" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Nom : maison, travail…" aria-label="Nom du lieu"></div><form class="row pickf" id="pf"><input id="pc" list="dl2" autocomplete="off" enterkeyhint="search" placeholder="Aller à une commune" aria-label="Aller à une commune"><button>Voir</button></form><datalist id="dl2">'+C.map(c=>'<option value="'+esc(c.n)+'">').join('')+ANCH.map(a=>'<option value="'+esc(a.n)+'">').join('')+'</datalist><div class="fb" id="fb">Déplace et zoome la carte pour amener la croix rouge sur ton lieu.</div>');
@@ -1840,7 +1851,7 @@ function startPick(){if(PERSO.places.length>=6)return toast('Six lieux au maximu
  $('#pkOk').onclick=()=>{const cr=cross.getBoundingClientRect(),[mx,my]=toMap(cr.left,cr.top);if(!(mx>=0&&my>=0&&mx<=EXT&&my<=EXT))return fb('La croix est hors de la carte.');
   const n=($('#pn').value.trim()||'Lieu '+(PERSO.places.length+1)).slice(0,24),p={id:'p'+Math.round(now()).toString(36),n,x:Math.round(mx*10)/10,y:Math.round(my*10)/10,on:PERSO.places.filter(q=>q.on).length<2?1:0};
   PERSO.places.push(p);placesChanged();goHome();toast('Lieu « '+n+' » ajouté'+(p.on?'':' (pas coché : 2 lieux le sont déjà)')+'.')}}
-function startExplore(sel){sess={kind:'explore'};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');mapMode='mastery';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=true;homeBox=null;paint();
+function startExplore(sel){sess={kind:'explore'};PZ.table();tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');mapMode='mastery';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=true;homeBox=null;paint();
  $('#pbi').style.width='0%';$('#pcnt').textContent='';$('#combo').textContent='';
  setQ('<div class="k">Explorer</div><form class="row" id="ef"><input id="ei" list="dl" autocomplete="off" placeholder="Chercher une commune"><button>Voir</button></form><datalist id="dl">'+C.map(c=>'<option value="'+esc(c.n)+'">').join('')+'</datalist><div class="fb" id="fb">Touche une commune sur la carte.</div>');
  setSheet('');let cur=null;
@@ -1855,12 +1866,12 @@ function startExplore(sel){sess={kind:'explore'};app.dataset.view='play';tapPts=
 
 /* ---------- home ---------- */
 function counts(){let learned=0,mastered=0;const per=[0,[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];C.forEach((c,i)=>{per[c.L][0]++;const k=P.cards[c.c];if(k){learned++;per[c.L][1]++;if(k[0]>=SOLID*100){mastered++;per[c.L][2]++}}});return{learned,mastered,per}}
-function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?' · '+STN[mclass(i)]+' · souvenir '+Math.round(Rnow(i)*100)+' %':' · pas encore apprise'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>go(base,.03,true));PZ.leave()}
+function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?c.k>=4?' · acquise':' · en cours':' · à apprendre'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>go(base,.03,true));PZ.leave()}
 function renderHome(){const k=counts(),p=plan();
  const fc=[...Array(7)].map((_,x)=>x?0:p.due.length);for(const c in P.cards){const x=P.cards[c][6]-p.d;if(x>0&&x<7)fc[x]++}const mx=Math.max(1,...fc),dn=['dim','lun','mar','mer','jeu','ven','sam'],wd=new Date(now()-4*36e5).getDay();
  const lv=[1,2,3,4,5].map(L=>{const[t,l,m]=k.per[L];return'<div class="lv nv"><i class="nb">'+(l>=t?ico('check',24,'#fff',3.4):L)+'</i><div class="lt"><b>'+LV[L][0]+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-pk="'+L+'">Voir les paquets</button>'+(l<t?'<button data-test="'+L+'">Je connais déjà</button>':'')+'</div></div>'}).join('');
  const agg=aggOn(),mp=activePlaces()[0],hubs=agg?HUBS.map((h,n)=>{let t=0,l=0,m=0;for(const q of h.pk)for(const i of PK[q].ids){t++;const c=getCard(i);if(c){l++;if(c.S>=SOLID)m++}}const cur=n===curHub();
-  return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(h.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div>'+(mp&&mp.min(h.i)!=null?'<div class="sub">'+(mp.approx?'≈ ':'')+fmtT(mp.min(h.i))+' depuis '+esc(mp.n)+'</div>':'')+'<div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-hpk="'+n+'">Voir les paquets</button>'+(cur?'':'<button data-hub="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
+  return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(h.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div>'+(mp&&mp.min(h.i)!=null?'<div class="sub">'+fmtT(mp.min(h.i))+' depuis '+esc(mp.n)+'</div>':'')+'<div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-hpk="'+n+'">Voir les paquets</button>'+(cur?'':'<button data-hub="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
  if(axeOn()){let a=curAxe(),n=0;while(n<AXES.length&&AXES[a].ids.every(i=>getCard(i))){a=(a+1)%AXES.length;n++}if(n&&n<AXES.length){P.set.axe=a;P.set.ts=now();rem.dirtyM=true;saveLocal();flushSoon()}}
  const axe=axeOn(),axs=axe?AXES.map((a,n)=>{let l=0,m=0;for(const i of a.ids){const c=getCard(i);if(c){l++;if(c.S>=SOLID)m++}}const t=a.ids.length,cur=n===curAxe();
   return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(a.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="sub">'+esc(a.sub)+' · '+a.km+' km dans le territoire</div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-apk="'+n+'">Voir les tronçons</button>'+(cur?'':'<button data-axe="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
@@ -1892,8 +1903,8 @@ function openStats(){const d0=today(),agg={};for(const d in P.ty)if(+d>d0-30)for
  $('#stD')._hard=hard.map(a=>a[0]);$('#stD').showModal()}
 /* the legend opens what each colour means, with how many communes are in each state */
 const STD=['Pas encore vue','Ratée la dernière fois','À revoir aujourd’hui','Trouvée 4 fois du premier coup','Trouvée 6 fois du premier coup','En apprentissage'];
-function openLegend(){const n=[0,0,0,0,0,0];for(let i=0;i<C.length;i++)n[mclass(i)]++;
- $('#lgTxt').innerHTML='<div class="lgl">'+STO.map(k=>'<div><i style="background:var('+STV[k]+')"></i><b>'+cap(STN[k])+'</b><span class="num">'+fmtN(n[k])+'</span><p>'+STD[k]+'</p></div>').join('')+'</div>';$('#lgD').showModal()}
+function openLegend(){const n=[0,0,0],st=window.KLst||(i=>getCard(i)?getCard(i).k>=4?2:1:0);for(let i=0;i<C.length;i++)n[st(i)]++;
+ $('#lgTxt').innerHTML='<div class="lgl lg3">'+['À apprendre','En cours','Acquises'].map((t,k)=>'<div><i class="c'+k+'"></i><b>'+t+'</b><span class="num">'+fmtN(n[k])+'</span></div>').join('')+'<div><i class="c3"></i><b>Pas dans ton jeu</b></div></div>';$('#lgD').showModal()}
 $('#legend').addEventListener('click',()=>{if(C.length)openLegend()});
 $('#stD').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){$('#stD').close();return startExplore(+b.dataset.z)}if(e.target.closest('#stRev')){const ids=$('#stD')._hard||[];$('#stD').close();if(ids.length)startSession({kind:'ahead',queue:shuffle(ids.slice()).map(i=>({i,ph:'rev',ty:'find',scope:'free',label:'Commune qui résiste'}))})}});
 const stars=ids=>{const all=ids.every(i=>getCard(i));return!all?0:ids.every(i=>getCard(i).S>=SOLID)?3:ids.every(i=>Rnow(i)>=.85)?2:1};
@@ -2443,6 +2454,16 @@ PZ.extra=()=>{const x=sess&&sess.px;if(!x||x.xt||sess.kind==='test')return false
  for(const o of list)if(n0+keep.length-o.n>=2)keep.push(o);   // never right after its mistake: two other questions at least stand between, or it waits for tomorrow
  if(!keep.length)return false;sess.queue=sess.queue.filter(q=>!(q.ph==='rel'&&keep.some(o=>o.i===q.i)));   // the easy question that was still waiting for it is not needed any more
  sess.queue.unshift(...keep.map(o=>Object.assign({},o.it,{ph:'old',label:'Ancienne erreur'})));sess.cap+=keep.length;return true};
+/* the answer: the name once, at the top, with two pictures: how many people live there, how long the drive from home is.
+   The time is the middle of a band of ten minutes; no « about equal » sign anywhere in the game (asked for on 25/12). Nothing when it is not known, nor when it was only guessed in a straight line
+   (first quick zone, commune too far or from a list), nor on the example around Brive (not the player's home), nor for home itself, nor for Paris */
+const FXP='<svg aria-hidden="true" width="29" height="29" viewBox="5 5 54 55" stroke-linejoin="round"><g fill="#0f5f7d"><circle cx="32" cy="20" r="13"/><path d="M8 58c0-14 9-21 24-21s24 7 24 21z" stroke="#0f5f7d" stroke-width="2"/></g></svg>',
+ FXV='<svg aria-hidden="true" width="30" height="30" viewBox="4 4 56 56" fill="none"><g stroke="#0f5f7d" stroke-width="7.500"><circle cx="32" cy="32" r="24"/></g><path fill="#0f5f7d" d="M9 27c14-6 32-6 46 0v7l-13 2c-3 .6-4.500 2-5 5l-1.500 14h-7L27 41c-.5-3-2-4.400-5-5L9 34z"/><circle cx="32" cy="33" r="4" fill="#fff"/></svg>';
+PZ.drive=i=>{const p=activePlaces()[0];if(!p||G.demo||isPar(C[i]))return'';const h=p.id==='dom',m=p.min(i);if(m==null||!(m>0)||m>=254||(h&&G.live&&C[i].c===G.live.home))return'';
+ if(h&&(m%10!==5||m>175||(typeof KLhome!=='undefined'&&KLhome&&KLhome.est&&KLhome.est.includes(i))))return'';return fmtT(m)};
+PZ.facts=it=>{const c=C[it.i],b=Q.querySelector('.big');if(!b||/^(dtap|dnum|ptap|pref4)$/.test(it.ty))return false;const t=PZ.drive(it.i);
+ b.innerHTML='<span class="sg">'+esc(nm(it.i))+'</span> '+sayBtn(c.n);
+ b.insertAdjacentHTML('afterend','<div class="fxs"><span role="img" aria-label="'+fmtN(c.p)+' habitants">'+FXP+fmtN(c.p)+'</span>'+(t?'<span role="img" aria-label="Environ '+t+' de route">'+FXV+t+'</span>':'')+'</div>');return true};
 PZ.ladH=(it,out)=>{let g=out.grade||1;if(it.cap)g=Math.min(g,it.cap);const p=ladPlan(it,out,g);if(!p||p.fs)return'';const k=p.k,pips=[...Array(KMAX)].map((_,x)=>'<i'+(x<k?' class="on"':'')+'></i>').join('');
  return'<div class="lad'+(p.up?' up':p.miss?' dn':'')+'"><span class="pips" role="img" aria-label="'+k+' sans-faute sur 6">'+pips+'</span></div>'};   // the pips say it, without a sentence
 PZ.xpChip=()=>{const x=sess&&sess.px;return x&&x.last?' <span class="xpc">+'+x.last+' XP</span>':''};
@@ -2588,6 +2609,8 @@ const homeTap=e=>{const b=e.target.closest('button');if(!b)return;const inD=PZ.t
 homeEl.addEventListener('click',homeTap);$('#scr').addEventListener('click',e=>{if(PZ.tab==='bags'&&e.target.closest('.scb'))homeTap(e)});
 
 /* ----- the profile ----- */
+/* to the map (a round, the free map, a place to put, the zone drawn by hand): no tab page may stay on top of it */
+PZ.table=()=>{if(!$('#scr').hidden){LG.open='';PZ.tab='play';PZ.scr('')}app.dataset.view='play'};
 PZ.scr=h=>{const e=$('#scr');e.hidden=!h;e.innerHTML=h?h+PZ.nav(PZ.tab):'';/* the tabs stay at the foot of every screen */$('main').inert=!!h;$('#hdr').inert=!!h;if(h){e.scrollTop=0;const x=$('#scrX');if(x&&!coarse)x.focus({preventScroll:true});PZ.fit()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scr').hidden&&!document.querySelector('dialog[open]')){LG.open='';PZ.scr('');renderHome()}});
 /* the coins one has, at the top of every screen where some can be spent */
@@ -3100,7 +3123,7 @@ let KLE=null,KLhit=null;
 const KLkey=(a,b)=>JSON.stringify([[...a].sort(),[...b].sort()]);
 function KLeditStart(o){if(!G||!G.live||!C.length)return;
  KLE={add:new Set(o.add||[]),del:new Set(o.del||[]),add0:new Set(o.add||[]),del0:new Set(o.del||[]),home:o.home,own:new Map(C.map((c,i)=>[c.c,i])),out:[],sh:new Map(),busy:false};KLE.k0=KLkey(KLE.add,KLE.del);
- sess={kind:'edit',stop:()=>{KLE=null;drawSoon()}};app.dataset.view='play';tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');
+ sess={kind:'edit',stop:()=>{KLE=null;drawSoon()}};PZ.table();tapPts=[];tapTo=null;nameAll=false;noDn=false;bmFor('x');
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;homeBox=null;paint();
  $('#pbi').style.width='0%';$('#pcnt').textContent='';$('#combo').textContent='';
  setQ('<div class="k">Ma zone</div><div class="fb" id="fb">Touche une commune pour l’ajouter ou la retirer.</div>');
@@ -3140,12 +3163,24 @@ function KLin(x,y){if(!G.terr)return C.some(c=>kmB(c,{x,y})<6);
 /* The edge costs more than all the rest of a frame. It is drawn on a sheet wider than the view, and the sheet follows the map; it is drawn
    again when the map stops, or on the way when the view leaves it or the scale has changed too much. */
 let KLed=null;
-function KLterrDraw(k,d){if(!KLtr||KLE||KLqOn())return;const W=cv.width,H=cv.height,mov=soft||flying,n=performance.now();let e=KLed;
+/* the home says what is known, without a word: each commune of the game in its true limits, sand = still to learn, light green = being learned,
+   green = acquired (four clean answers on the blank map); pale where the zone has nothing to learn. Drawn on the same sheet as the edge, so a
+   moving map costs nothing more. One path per colour, made again only when a commune changes colour. */
+const KLCOL=['#efcf86','#c4e85c','#4fb52f'],KLNIL='#fbf8e6';let KLcs=null,KLcq=false;
+window.KLst=i=>{const c=getCard(i);return c?c.k>=4?2:1:0};
+function KLcolKey(){if(app.dataset.view!=='home'||mapMode!=='mastery'||!C.length)return'';if(!shapes){if(!KLcq){KLcq=true;needShapes().then(j=>{if(j)KLcolUp();else setTimeout(()=>{KLcq=false},5000)})}return''}
+ return KLcs?KLcs.k:KLcolUp(1)}
+function KLcolUp(q){if(!shapes||!C.length){KLcs=null;return''}let s='';for(let i=0;i<C.length;i++)s+=KLst(i);const k=C[0].c+C.length+'|'+s;
+ if(!KLcs||KLcs.k!==k){const p=KLCOL.map(()=>new Path2D());for(let i=0;i<C.length;i++)if(shapes[i])p[+s[i]].addPath(new Path2D(shapes[i]));KLcs={k,p};if(!q)drawSoon()}$('#map').classList.add('kcol');return k}
+window.KLcolUp=KLcolUp;
+function KLcolDraw(c,px){const u=1/px,a=u<1.6?.94:u<5?.94-.44*(u-1.6)/3.4:.5;c.save();c.lineJoin='round';if(KLtr){c.globalAlpha=.8;c.fillStyle=KLNIL;c.fill(KLtr)}   // closer, the roads and the woods show through
+ KLcs.p.forEach((p,x)=>{c.globalAlpha=a;c.fillStyle=KLCOL[x];c.fill(p);c.globalAlpha=u<.6?.45:.65;c.strokeStyle='#fffbe0';c.lineWidth=(u<.6?.5:.9)*px;c.stroke(p)});c.restore()}
+function KLterrDraw(k,d){if(KLE||KLqOn())return;const ck=KLcolKey();if(!KLtr&&!ck)return;const W=cv.width,H=cv.height,mov=soft||flying,n=performance.now();let e=KLed;
  const f=e?k/e.k:1,same=e&&e.tr===KLtr&&Math.abs(f-1)<.002&&e.d===d,X=e?W/2+(e.cx-V.cx)*k-e.c.width*f/2:0,Y=e?H/2+(e.cy-V.cy)*k-e.c.height*f/2:0,cover=e&&X<=0&&Y<=0&&X+e.c.width*f>=W&&Y+e.c.height*f>=H;
- if(!e||e.tr!==KLtr||!(same&&cover)&&(!mov||(!cover||f>1.7||f<.6)&&n-e.t>260)){
+ if(!e||e.tr!==KLtr||e.ck!==ck||!(same&&cover)&&(!mov||(!cover||f>1.7||f<.6)&&n-e.t>260)){
   const w=Math.round(W*1.5),h=Math.round(H*1.5);if(!e)e=KLed={c:document.createElement('canvas')};if(e.c.width!==w||e.c.height!==h){e.c.width=w;e.c.height=h}
-  Object.assign(e,{cx:V.cx,cy:V.cy,k,d,t:n,tr:KLtr});const g=e.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(k,0,0,k,w/2-V.cx*k,h/2-V.cy*k);
-  KLedge(g,d/k,V.cx-w/2/k-600,V.cy-h/2/k-600,w/k+1200,h/k+1200);c2.setTransform(1,0,0,1,0,0);c2.drawImage(e.c,Math.round((W-w)/2),Math.round((H-h)/2));return}
+  Object.assign(e,{cx:V.cx,cy:V.cy,k,d,t:n,tr:KLtr,ck});const g=e.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(k,0,0,k,w/2-V.cx*k,h/2-V.cy*k);
+  if(ck)KLcolDraw(g,d/k);if(KLtr)KLedge(g,d/k,V.cx-w/2/k-600,V.cy-h/2/k-600,w/k+1200,h/k+1200);c2.setTransform(1,0,0,1,0,0);c2.drawImage(e.c,Math.round((W-w)/2),Math.round((H-h)/2));return}
  c2.setTransform(1,0,0,1,0,0);if(same)c2.drawImage(e.c,Math.round(X),Math.round(Y));else c2.drawImage(e.c,X,Y,e.c.width*f,e.c.height*f)}
 function KLedge(c,px,x0,y0,w,h){const out=new Path2D();out.rect(x0,y0,w,h);out.addPath(KLtr);c.lineJoin='round';
  c.save();c.clip(out,'evenodd');c.lineWidth=4*px;
