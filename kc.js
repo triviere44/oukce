@@ -343,10 +343,27 @@ async function decode(txt) {
   const u = Uint8Array.from(bin, ch => ch.charCodeAt(0));
   return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 }
+/* a list of communes to learn, made for one player: it goes to this device and to the account, nowhere else. The progression stays */
+let pendZ = null;
+const goodList = l => Array.isArray(l) && l.length > 0 && l.length < 10 && l.every(s => typeof s === 'string' && s.length < 20001 && /^(\d{5}|2[AB]\d{3})+$/.test(s));
+function readList(o) {
+  if (o.v !== 1 || !goodList(o.list) || !goodList([o.home]) || o.home.length !== 5 || typeof o.name !== 'string') { imsg('Ce code est abîmé.', 1); return; }
+  const n = new Set(o.list.flatMap(window.KZ.codesOf)).size; if (n < 10 || n > 4000) { imsg('Ce code est abîmé.', 1); return; }
+  pendZ = { home: o.home, name: safe(o.name).slice(0, 60), sel: { 60: '0', 120: '0', 180: '-' }, ch: null, add: [], del: [], list: o.list };
+  imsg(n.toLocaleString('fr-FR') + ' communes. Elles remplaceront ta zone, ta progression reste.');
+  $('#kcGo').textContent = 'Confirmer l’import'; $('#kcGo').scrollIntoView({ block: 'center' });
+}
+async function doList() {
+  if (zBusy) return; zBusy = true; $('#kcGo').disabled = true;
+  try { await zRun({ ...pendZ, at: Date.now() }, t => imsg(t)); }
+  catch (e) { imsg('La zone n’a pas pu être construite : vérifie le réseau et réessaie.', 1); }
+  zBusy = false; $('#kcGo').disabled = false;
+}
 async function readImport() {
-  pend = null;
+  pend = pendZ = null;
   let o;
   try { o = await decode($('#kcCode').value); } catch (e) { imsg('Ce code n’est pas lisible : copie-le en entier, du début (KC1.) jusqu’à la fin.', 1); return; }
+  if (o && o.k === 'oukce-liste' && window.KZ && window.caches) return readList(o);
   const d = o && o.k === 'kelcoin-progression' && o.v === 1 && plain(o.d) ? o.d : null;
   let p = null, g = null;
   try { p = JSON.parse(d.tplParcours1); g = d.tplPatelin1 ? JSON.parse(d.tplPatelin1) : null; } catch (e) {}
@@ -361,6 +378,7 @@ async function readImport() {
   $('#kcGo').textContent = 'Confirmer l’import';
 }
 async function doImport() {
+  if (pendZ) return doList();
   if (!pend) return readImport();
   try { window.KCG && (await window.KCG.flush()); } catch (e) {}
   await drain(3000);
@@ -420,7 +438,7 @@ const isle = n => '<svg viewBox="0 0 60 44" aria-hidden="true">' + [[25, 17], [1
 function zAsk(wel) {
   return '<h2>Où habites-tu ?</h2><label class="zwQ">' + PINI + '<input id="kzQ" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Ta commune" aria-label="Ta commune"></label><div id="kzL" class="kzl"></div>'
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
-    + (wel ? S && !lost ? '' : '<button type="button" id="kwAcc" class="zwA">J’ai déjà un compte</button>' : zPick || zInfo() ? '<button type="button" id="kzBk" class="zwA">Annuler</button>' : '');
+    + (wel ? S && !lost ? '' : '<button type="button" id="kwAcc" class="zwA">J’ai déjà un compte</button>' : (zInfo() || {}).list && !zPick ? '<button type="button" id="kzEd" class="zwA">Modifier ma liste sur la carte</button>' : zPick || zInfo() ? '<button type="button" id="kzBk" class="zwA">Annuler</button>' : '');
 }
 function zSet(wel) {
   const name = zPick ? zPick[1] : (zInfo() || {}).name || '';
@@ -626,8 +644,8 @@ function zList() {
   L.innerHTML = hits.map(a => '<button type="button" data-kz="' + a[0] + '">' + '<b>' + esc(a[1]) + '</b> <small>' + esc(a[2]) + '</small></button>').join('') || '<p class="sub">Aucune commune de ce nom.</p>';
 }
 /* the recipe of a zone (its commune, its settings, the communes added or removed by hand): what the account keeps */
-const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
-const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort()]);
+const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], ...(z.list ? { list: z.list } : {}), at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
+const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort(), ...(r.list ? r.list : [])]);
 const zRings = sel => [60, 120, 180].filter(m => sel[m] != null && sel[m] !== '-').map(m => [m, +sel[m]]);
 /* builds a zone from a recipe, keeps it on this device (and in the account), and reloads the game on it */
 /* mode: none, the zone is kept and the page reloads; 'quick', the first zone of a new player (a few seconds, kept, reload);
@@ -662,7 +680,7 @@ async function zTerrUp() {
 }
 async function zRun(rec, msg, mode) {
   const index = await (await fetch('fr/index.json')).json();
-  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], quick: mode === 'quick' ? { km: 35, n: 24 } : null,
+  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], list: rec.list || null, quick: mode === 'quick' ? { km: 35, n: 24 } : null,
     getTimes: zTimes,
     putTimes: async (o, t) => {
       try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
@@ -677,7 +695,7 @@ async function zRun(rec, msg, mode) {
     onStep: (what, f) => msg((what === 'trajets' ? 'Calcul des temps de trajet… ' : what === 'chefs' ? 'Trajets vers les préfectures… ' : 'Chargement des communes… ') + Math.round(f * 100) + ' %') });
   const n = res.G.communes.length;
   if (n > 4000) throw new Error('trop');
-  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], at: rec.at || Date.now() };
+  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], ...(rec.list ? { list: rec.list } : {}), at: rec.at || Date.now() };
   const c = await caches.open('kc-zone'), body = () => new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } });
   if (mode === 'bg') {
     const cur = zInfo(); if (!cur || cur.at !== z.at || cur.home !== z.home) return 0;   // the zone changed meanwhile
@@ -719,7 +737,7 @@ async function zBuild(quick) {
   if (!window.KZ || !window.caches) { zmsg('Ce téléphone ne permet pas de construire une zone.', 1); return; }
   const sel = {}; for (const m of [60, 120, 180]) sel[m] = zpSel(m);
   const ch = {}; if (zHas('ch')) for (const t of ['p', 'g', 's']) if (zCh[t] && zCh[t] !== '-') ch[t] = zCh[t];
-  const cur = zInfo(), same = cur && cur.home === zPick[0];
+  const cur = zInfo(), same = cur && !cur.list && cur.home === zPick[0];
   const rec = { home: zPick[0], name: zPick[1], sel, ch: Object.keys(ch).length ? ch : null, add: same ? (zEdit ? zEdit.add : cur.add || []) : [], del: same ? (zEdit ? zEdit.del : cur.del || []) : [], at: Date.now() };
   zBusy = true; $('#kzGo').disabled = true; document.body.classList.add('zbusy');
   const B = $('#kzGo'), lab = B.textContent, say = (t, bad) => { zmsg(bad ? t : '', bad); if (bad) return; const f = /(\d+) %/.exec(t), c = /communes/.test(t) && f; B.querySelector('i').style.width = (c ? 60 + f[1] * .4 : f ? f[1] * .6 : /prête|parti/.test(t) ? 100 : 4) + '%'; B.querySelector('span').textContent = /prête|parti/.test(t) ? 'Prêt !' : 'Ton île se dessine…'; };
@@ -744,7 +762,7 @@ function zEditMap() {
   for (const id of ['#kcD', '#kcZ']) { const d = $(id); if (d && d.open) d.close(); }
   window.KLedit.start({ home: b.home, add: b.add || [], del: b.del || [], onOk: async (add, del, say) => {
     if (zBusy) return; zBusy = true; say('Construction de ta zone…');
-    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, at: Date.now() }, say); }
+    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, list: b.list, at: Date.now() }, say); }
     catch (e) {
       zBusy = false;
       throw new Error(e.message === 'trop' ? 'Cette zone compte trop de communes : retires-en quelques-unes.' : e.message === 'zone trop petite' ? 'Il faut garder au moins 10 communes.'
@@ -766,9 +784,9 @@ async function zRemote(d) {
   zFromAcc = true;
   if (d.off) { ls.set('kcZoneOff', d.at); localStorage.removeItem('kcZone'); zSess(); try { await caches.delete('kc-zone'); } catch (e) {} reloadQuiet(); return; }
   if (!window.KZ || !window.caches) return;
-  zBusy = true; zBanner('Ta zone autour ' + zDe(d.name) + ' arrive depuis ton compte…');
+  zBusy = true; zBanner((d.list ? 'Ta liste de communes' : 'Ta zone autour ' + zDe(d.name)) + ' arrive depuis ton compte…');
   try { await zRun(d, t => zBanner(t)); }
-  catch (e) { zBanner('Ta zone autour ' + zDe(d.name) + ' n’a pas pu venir de ton compte : elle sera réessayée à la prochaine ouverture.', 1); setTimeout(() => zBanner(''), 8000); }
+  catch (e) { zBanner((d.list ? 'Ta liste de communes' : 'Ta zone autour ' + zDe(d.name)) + ' n’a pas pu venir de ton compte : elle sera réessayée à la prochaine ouverture.', 1); setTimeout(() => zBanner(''), 8000); }
   zBusy = false;
 }
 
@@ -808,13 +826,13 @@ function build() {
     e.preventDefault();
     if (e.target.id === 'kcEm') sendCode(); else if (e.target.id === 'kcCd') checkCode();
   });
-  d.addEventListener('input', e => { if (e.target.id === 'kcCode' && pend) { pend = null; $('#kcGo').textContent = 'Importer'; imsg(''); } });
+  d.addEventListener('input', e => { if (e.target.id === 'kcCode' && (pend || pendZ)) { pend = pendZ = null; $('#kcGo').textContent = 'Importer'; imsg(''); } });
   $('#kcFile').addEventListener('change', async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     if (f.size > 3e6) { imsg('Ce fichier est trop gros pour être une progression.', 1); return; }
     $('#kcCode').value = (await f.text()).trim(); pend = null; readImport();
   });
-  d.addEventListener('close', () => { sure = ''; pend = null; setTimeout(welcome, 400); });
+  d.addEventListener('close', () => { sure = ''; pend = pendZ = null; setTimeout(welcome, 400); });
 }
 function openAcc() {
   if (zBusy) return; welClose(); build(); sure = ''; msg('');
@@ -824,7 +842,7 @@ function openAcc() {
   if (S && !lost) { pull(); if (!busy) push(); }
 }
 /* ---------- the zone window: Réglages › Ma zone de jeu, Profil › Ma zone, the account window ---------- */
-const zSummary = () => { const z = zInfo(); return z ? 'Autour ' + zDe(z.name) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Autour de Brive-la-Gaillarde'; };
+const zSummary = () => { const z = zInfo(); return z ? (z.list ? 'Ma liste' : 'Autour ' + zDe(z.name)) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Autour de Brive-la-Gaillarde'; };
 function ordHtml() {
   const q = window.__quiz, cur = (q && q.P && q.P.set && q.P.set.path) || 'lvl', ring = !!(window.KLringOk && window.KLringOk());
   return '<fieldset class="kword"><legend>Ordre des nouvelles communes</legend>' + KWORD.filter(([v]) => v !== 'ring' || ring).map(([v, t, d]) => '<label class="kwo"><input type="radio" name="kzOrd" value="' + v + '"' + ((cur === v || (cur !== 'ring' && cur !== 'agg' && v === 'lvl')) ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>').join('') + '</fieldset>';
@@ -840,7 +858,7 @@ function openZone() {
     if (b.id === 'kzX') d.close(); else if (b.id === 'kzSub') { const q = window.__quiz; d.close(); if (q && q.PZ && q.PZ.zone) q.PZ.zone(); } else zClick(b); });
   d.addEventListener('cancel', e => { if (zBusy) e.preventDefault(); });
   d.addEventListener('close', () => { if (!zBusy) { zpEnd(); d.remove(); } });
-  if (!zPick && z) zPick = [z.home, z.name];
+  if (!zPick && z && !z.list) zPick = [z.home, z.name];
   zSel = { ...ZDEF, ...(z ? z.sel : {}) }; zCh = { ...(z && z.ch || {}) }; zAll = false;
   d.showModal(); zShow(zPick ? 'set' : 'ask'); zpStart(zPick ? zPick[0] : null);
 }
