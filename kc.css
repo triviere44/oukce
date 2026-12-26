@@ -109,3 +109,6 @@ dialog.zw .zwG{position:relative;overflow:hidden;width:100%;min-height:70px;padd
 @media(max-height:640px){.zwS{gap:8px;padding-top:14px}.zwC svg{width:56%}.zwC b{font-size:21px}dialog.zw .zwG{min-height:58px;font-size:23px}.zwL,.zwL .lg{font-size:36px}.zwS h2{font-size:27px}}
 @media(max-width:345px){.zwC{gap:7px}.zwC small{font-size:11.5px}.zwC em{font-size:11px}.zwT b{font-size:21px}}
 @media(max-height:430px){.kzMs{display:none}.zwC button svg{width:34%}}
+
+/* the line « Ta zone est prête. La charger » is not shown during the half second before a ready zone loads by itself (kc.js) */
+html.kzgo #kcFullGo{display:none}

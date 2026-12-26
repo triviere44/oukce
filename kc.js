@@ -468,9 +468,19 @@ const ZPW = 262144, ZPF = [61 * 2048, 42 * 2048, 7 * 2048, 6 * 2048];   // ZPF: 
 let ZP = null;
 const zpLL = (X, Y) => [X / ZPW * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / ZPW))) * 180 / Math.PI];
 const zpXY = (lon, lat) => { const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180; return [(lon + 180) / 360 * ZPW, (1 - Math.asinh(Math.tan(la)) / Math.PI) / 2 * ZPW]; };
+/* The IGN gives one address 5 requests a second (data.gouv.fr, « API Géoplateforme - Calcul d'isochrone/isodistance ») and refuses the rest for a
+   while (429). A zone asks for its drive times three at a time: the small zones answer in a fifth of a second, so the last ones went over the limit,
+   and the two quick retries fell in the refusal too: the full zone of a new player came a minute late, or « Construire ma zone » ended on an error.
+   Two requests now leave a quarter of a second apart at least, and a refusal waits longer than a network hiccup before it asks again (25/12, evening). */
+let zIsoAt = 0;
+const zIsoTurn = () => { const n = Date.now(), t = Math.max(n, zIsoAt + 260); zIsoAt = t; return new Promise(r => setTimeout(r, t - n)); };
 async function zIso(lon, lat, sec) {
   const u = 'https://data.geopf.fr/navigation/isochrone?point=' + lon.toFixed(5) + ',' + lat.toFixed(5) + '&resource=bdtopo-valhalla&costValue=' + sec + '&costType=time&profile=car&timeUnit=second&direction=departure&geometryFormat=geojson';
-  for (let k = 0; k < 3; k++) { try { const r = await fetch(u); if (r.ok) return (await r.json()).geometry; } catch (e) {} await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+  for (let k = 0; k < 4; k++) {
+    await zIsoTurn(); let full = false;
+    try { const r = await fetch(u); if (r.ok) return (await r.json()).geometry; full = r.status === 429; } catch (e) {}
+    if (k < 3) await new Promise(r => setTimeout(r, (full ? 3000 : 1500) * (k + 1)));
+  }
   throw new Error('trajets');
 }
 // the IGN drive-time zones of 1, 2 and 3 h, kept on the phone: the preview and the zone builder share them
@@ -959,6 +969,8 @@ function applyPath(n) {
   window.KLsetPath(v);
 }
 const reloadQuiet = () => { try { sessionStorage.setItem('kcNoSp', '1'); } catch (e) {} location.reload(); };
+/* the full zone takes the place of the first one: the map will start from where it was looking and draw back to the whole island (OUKgrow, jeu.js) */
+const zGrow = () => { try { const q = window.__quiz, L = q.G.live; if (L && q.V.ok && document.getElementById('app').dataset.view === 'home') sessionStorage.setItem('kcGrow', JSON.stringify({ x: q.V.cx + L.ox, y: q.V.cy + L.oy, s: q.V.s })); } catch (e) {} };
 /* ---------- the full zone, made while a new player plays on the first one; shown on the home panel (live.js: PZ.extNote) ---------- */
 let zbg = null;
 function zbgSet(v) {
@@ -981,9 +993,21 @@ async function zFull(k) {
 }
 addEventListener('load', () => setTimeout(zFull, 5000));
 document.addEventListener('click', e => {
-  if (e.target.closest('#kcFullGo')) { zSess(); reloadQuiet(); }
+  if (e.target.closest('#kcFullGo')) { zSess(); zGrow(); reloadQuiet(); }
   else if (e.target.closest('#kcFullSet')) { const z = zInfo(); if (z) zPick = [z.home, z.name]; openZone(); }
 });
+/* back on the home after a manche, a full zone that is ready takes over by itself: the new player has nothing to tap, their island just got bigger.
+   The line « Ta zone est prête. La charger » stays for the player who waits on the home (25/12, evening). */
+document.addEventListener('DOMContentLoaded', () => { const e = document.getElementById('endD'); if (e) e.addEventListener('close', () => {
+  const H = document.documentElement.classList;
+  if (!(zbg && zbg.st === 'ready')) return;
+  H.add('kzgo');   // the line « La charger » does not flash for the half second before the zone loads by itself
+  setTimeout(() => {
+    const app = document.getElementById('app'), scr = document.getElementById('scr'), q = window.__quiz;
+    if (zbg && zbg.st === 'ready' && app && app.dataset.view === 'home' && !(scr && !scr.hidden) && !document.querySelector('dialog[open]') && !(q && q.sess)) { zSess(); zGrow(); reloadQuiet(); }
+    else H.remove('kzgo');
+  }, 450);
+}); });
 addEventListener('load', () => setTimeout(applyPath, 900));
 if (welNeeded()) document.documentElement.classList.add('kw');   // nothing of the example shows behind the opening
 addEventListener('load', () => setTimeout(welcome, 300));

@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZXqmchI23p1ZVIrtV/uquXL3Qqt8dXZigk8y3V6tj3o=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-zl7l8A3gZ6Tr4MW0HANc12nPLJUCq0QDjZPHOm+zYCg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z8fPQjIAoXYYEtvBVhb4V/RbCG/j1Dn3zN71Ni2HUss=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-KJ/YwKPJ2OYiPW400XgXBEs2/H9Wzzj1tXwJFU+enjA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='4155b572d3'</script>
+<script>window.KC_V='29bf49e64d'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1142,6 +1142,22 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 
 /* a field sent empty */
 input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:not(:placeholder-shown){box-shadow:none}
+
+/* ---------- the island takes its colours, at the end of a manche (PZ.isle, jeu.js) ---------- */
+#isleX{position:fixed;inset:0;z-index:70;display:flex;justify-content:center;align-items:flex-start;padding:calc(16px + env(safe-area-inset-top)) 16px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#isleX .ix-r{display:flex;gap:10px;animation:endin .4s cubic-bezier(.2,1.2,.4,1) both}
+#isleX .ix-r>div{min-width:116px;padding:11px 14px 12px}
+#isleX .ix-r i{width:32px;height:30px;margin-bottom:2px;border-radius:42% 50% 40% 52%/50% 42% 52% 44%;border:3px solid #fffbe0;box-shadow:0 0 0 2px rgba(23,50,62,.22)}
+#isleX .ix1 i{background:#c4e85c}#isleX .ix2 i{background:#4fb52f}
+#isleX .ix-r>div.hit{animation:ixh .24s ease-out}@keyframes ixh{45%{transform:scale(1.13)}}
+#app[data-isle="1"] :is(#bar,#zoom,#hud){visibility:hidden}#app[data-isle="1"] #gP .p,#app[data-isle="1"] #map :is(text.dn,text.lw,text.lk),#app[data-isle="1"] #gL :is(.sa,.sd){display:none}
+#map path.ixf{fill:#fff;stroke:#fff;stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none;animation:ixf .8s ease-out both}@keyframes ixf{from{fill-opacity:.95;stroke-opacity:1}60%{stroke-opacity:.9}to{fill-opacity:0;stroke-opacity:0}}
+.ix-p{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+.ix-p::before,.ix-p::after{content:"";position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:6px solid #fff;animation:ixp .7s cubic-bezier(.2,.7,.3,1) both}
+.ix-p::after{border-width:3px;animation-delay:.12s}@keyframes ixp{from{transform:scale(.15);opacity:1}to{transform:scale(1.35);opacity:0}}
+.ix-d{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
+.ix-d::before{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#c4e85c;border:2.5px solid #fff;box-shadow:0 2px 0 rgba(23,50,62,.4);animation:ixd .34s cubic-bezier(.2,1.6,.4,1) both}
+.ix-d.c2::before{background:#4fb52f}@keyframes ixd{from{transform:scale(0)}to{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -1446,7 +1462,10 @@ function toMap(px,py){const r=rect();return[V.cx+(px-r.left-r.width/2)*V.s,V.cy+
 function zoomAt(f,px,py,smooth){const[mx,my]=toMap(px,py),s=clampS(V.s*f),k=s/V.s,t={cx:mx-(mx-V.cx)*k,cy:my-(my-V.cy)*k,s};if(smooth)fly(t);else{cancelAnimationFrame(anim);flying=false;svFade(0);Object.assign(V,t);applyRaf()}}
 const bb=i=>({x:C[i].x-24,y:C[i].y-24,width:48,height:48});
 function boxOf(ids,pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of ids){const b=bb(i);x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}for(const p of pts||[]){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)}return{x:x0,y:y0,w:Math.max(20,x1-x0),h:Math.max(20,y1-y0)}}
-function zoneBox(i,km){const u=km/KMU,c=C[i];return{x:c.x+(Math.random()-.5)*.5*u-u/2,y:c.y+(Math.random()-.5)*.5*u-u/2,w:u,h:u}}
+/* « Touche l'endroit »: a square of `km` around the commune, never centred on it, and kept on the zone: a zone smaller than the square fills the view
+   (with a margin), and near an edge of the zone the square slides back inside. The commune stays between a tenth and nine tenths of the way across. */
+function zoneBox(i,km){const u=km/KMU,c=C[i],ax=(p,b0,bw)=>{const m=.1*Math.min(u,bw),w=Math.min(u,bw+2*m),lo=b0-m;return[clamp(p+(Math.random()-.5)*.5*w-w/2,lo,Math.max(lo,b0+bw+m-w)),w]},
+  [x,w]=base?ax(c.x,base.x,base.w):[c.x+(Math.random()-.5)*.5*u-u/2,u],[y,h]=base?ax(c.y,base.y,base.h):[c.y+(Math.random()-.5)*.5*u-u/2,u];return{x,y,w,h}}
 function anchorsOf(i){const ins=[],pts=[];for(const r of C[i].pr)r>=0?ins.push(r):pts.push(ANCH[-r-1]);return{ins,pts}}
 function showsWell(i){const r=rect(),n=insets(),c=C[i],px=(c.x-V.cx)/V.s+r.width/2,py=(c.y-V.cy)/V.s+r.height/2,b=bb(i);return px>30&&px<r.width-30&&py>n.t+20&&py<r.height-n.b-20&&Math.sqrt(b.width*b.height)/V.s>14}
 svg.addEventListener('wheel',e=>{e.preventDefault();wheelZoom(Math.pow(1.0015,e.deltaY*(e.deltaMode===1?30:1)),e.clientX,e.clientY)},{passive:false});
@@ -1492,6 +1511,7 @@ let qOn=null;
 function paint(){if(window.KLcolUp&&mapMode==='mastery')KLcolUp();ringI=-1;const mast=mapMode==='mastery',ol=[];for(const[i,h]of marks){if(h==='wx')ol.push([i,1]);else if(h==='ok'||h==='sel'||(h==='tg'&&outTg))ol.push([i,0])}for(const j of olx)if(!ol.some(o=>o[0]===j))ol.push([j,2]);drawOut(ol);
  if(qOn!==!mast){qOn=!mast;svg.classList.toggle('q',qOn)}
  for(let i=0;i<pe.length;i++){let k='p L'+C[i].L;if(mast)k+=' m'+mclass(i);const h=marks.get(i);if(h){k+=' on '+h;if(h==='tg'&&ringI<0)ringI=i}else if(focus&&focus.has(i))k+=' on fo';if(pe[i]._k!==k){pe[i].setAttribute('class',k);pe[i]._k=k}}placeRing();schedLabels()}
+const nameTok=n=>String(n).toLowerCase().split(/[^a-zà-ÿ]+/).filter(t=>t.length>=5&&!/^saint/.test(t));   // the words of a name that tell it from the others
 function schedLabels(){clearTimeout(ltim);ltim=setTimeout(labels,50)}
 let tapPts=[],tapTo=null;
 let uiEls=[];
@@ -1504,6 +1524,7 @@ function labels(){clearTimeout(ltim);if(!uiEls.length)uiEls=['#bar','#q','#zoom'
  if(L>1&&!plan)for(let i=0;i<C.length;i++){const c=C[i];if(c.L<L&&(w<base.w*2.6||c.p>40000)&&inV(c)&&!forced.has(i)&&!hideLab.has(i)&&(mast?vis(i):lvlVis(i)))cand.push({x:c.x,y:c.y,t:c.sn||c.n,p:c.p,k:'lr',dot:1,nd:mast?1:0})}
  if(!plan&&!noDn&&w>base.w*.4&&w<base.w*1.9)for(const d of G.dl)if(inV(d))cand.push({x:d.x,y:d.y,t:d.n.toUpperCase(),p:w>base.w*1.4?6e4:2500,k:'dn'});
  if(!plan)for(const ly of LAYERS)if(ly.on)for(const l of ly.labels)if(s<l.z&&inV(l)&&w<base.w*2.6)cand.push({x:l.x,y:l.y,t:l.t,p:l.p,k:l.k,a:l.a||0,d:l.d,sm:1});
+ if(hideLab.size&&hideLab.size<=60){const hk=new Set([...hideLab].flatMap(i=>C[i]?nameTok(C[i].n):[]));if(hk.size)for(let n=cand.length-1;n>=0;n--)if(cand[n].k==='lk'&&nameTok(cand[n].t).some(t=>hk.has(t)))cand.splice(n,1)}
  const PINS=P.set.pins?activePlaces():[];if(w<base.w*.45)for(const g of PINS)cand.push({x:g.x,y:g.y,t:g.n,p:1e11,k:'lm',dot:1,nd:1});
  cand.sort((a,b)=>b.p-a.p);const placed=[],out=[],defs=[];let mk='',nsh=0;
  const shp=[],dots=[],ov=(b,q)=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1],hit=b=>placed.some(q=>ov(b,q));
@@ -1695,7 +1716,7 @@ function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)
  for(let v=t+7;opts.size<4;v+=7)if(far(v))opts.add(v);
  const list=[...opts].sort((a,b)=>a-b);
  setup(i,{hide:[],marks:[[i,'tg']]});forced.add(i);
- setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(nm(i))+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">À combien de temps de '+esc(p.n)+' ?</div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(nm(i))+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">À combien de temps de '+(p.id==='dom'?'chez toi':esc(p.n))+' ?</div>');
  setSheet('<div class="opts two">'+list.map(o=>'<button data-o="'+o+'">'+fmtT(o)+'</button>').join('')+'</div>');
  go(boxOf([i],[{x:p.x,y:p.y}]),.3);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=+b.dataset.o===t;done({ok,first:ok,wrong:[],grade:ok?3:1,right:fmtT(t)+' depuis '+p.n})})}
@@ -1711,7 +1732,7 @@ const ASK={find:exFind,mcq:exMcq,write:exWrite,phone:exPhone,phoneRev:exPhoneRev
 /* ---------- sounds, vibration, small animations ---------- */
 let AC=null;
 function snd(kind){if(!P.set.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
- const seq={ok:[[660,0,.09],[880,.09,.15]],near:[[523,0,.15]],ko:[[220,0,.11],[165,.11,.2]],combo:[[659,0,.08],[784,.08,.08],[988,.16,.08],[1319,.24,.2]],end:[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.39,.34]],chest:[[392,0,.09],[523,.09,.09],[659,.18,.09],[784,.27,.1],[1047,.37,.12],[1319,.49,.32]],boost:[[196,0,.1],[392,.07,.1],[587,.15,.1],[784,.23,.12],[1175,.32,.34]],tap:[[520,0,.045]],xp:[[1175,0,.06]]}[kind]||[],t=AC.currentTime+.01,up=kind==='ok'&&sess&&sess.st?Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(7,Math.max(0,(sess.st.combo|0)-1)%8)]/12):1,vol=kind==='tap'?.05:kind==='xp'?.07:.16;
+ const seq={ok:[[660,0,.09],[880,.09,.15]],near:[[523,0,.15]],ko:[[220,0,.11],[165,.11,.2]],combo:[[659,0,.08],[784,.08,.08],[988,.16,.08],[1319,.24,.2]],end:[[523,0,.13],[659,.13,.13],[784,.26,.13],[1047,.39,.34]],chest:[[392,0,.09],[523,.09,.09],[659,.18,.09],[784,.27,.1],[1047,.37,.12],[1319,.49,.32]],boost:[[196,0,.1],[392,.07,.1],[587,.15,.1],[784,.23,.12],[1175,.32,.34]],tap:[[520,0,.045]],xp:[[1175,0,.06]],pop:[[587*Math.pow(2,[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,snd.k|0)]/12),0,.12]]}[kind]||[],t=AC.currentTime+.01,up=kind==='ok'&&sess&&sess.st?Math.pow(2,[0,2,4,5,7,9,11,12][Math.min(7,Math.max(0,(sess.st.combo|0)-1)%8)]/12):1,vol=kind==='tap'?.05:kind==='xp'?.07:.16;
  for(const[f,d,l]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=kind==='ko'?'sine':'triangle';o.frequency.value=f*up;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(vol,t+d+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+l+.03)}}catch(e){}}
 const vib=p=>{if(!P.set.vib)return;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 let popT=0;function pop(txt){if(!P.set.ani||reduce)return;const e=$('#pop');e.textContent=txt;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(popT);popT=setTimeout(()=>e.hidden=true,1600)}
@@ -1816,17 +1837,24 @@ function startExam(mode,list){const pool=list&&list.length?list.slice():filtered
  if(mode==='chrono')return startChrono();if(mode==='temps'&&!activePlaces().length)return toast('Ajoute d\'abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
  startSession({kind:'exam',mode,pmode:{tel:'tel',temps:'temps',dept:'dept',ecris:'ecris'}[mode]||null,pool:pool.length,box:bx,queue:ids.map(i=>({i,ph:'exam',ty:ty||(Math.random()<.65?'phone':'phoneRev'),scope:'free',box:bx,dep:cfg.hint,label:{trouve:'Trouve la commune',qcm:'Quelle commune ?',ecris:'Écris le nom',tel:'Au téléphone',temps:'Temps de trajet',dept:'Quel département ?'}[mode]}))})}
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
-function startChrono(){let pool=C.map((c,i)=>i).filter(i=>getCard(i));const lab=pool.length>=12?'tes communes apprises':'les plus grandes';if(pool.length<12){pool=C.map((c,i)=>i).filter(i=>C[i].L===1);if(pool.length<12)pool=C.map((c,i)=>i).sort((a,b)=>C[b].p-C[a].p).slice(0,12)}
+/* Fewer than twelve communes learned: the défi is played on the towns a neighbour knows, big and close to home (the suburb of a much bigger town is left out,
+   two towns never stand closer than 6 km), with the communes already learned. Before, it asked any town of over 5,000 people of the whole zone: 172 of them in the zone it was tried on. */
+function chronoPool(){const all=C.map((c,i)=>i),mine=all.filter(i=>getCard(i));if(mine.length>=12)return mine;
+ const h=activePlaces().find(p=>p.id==='dom')||(base?{x:base.x+base.w/2,y:base.y+base.h/2}:C[0]),big=all.slice().sort((a,b)=>C[b].p-C[a].p).slice(0,200),sc=i=>C[i].p/(1+Math.pow(kmB(C[i],h)/40,2)),
+  top=big.filter(i=>!big.some(j=>C[j].p>=3*C[i].p&&kmB(C[i],C[j])<12)).sort((a,b)=>sc(b)-sc(a)),pool=mine.slice();
+ for(const i of top){if(pool.length>=12)break;if(!pool.includes(i)&&!pool.some(j=>kmB(C[i],C[j])<6))pool.push(i)}
+ for(const i of big){if(pool.length>=12)break;if(!pool.includes(i))pool.push(i)}return pool}
+function startChrono(){const pool=chronoPool(),lab=pool.every(i=>getCard(i))?' · tes communes apprises':'';
  const bx=boxOf(pool),T=window.__chronoT||60000;let order=shuffle(pool.slice()),k=0,cur=-1,lock=true,over=false,tick=0,t0=0;
  snd('');sess={kind:'chrono',st:{t0:now()},score:0,n:0,miss:[],stop:()=>{over=true;clearInterval(tick)}};PZ.table();
  mapMode='plain';marks=new Map();sessMarks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;nameAll=false;noDn=false;tapPts=[];tapTo=null;outTg=false;homeBox=bx;bmFor('');paint();setSheet('');
  $('#pbi').style.width='100%';$('#pcnt').textContent='0';$('#combo').textContent='60 s';
  const ask=()=>{if(over)return;if(k>=order.length){order=shuffle(pool.slice());k=0}cur=order[k++];marks=new Map();forced=new Set();tapPts=[];tapTo=null;paint();
-  setQ('<div class="k">Défi 60 secondes · '+lab+'</div><div class="big"><span class="sg">'+esc(nm(cur))+'</span></div><div class="fb" id="fb">Touche l\'endroit où elle se trouve.</div>');lock=false};
+  setQ('<div class="k">Défi 60 secondes'+lab+'</div><div class="big"><span class="sg">'+esc(nm(cur))+'</span></div><div class="fb" id="fb">Touche l\'endroit où elle se trouve.</div>');lock=false};
  const fin=()=>{if(over)return;over=true;clearInterval(tick);H={};const best=P.best.c60|0,rec=sess.score>best;if(rec){P.best.c60=sess.score;rem.dirtyM=true}dirty();flush();snd('end');
   const miss=[...new Set(sess.miss)],out=PZ.other({xp:2*sess.score,mode:'chrono',rec:rec&&best>0?1:0});
-  PZ.showEnd({s:sess,title:'Défi terminé',big:'<b>'+sess.score+'</b>',sub:pl(sess.score,'commune trouvée','communes trouvées')+' en 60 secondes, sur '+pl(sess.n,'essai')+'. '+(rec&&best?'Nouveau record (l\'ancien : '+best+').':rec?'C\'est ton premier record.':'Ton record : '+best+'.'),out,miss,acts:'<button class="cta sm" value="chrono"><b>Rejouer</b><span>2 XP par commune trouvée</span></button><button class="ghost" value="home">Terminer</button>'})};
- needPoly();H={async tapAt(mx,my){if(lock||over)return;if(!POLY&&!(await needPoly()))return;if(lock||over)return;lock=true;const c=C[cur],j=communeAt(mx,my),ok=j===cur||kmB({x:mx,y:my},c)<=Math.max(6,14*V.s*KMU);sess.n++;
+  PZ.showEnd({s:sess,title:'Défi terminé',big:'<b>'+sess.score+'</b> <span>'+(sess.score>1?'communes trouvées':'commune trouvée')+'</span>',sub:rec&&best?'Nouveau record ! Avant : '+best:rec?'Premier record !':best?'Record : '+best:'',out,miss,acts:'<button class="cta sm" value="chrono"><b>Rejouer</b><span>2 XP par commune trouvée</span></button><button class="ghost" value="home">Terminer</button>'})};
+ needPoly();H={async tapAt(mx,my){if(lock||over)return;if(!POLY&&!(await needPoly()))return;if(lock||over)return;lock=true;const c=C[cur],j=communeAt(mx,my),ok=j===cur||kmB({x:mx,y:my},c)<=Math.max(6,24*V.s*KMU);sess.n++;
    tapPts=[{x:mx,y:my,ok:ok?1:0}];marks.set(cur,ok?'ok':'tg');forced=new Set([cur]);if(ok){sess.score++;snd('ok');vib(18)}else{sess.miss.push(cur);tapTo={x:c.x,y:c.y};snd('ko');vib([45,70,45])}
    paint();labels();$('#pcnt').textContent=sess.score;fb(ok?'<b style="color:var(--ok1)">Oui.</b>':'<b style="color:var(--ko)">Non, elle est là.</b>');setTimeout(ask,ok?380:950)}};
  requestAnimationFrame(()=>{go(bx,.06,true);t0=performance.now();ask();tick=setInterval(()=>{const left=Math.max(0,T-(performance.now()-t0));$('#pbi').style.width=(left/T*100).toFixed(1)+'%';$('#combo').textContent=Math.ceil(left/1000)+' s';if(left<=0)fin()},200)})}
@@ -1869,7 +1897,7 @@ function startExplore(sel){sess={kind:'explore'};PZ.table();tapPts=[];tapTo=null
 
 /* ---------- home ---------- */
 function counts(){let learned=0,mastered=0;const per=[0,[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];C.forEach((c,i)=>{per[c.L][0]++;const k=P.cards[c.c];if(k){learned++;per[c.L][1]++;if(k[0]>=SOLID*100){mastered++;per[c.L][2]++}}});return{learned,mastered,per}}
-function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?c.k>=4?' · acquise':' · en cours':' · à apprendre'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>go(base,.03,true));PZ.leave()}
+function goHome(){PZ.pin(-1);if(sess&&sess.stop)sess.stop();sess=null;homeBox=null;tapPts=[];tapTo=null;outTg=false;nameAll=false;noDn=false;bmFor('');H={pick:i=>{const c=getCard(i);toast(nm(i)+(c?c.k>=4?' · acquise':' · en cours':' · à apprendre'))},tip:i=>C[i].n};mapMode='mastery';focus=null;marks=new Map();sessMarks=new Map();forced=new Set();forcedA=new Set();hideLab=new Set();refL=0;showAll=false;setQ('');setSheet('');app.dataset.view='home';app.dataset.cap='';$('#hud').hidden=true;PZ.cur='play';renderHome();paint();requestAnimationFrame(()=>{go(base,.03,true);if(window.OUKgrow)OUKgrow()});PZ.leave()}
 function renderHome(){const k=counts(),p=plan();
  const fc=[...Array(7)].map((_,x)=>x?0:p.due.length);for(const c in P.cards){const x=P.cards[c][6]-p.d;if(x>0&&x<7)fc[x]++}const mx=Math.max(1,...fc),dn=['dim','lun','mar','mer','jeu','ven','sam'],wd=new Date(now()-4*36e5).getDay();
  const lv=[1,2,3,4,5].map(L=>{const[t,l,m]=k.per[L];return'<div class="lv nv"><i class="nb">'+(l>=t?ico('check',24,'#fff',3.4):L)+'</i><div class="lt"><b>'+LV[L][0]+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-pk="'+L+'">Voir les paquets</button>'+(l<t?'<button data-test="'+L+'">Je connais déjà</button>':'')+'</div></div>'}).join('');
@@ -2394,7 +2422,7 @@ function nextGroup(q){const busy=new Set();for(const it of q){if(it.ty==='disc')
 const FOCUS_ERR=3;
 PZ.focus=()=>{const d=G1.day;return!!(d&&d.J===today()&&d.err>=Math.max(FOCUS_ERR,Math.ceil((d.errN||10)*3/10)))};
 /* questions in a manche today: 10 to 20, following the player (PR.manche). No text of the game gives this number. */
-PZ.first=()=>!Object.keys(P.cards).length;   // the very first manche: five communes, three questions each, and all five are learned; left in the middle, it goes on with the same five
+PZ.first=()=>!Object.keys(P.cards).length;   // the very first manche: five communes, three questions each, and all five are learned, mistakes or not (PZ.extra); left in the middle, it goes on with the same five
 PZ.N=()=>PZ.first()?15:clamp(Math.round((G1.day&&G1.day.N)||10),10,20);const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
 /* an easy question on a commune already met (the « hammer »): it changes nothing in its memory when it is answered right */
 function practice(i,k,lab){if(C[i]&&C[i].st&&typeof KLdq==='function'&&Math.random()<.6){const q=KLdq(i,lab||'Entraînement');if(q)return q}   // prefectures and sub-prefectures (Oukcé): more questions on their département
@@ -2443,16 +2471,24 @@ PZ.play=o=>{PZ.roll();PZ.mend();startSession(mkManche(o))};
 /* ----- during a manche ----- */
 PZ.begin=s=>{sess.cap=0;sess.px=null;if(!['day','exam','extra','ahead','test'].includes(s.kind)){app.dataset.cap='';return}
  PZ.roll();const T=T0(),b=PR.begin(G1,T),nq=s.queue.filter(isQ).length;if(!b.started&&G1.res.length&&PR.mult(G1,T.ms)<=1)b.started=PR.useRes(G1,T,0);if(b.started){G1.bo.until+=PZ.BT;saveG();PZ.bgo=b.started}   // the time of its screen is given back
- const N=PZ.N();sess.cap=s.kind==='test'?Math.min(10,nq):s.kind==='day'?N:Math.min(N,nq);sess.cap0=sess.cap;sess.px={xp:0,seq:[],bad:[],old:[],xt:0,rev:[],good:0,packs:0,eve:b.eve,cm:0,bm:1,run:0,last:0,mode:s.pmode||null,zone:s.pzone?1:0};app.dataset.cap=1;
+ const N=PZ.N();sess.cap=s.kind==='test'?Math.min(10,nq):s.kind==='day'?N:Math.min(N,nq);sess.cap0=sess.cap;sess.px={xp:0,seq:[],bad:[],old:[],xt:0,rev:[],good:0,packs:0,eve:b.eve,cm:0,bm:1,run:0,last:0,mode:s.pmode||null,zone:s.pzone?1:0,one:s.kind==='day'&&PZ.first()?1:0,re:0,five:new Set(s.queue.flatMap(q=>q.ty==='disc'?q.grp:q.ph==='new'&&q.i!=null?[q.i]:[]))};app.dataset.cap=1;
  if(b.eve)setTimeout(()=>toast('Manche du soir : XP ×1,5.'),600)};
 PZ.mulNow=()=>{const x=sess&&sess.px;return Math.max(PR.mult(G1,now()),x&&x.cm?1.5:1,x&&x.eve?1.5:1)};   // bonuses never multiply each other: the highest counts
-PZ.ans=(it,out)=>{const x=sess&&sess.px;if(!x)return;const nt=(out.miss!=null?out.miss:out.wrong?out.wrong.length:0)+(out.hint?1:0),f=out.first?2:out.ok?1:0;
+PZ.ans=(it,out)=>{const x=sess&&sess.px;if(!x)return;if(it.i!=null&&C[it.i]&&window.KLst){const m=x.s0||(x.s0=new Map());if(!m.has(it.i))m.set(it.i,KLst(it.i))}   // the colour of the commune before this manche (PZ.isle)
+ const nt=(out.miss!=null?out.miss:out.wrong?out.wrong.length:0)+(out.hint?1:0),f=out.first?2:out.ok?1:0;
  const bm=PR.mult(G1,now());if(bm>x.bm)x.bm=bm;x.last=Math.round(PR.xpBase(!!out.ok,out.first?0:Math.max(1,nt))*(sess.kind==='exam'?XPT[it.ty]||1:1)*PZ.mulNow());x.xp+=x.last;x.seq.push(f);if(f!==2&&it.i!=null&&C[it.i]){(x.bad||(x.bad=[])).push(C[it.i].c);PZ.missed(it)}x.run=f===2?x.run+1:0;x.cmNew=0;if(x.run>=5&&!x.cm){x.cm=1;x.cmNew=1}};
 /* every question not found at the first try comes back at the end of the manche, as « Ancienne erreur »: the same question, once per commune */
 /* in the modes, the harder the question the more it pays: writing a name is worth 20 XP at the first try, picking a département 6 */
 const XPT={dept:.6,mcq:.8,phone:1,phoneRev:1,time:1,find:1.5,write:2};
-PZ.missed=it=>{const x=sess.px;if(sess.kind==='test'||it.ph==='old'||it.ph==='known')return;const{f,w,step,ph,label,r,again,cap,...q}=it;(x.old||(x.old=[])).push({i:it.i,n:sess.st.n,it:q})};
-PZ.extra=()=>{const x=sess&&sess.px;if(!x||x.xt||sess.kind==='test')return false;x.xt=1;const seen=new Set(),list=[],keep=[],n0=sess.st.n;
+PZ.missed=it=>{const x=sess.px;if(sess.kind==='test'||it.ph==='old'||it.ph==='known')return;if(x.one&&x.five.has(it.i)){if(it.ph==='new'&&(it.f||0)<2)x.re++;return}const{f,w,step,ph,label,r,again,cap,...q}=it;(x.old||(x.old=[])).push({i:it.i,n:sess.st.n,it:q})};
+/* The very first manche never stops in the middle of a lesson: a mistake is asked again by the lesson (no « Ancienne erreur » on top), and the manche
+   goes on until its five communes are learned: ten questions more at most; beyond, the lessons left wait for the next manche, as before. Only those
+   five count: what fills a first manche taken up the next day does not stretch it. Before 25/12 it stopped at fifteen questions: two mistakes,
+   and only two communes of the five were learned. */
+PZ.FIRSTX=10;
+PZ.extra=()=>{const x=sess&&sess.px;if(!x||sess.kind==='test')return false;
+ if(x.one){const left=sess.queue.filter(q=>q.ph==='new'&&isQ(q)&&x.five.has(q.i)).length,room=sess.cap0+PZ.FIRSTX-sess.cap;if(left&&room>0){sess.cap+=Math.min(left,room);return true}}
+ if(x.xt)return false;x.xt=1;const seen=new Set(),list=[],keep=[],n0=sess.st.n;
  for(let k=(x.old||[]).length-1;k>=0;k--){const o=x.old[k];if(!seen.has(o.i)){seen.add(o.i);list.unshift(o)}}
  for(const o of list)if(n0+keep.length-o.n>=2)keep.push(o);   // never right after its mistake: two other questions at least stand between, or it waits for tomorrow
  if(!keep.length)return false;sess.queue=sess.queue.filter(q=>!(q.ph==='rel'&&keep.some(o=>o.i===q.i)));   // the easy question that was still waiting for it is not needed any more
@@ -2474,7 +2510,7 @@ PZ.rv=(i,a,b)=>{const x=sess&&sess.px;if(!x)return;x.rev.push(C[i].c);if(a<GOOD&
 PZ.gr=i=>{const x=sess&&sess.px;if(!x)return;const p=PK[aggOn()?C[i].ka:C[i].k];if(p&&p.ids.every(j=>P.cards[C[j].c]))x.packs++};
 /* the day's chests as they would stand if the manche ended now (shown small while playing) */
 PZ.preview=()=>{const x=sess&&sess.px;if(!x||!G1.day)return null;const S={day:JSON.parse(JSON.stringify(G1.day))};PR.progress(S,{full:false,seq:x.seq,first:x.seq.filter(f=>f===2).length,xp:x.xp,rev:x.rev,packs:x.packs,good:x.good});return S.day.ch};
-PZ.bar=()=>{const x=sess.px,n=sess.st.n,m=PZ.mulNow(),tot=Math.max(sess.cap,sess.cap0+(x.xt?0:new Set((x.old||[]).map(o=>o.i)).size));
+PZ.bar=()=>{const x=sess.px,n=sess.st.n,m=PZ.mulNow(),tot=x.one?Math.max(sess.cap,sess.cap0+Math.min(PZ.FIRSTX,x.re||0)):Math.max(sess.cap,sess.cap0+(x.xt?0:new Set((x.old||[]).map(o=>o.i)).size));
  $('#pbi').style.width=Math.min(100,n/tot*100).toFixed(1)+'%';$('#segs').innerHTML='';$('#pcnt').textContent='';$('#combo').innerHTML=m>1?'<span class="mulc">XP ×'+fx(Math.round(m*100)/100)+'</span>':'';
  const ch=PZ.preview(),h=$('#hud');if(ch){h.hidden=false;h.innerHTML=ch.map(c=>'<span class="hc'+(c.o||c.p>=c.g?' won':'')+'">'+chestSvg(26,c.r,!!c.o)+barH(c.o?100:c.p/c.g*100)+'</span>').join('')+'<b>+'+x.xp+' XP</b>'}else h.hidden=true};
 
@@ -2484,14 +2520,15 @@ PZ.finish=ev=>{PZ.roll();const T=T0(),before=JSON.parse(JSON.stringify(G1.day.ch
 PZ.end=()=>{const s=sess,x=s.px,st=s.st,full=st.n>=(s.cap0||10),perfect=full&&x.seq.every(f=>f===2)?1:0,pct=st.n?Math.round(st.first/st.n*100):0;
  const ev={full,q:st.n,seq:x.seq,xp:x.xp+(perfect?10:0),perfect,rev:x.rev,packs:x.packs,good:x.good,mode:x.mode,zone:x.zone,eve:x.eve&&full?1:0},out=PZ.finish(ev);
  if(s.kind==='day'&&G1.day){G1.day.err=x.seq.slice(0,s.cap0).filter(f=>f!==2).length;G1.day.errN=s.cap0;G1.day.bad=[...new Set(x.bad||[])].slice(0,10);saveG()}   // too many mistakes: the next manche brings no new commune
- dirty();flush();snd('end');$('#hud').hidden=true;app.dataset.cap='';
+ dirty();flush();$('#hud').hidden=true;app.dataset.cap='';
  const miss=[...new Set(st.miss)],sec=Math.round((now()-st.t0)/1000),tags=[];if(x.bm>1)tags.push('booster ×'+fx(x.bm));else if(ev.eve)tags.push('manche du soir · ×1,5');else if(x.cm)tags.push('série de 5 · ×1,5');if(perfect)tags.push('manche parfaite +10');
  const lines=[];if(s.kind==='test')lines.push('Tu en connaissais déjà '+(st.known||0)+' sur '+st.n+'.');
  if(!full)lines.push('Partie trop courte pour les missions.');
  if(s.kind==='day'&&full&&PZ.focus())lines.unshift('Prochaine manche : on consolide.');
  if(s.kind==='exam'&&s.rec&&full){const rk='r_'+s.mode,best=P.best[rk]|0;if(pct>best){P.best[rk]=pct;rem.dirtyM=true;dirty()}lines.unshift(pct>best?(best?'Nouveau record ! Avant : '+best+' %':'Premier record !'):'Ton record : '+best+' %')}
- PZ.showEnd({s,title:s.kind==='test'?'Test terminé':full?'Manche finie':'Partie finie',big:s.kind==='test'?'<b>'+st.first+'</b> <span>sur '+st.n+'</span>':'<b>'+pct+'</b> <span>% de réussite</span>',sq:x.seq,ev,out,tags,lines,miss,grad:s.kind==='test'?0:st.grad,time:Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s',
-  acts:'<button class="cta sm" value="more"><b>Prochaine manche</b><span id="ctaS">'+(out.loots.length?'':PZ.ctaSub())+'</span></button><button class="ghost" value="home">Arrêter pour l’instant</button>'})};
+ PZ.isle(s,()=>{snd('end');PZ.showEnd({s,title:s.kind==='test'?'Test terminé':full?'Manche finie':'Partie finie',big:s.kind==='test'?'<b>'+st.first+'</b> <span>sur '+st.n+'</span>':'<b>'+pct+'</b> <span>% de réussite</span>',sq:x.seq,ev,out,tags,lines,miss,grad:s.kind==='test'?0:st.grad,time:Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s',
+  acts:'<button class="cta sm" value="more"><b>Prochaine manche</b><span id="ctaS">'+(out.loots.length?'':PZ.ctaSub())+'</span></button><button class="ghost" value="home">Arrêter pour l’instant</button>'})})};
+PZ.isle=(s,done)=>done();   // jeu.js: the communes that changed colour take it on the map first
 PZ.ctaSub=()=>PR.mult(G1,now())>1?'XP '+boostTxt():'';
 const noteH=n=>n.t==='serie'?[ico('flame',20,'#ff7a3d'),n.n>1?'Série : '+n.n+' jours de suite':'Série : 1 jour']:n.t==='rattrape'?[ico('flame',20,'#ff7a3d'),'Série rattrapée : '+n.n+' jours']:n.t==='palier'?[ico('trophy',20,'#ffcc00'),'Palier de '+n.n+' jours atteint']:n.t==='badge'?[ico('crown',20,'#ff9d00'),'Badge '+deMois(n.mon)+' gagné']:null;
 PZ.showEnd=o=>{const D=$('#endD'),out=o.out,d=G1.day,lv=PR.level(G1.xp);
@@ -2899,10 +2936,44 @@ PZ.boostGo=next=>{const b=PZ.bgo;PZ.bgo=null;if(!b)return requestAnimationFrame(
  T.push(setTimeout(()=>{snd('boost');vib([30,40,70])},200));
  T.push(setTimeout(()=>{if(m1!==m0){mul.textContent='×'+fx(m1);mul.classList.add('flip')}const t0=performance.now(),step=t=>{if(over)return;const k=clamp((t-t0)/900,0,1);tx.textContent=mmss(Math.round(s0+(s1-s0)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)},620));
  T.push(setTimeout(end,PZ.BT-380))};
+/* ---------- the island takes its colours (25/12, evening) ----------
+   The coloured island of the home is the player's progress. At the end of a manche, when communes changed colour (learned: sand to light green;
+   acquired: light green to green), the map comes back on them for a moment, in the colours of the home, and each one takes its new colour
+   under the player's eyes, with its name. About two seconds, then the result as before; one tap skips it (after the first half second). Nothing when no commune changed colour,
+   nor when « Animations » is off or the phone asks for less movement: the result comes at once, as before. */
+PZ.isle=(s,done)=>{const x=s&&s.px,ch=[];let fin=false;const end=()=>{if(fin)return;fin=true;done()};
+ try{if(x&&x.s0&&window.KLst&&shapes&&!calm()&&location.hash!=='#nochest'){for(const[i,a]of x.s0)if(C[i]&&shapes[i]){const c=getCard(i),b=c?c.k>=4?2:1:0;if(b>a)ch.push({i,a,b})}}}catch(e){}
+ if(!ch.length)return end();
+ const n1=ch.filter(c=>!c.a).length,n2=ch.filter(c=>c.b===2).length,ov=new Map(ch.map(c=>[c.i,c.a])),T=[],el=document.createElement('div');let over=false,k=0;
+ const tile=(n,cl,w)=>n?'<div class="'+cl+'" data-w="'+w+'"><i></i><b>0</b><span>'+w+'</span></div>':'';
+ el.id='isleX';el.setAttribute('role','status');el.setAttribute('aria-label',[n1?pl(n1,'commune apprise','communes apprises'):'',n2?pl(n2,'commune acquise','communes acquises'):''].filter(Boolean).join(', '));
+ el.innerHTML='<div class="tls ix-r">'+tile(n1,'ix1','apprise')+tile(n2,'ix2','acquise')+'</div>';
+ const stop=()=>{if(over)return;over=true;T.forEach(clearTimeout);end();window.KLov=null;window.KLisle=0;app.dataset.isle='';el.remove();document.querySelectorAll('.ix-p,.ix-d,#map .ixf').forEach(e=>e.remove())};
+ const born=performance.now();el.onclick=()=>{if(performance.now()-born>450)stop()};   // the second tap of a hurried « Continuer » lands here: it does not skip what has not started
+ try{window.KLov=ov;window.KLisle=1;app.dataset.isle='1';PZ.pin(-1);H={};setQ('');setSheet('');$('#pop').hidden=true;mapMode='mastery';marks=new Map();focus=null;forced=new Set();forcedA=new Set();hideLab=new Set();showAll=false;nameAll=false;noDn=true;tapPts=[];tapTo=null;outTg=false;olx=[];paint();
+  document.body.append(el);
+  let b=boxOf(ch.map(c=>c.i));const m=32/KMU;b={x:b.x-Math.max(0,m-b.w)/2,y:b.y-Math.max(0,m-b.h)/2,w:Math.max(m,b.w),h:Math.max(m,b.h)};
+  const t=target(b,.22),r=rect(),top=el.firstChild.getBoundingClientRect().bottom-r.top-insets().t;t.cy-=Math.max(0,top)/2*t.s;fly(t,false,620);
+  const step=clamp(1400/ch.length,70,300),host=$('#ring').parentNode,far=t.s*KMU>.25;   // communes far apart: the map draws back, a commune is a speck, so a dot of its colour stays on each
+  const one=()=>{if(over)return;const c=ch[k++],p=C[c.i],q=rect(),e=document.createElement('i'),f=document.createElementNS('http://www.w3.org/2000/svg','path');
+   f.setAttribute('d',shapes[c.i]);f.setAttribute('class','ixf');$('#gO').after(f);T.push(setTimeout(()=>f.remove(),800));   // the commune itself flashes, in its true limits
+   ov.set(c.i,c.b);KLcolUp();forced.add(c.i);schedLabels();
+   e.className='ix-p c'+c.b;e.style.left=((p.x-V.cx)/V.s+q.width/2).toFixed(1)+'px';e.style.top=((p.y-V.cy)/V.s+q.height/2).toFixed(1)+'px';host.append(e);T.push(setTimeout(()=>e.remove(),750));
+   if(far){const d=document.createElement('i');d.className='ix-d c'+c.b;d.style.left=e.style.left;d.style.top=e.style.top;host.append(d)}
+   for(const w of[!c.a&&el.querySelector('.ix1'),c.b===2&&el.querySelector('.ix2')])if(w){const bb=w.querySelector('b'),n=+bb.textContent+1;bb.textContent=n;w.querySelector('span').textContent=w.dataset.w+(n>1?'s':'');w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit')}
+   snd.k=k-1;snd('pop');vib(10);
+   T.push(setTimeout(k<ch.length?one:stop,k<ch.length?step:1050))};
+  T.push(setTimeout(one,700));
+ }catch(e){stop()}};
 /* the opening: all of France, then down to the zone while the logo opens */
 window.OUKfly=()=>{if(calm()||!G||!G.live||!V.ok||app.dataset.view!=='home'||PZ.curTab()!=='play'||$('dialog[open]'))return;
  const L=G.live,f=KLfr(),t=target(base,.03),r=rect(),s=clampS(Math.max((f[2]-f[0])/r.width,(f[3]-f[1])/r.height)*.8);if(s<t.s*1.5)return;
  cancelAnimationFrame(anim);Object.assign(V,{cx:t.cx+(( f[0]+f[2])/2-t.cx)*.5,cy:t.cy+((f[1]+f[3])/2-t.cy)*.5,s});keepIn();fly(t,false,1700)};
+/* the full zone has just taken the place of a new player's first one (kc.js, zGrow): the map starts where it was looking, on the first island,
+   and draws back to the whole of the new one. Once, on the first home after that reload. */
+window.OUKgrow=()=>{let v=null;try{v=JSON.parse(sessionStorage.getItem('kcGrow')||'null');sessionStorage.removeItem('kcGrow')}catch(e){}
+ if(!v||!(v.s>0)||calm()||!G||!G.live||!V.ok||app.dataset.view!=='home'||$('dialog[open]'))return;
+ const L=G.live,t=target(base,.03);if(v.s>t.s*.8)return;cancelAnimationFrame(anim);Object.assign(V,{cx:v.x-L.ox,cy:v.y-L.oy,s:v.s});keepIn();apply();setTimeout(()=>{if(app.dataset.view==='home'&&!sess)fly(target(base,.03),false,1600)},350)};
 /* a light tick under the finger for what changes the page */
 document.addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;const b=e.target.closest('.pnav button,.cta,button.go,.seg button,.wd-i,.modes button,.chip');if(b&&!b.disabled&&b.id!=='cont'){snd('tap');vib(8)}},true);
 /* a long press opens no menu, except where one types */
@@ -3172,8 +3243,8 @@ let KLed=null;
    green = acquired (four clean answers on the blank map); pale where the zone has nothing to learn. Drawn on the same sheet as the edge, so a
    moving map costs nothing more. One path per colour, made again only when a commune changes colour. */
 const KLCOL=['#efcf86','#c4e85c','#4fb52f'],KLNIL='#fbf8e6';let KLcs=null,KLcq=false;
-window.KLst=i=>{const c=getCard(i);return c?c.k>=4?2:1:0};
-function KLcolKey(){if(app.dataset.view!=='home'||mapMode!=='mastery'||!C.length)return'';if(!shapes){if(!KLcq){KLcq=true;needShapes().then(j=>{if(j)KLcolUp();else setTimeout(()=>{KLcq=false},5000)})}return''}
+window.KLst=i=>{const o=window.KLov;if(o&&o.has(i))return o.get(i);const c=getCard(i);return c?c.k>=4?2:1:0};   // KLov: the colours held back while the island takes them one by one (PZ.isle, jeu.js)
+function KLcolKey(){if(!(app.dataset.view==='home'||window.KLisle)||mapMode!=='mastery'||!C.length)return'';if(!shapes){if(!KLcq){KLcq=true;needShapes().then(j=>{if(j)KLcolUp();else setTimeout(()=>{KLcq=false},5000)})}return''}
  return KLcs?KLcs.k:KLcolUp(1)}
 function KLcolUp(q){if(!shapes||!C.length){KLcs=null;return''}let s='';for(let i=0;i<C.length;i++)s+=KLst(i);const k=C[0].c+C.length+'|'+s;
  if(!KLcs||KLcs.k!==k){const p=KLCOL.map(()=>new Path2D());for(let i=0;i<C.length;i++)if(shapes[i])p[+s[i]].addPath(new Path2D(shapes[i]));KLcs={k,p};if(!q)drawSoon()}$('#map').classList.add('kcol');return k}
