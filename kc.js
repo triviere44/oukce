@@ -908,8 +908,8 @@ function ordSee() {
   const me = ZP; if (!me || !me.game) return; const q = window.__quiz, near = zOrd === 'ring', c = q.C.find(c => c.c === (near ? ordAt : me.home));
   if (me.code !== c.c || me.nopin === near) me.pin = 0;
   me.code = c.c; me.name = c.n; me.X = c.x + me.ox; me.Y = c.y + me.oy; me.nopin = !near; me.seq = null; me.seqAt = 0;
-  const s = document.querySelector('#kcO [data-ord=ring] small'); if (s) s.textContent = near ? zDe(q.C.find(c => c.c === ordAt).n) : 'd’une ville au choix';
-  zpMs(near ? 'Touche une ville pour partir de là' : ''); zpSoon();
+  const s = document.querySelector('#kcO [data-ord=ring] small'); if (s) s.textContent = near || me.hubs.length < 2 ? zDe(q.C.find(c => c.c === ordAt).n) : 'd’une ville au choix';
+  zpMs(near && me.hubs.length > 1 ? 'Touche une ville pour partir de là' : ''); zpSoon();
 }
 function openOrder() {
   const q = window.__quiz; if (zBusy || $('#kcW') || $('#kcO') || !q || !q.C || !q.C.length || !window.KLorder) return;
