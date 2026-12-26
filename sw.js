@@ -1,10 +1,10 @@
 /* Oukcé's service worker: keeps the game on the phone so that it opens without network.
-   The game's own files are kept per version (160ab43a51): a new version is fetched in the background, and the page
+   The game's own files are kept per version (db69388323): a new version is fetched in the background, and the page
    takes it the next time it is left. The map tiles are kept apart and stay from one version to the next. */
-const V = '160ab43a51';
+const V = 'db69388323';
 const CORE = ["./", "index.html", "confidentialite.html", "kc.js", "kc.css", "kc-config.js", "zone.js", "tuiles.js", "manifest.webmanifest", "fr/demo1.json", "fr/reperes.json", "fr/voisins.json", "fr/france.webp", "fr/ile.webp", "fonts/fonts.css", "fonts/fredoka-latin-700-normal.woff2", "fonts/fredoka-latin-ext-700-normal.woff2", "fonts/lilita-one-latin-400-normal.woff2", "fonts/lilita-one-latin-ext-400-normal.woff2", "fonts/nunito-latin-600-normal.woff2", "fonts/nunito-latin-700-normal.woff2", "fonts/nunito-latin-800-normal.woff2", "fonts/nunito-latin-ext-600-normal.woff2", "fonts/nunito-latin-ext-700-normal.woff2", "fonts/nunito-latin-ext-800-normal.woff2", "icons/icon.svg", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const WARM = [];
-const C_CORE = 'kc-core-' + V, C_FR = 'kc-fr-5c9ebe9c', C_TILES = 'kc-tiles-1', C_IGN = 'kc-ign-1', IGN_MAX = 6000;
+const C_CORE = 'kc-core-' + V, C_FR = 'kc-fr-9b4af41d', C_TILES = 'kc-tiles-1', C_IGN = 'kc-ign-1', IGN_MAX = 6000;
 let puts = 0;
 // the IGN pictures are kept up to IGN_MAX (about 150 MB); beyond, the oldest go first
 async function trim(c) { const k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - IGN_MAX))) await c.delete(r); }
