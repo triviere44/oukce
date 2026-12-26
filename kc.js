@@ -907,8 +907,10 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !CF.n
     navigator.serviceWorker.ready.then(r => setTimeout(() => { if (r.active) r.active.postMessage('warm'); }, 4000)).catch(() => {});
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) upd = true; });
+  /* a new version waits for the end of the manche and of its result: a call taken in the middle of one used to throw the manche away */
+  const playing = () => { const a = document.getElementById('app'); return !!(a && a.dataset.view === 'play') || !!document.querySelector('dialog[open]'); };
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && upd) setTimeout(() => { if (document.visibilityState === 'hidden') location.reload(); }, 1500);
+    if (document.visibilityState === 'hidden' && upd) setTimeout(() => { if (document.visibilityState === 'hidden' && !playing()) location.reload(); }, 1500);
     if (document.visibilityState === 'visible' && reg) reg.update().catch(() => {});
   });
 }
