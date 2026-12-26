@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XqX6ip3Y5usAlasmnC9Wj1850RWvFTjwLmmTzzlm7UA=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-xV8gc406SphP/CvuM5ftuFH4YN+UH+lBuKuoGXD2qq0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GpUS2nuXOE6EHZT8X6RBQWXRDJiR+VOf600ySYzNjak=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-GzuN7Nk2V9j155mKd0jVIkFSNYnACTghOXeMSmjP2Lo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='8e5e54fce2'</script>
+<script>window.KC_V='160ab43a51'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -556,7 +556,7 @@ html[data-vtd]::view-transition-old(root),html[data-vtd]::view-transition-new(ro
 /* ----- the luggage and its opening (bags.js) ----- */
 .bagIc{display:block;flex:none;overflow:visible}
 .bagIc .bagLight{opacity:0}.bagIc .bagLight.on{opacity:1}
-.bagSt{position:relative;width:clamp(150px,31dvh,250px);aspect-ratio:1;margin:clamp(6px,2dvh,20px) auto 0;perspective:700px;perspective-origin:50% 30%}
+.bagSt{position:relative;width:clamp(170px,36dvh,310px);aspect-ratio:1;margin:clamp(6px,2dvh,20px) auto 0;perspective:1500px;perspective-origin:50% 30%}
 .bagSt .bag3d{position:absolute;inset:0;transform-style:preserve-3d}
 .bagSt .bL{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .bagSt .bLid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:var(--org);transition:transform .55s cubic-bezier(.25,1.45,.45,1)}
@@ -596,7 +596,7 @@ html[data-vtd]::view-transition-old(root),html[data-vtd]::view-transition-new(ro
 #chest .bagOut.in{animation:bagUp .5s .15s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes bagUp{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 #chest #bagH{transition:transform .3s}
-#chest[data-fit="1"] .bagSt{width:clamp(120px,24dvh,180px)}
+#chest[data-fit="1"] .bagSt{width:clamp(130px,27dvh,210px)}
 #chest[data-fit="2"] .bagSt{width:clamp(100px,19dvh,150px)}
 #chest[data-fit="3"] .bagSt{width:92px}
 
@@ -612,14 +612,6 @@ html[data-vtd]::view-transition-old(root),html[data-vtd]::view-transition-new(ro
 #chest .bagSky.on i{animation:spin 16s linear infinite}
 @media (prefers-reduced-motion:reduce){#chest .bagSky.on i{animation:none}}
 
-/* the bag in real 3D (app): a transparent canvas over the rays */
-#chest .bag3W{position:relative;flex:none;width:min(100% + 32px,500px);height:clamp(220px,43dvh,420px);margin:0 auto}
-#chest .bag3W canvas{display:block;width:100%;height:100%;animation:bag3In .3s ease-out both;-webkit-mask-image:linear-gradient(#0000,#000 12%),linear-gradient(90deg,#0000,#000 5%,#000 94%,#0000);mask-image:linear-gradient(#0000,#000 12%),linear-gradient(90deg,#0000,#000 5%,#000 94%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
-@keyframes bag3In{from{opacity:0}to{opacity:1}}
-#chest[data-fit="1"] .bag3W{height:clamp(190px,35dvh,330px)}
-#chest[data-fit="2"] .bag3W{height:clamp(150px,25dvh,240px)}
-#chest[data-fit="3"] .bag3W{height:130px}
-
 /* the bag waits, closed: it can be tapped like the button */
 #chest .bagW.shut{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #endAct.bags>:not(#bagGo){display:none}
@@ -628,6 +620,9 @@ html[data-vtd]::view-transition-old(root),html[data-vtd]::view-transition-new(ro
 @keyframes bagNod{0%,72%,100%{transform:none}78%{transform:translateY(-4px) rotate(-7deg)}84%{transform:translateY(-4px) rotate(7deg)}90%{transform:translateY(0) rotate(-3deg)}}
 html[data-ani="0"] #bagGo *{animation:none!important}
 @media (prefers-reduced-motion:reduce){#endAct #bagGo *{animation:none!important}}
+
+/* the front of the suitcase swings to the left: the suitcase makes room for it */
+.bagSt.bt-argent{transition:translate .5s cubic-bezier(.25,1.2,.45,1)}.bagSt.bt-argent.open{translate:14% 0}
 
 /* ---------- « Panneaux » (December 2026): the interface as French road signs ----------
    Signal blue for what is played (header, home panel, question, end of a manche), white paper for what is read (modes, league,
@@ -1087,10 +1082,10 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 .tls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tls>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 12px;border-radius:20px;background:#fff;box-shadow:var(--lip);color:#17323e}
 .tls svg{height:34px}.tls b{font:400 27px/1 var(--hd)}.tls span{font:800 13.5px/1 var(--bd);color:#4c6976}
 #scr .pcard.zc{display:flex;align-items:center;gap:12px;padding:12px 14px}.znI{flex:none}#scr .pcard.zc>div{flex:1;min-width:0}#scr .pcard.zc>div b{display:block;font:400 21px/1.1 var(--hd);overflow-wrap:anywhere}
-.srH{position:relative;display:flex;flex-direction:column;align-items:center;color:#fff;padding-top:2px}
+.srH{display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;padding:14px 0 18px}.srH p{margin:0;display:grid;gap:4px}
 .fire{display:block;overflow:visible}.fire .f0{fill:#ff5a26;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke}.fire .f1{fill:#ff9d1c}.fire .f2{fill:#ffe15a}.fire.off .f0{fill:#8fb7c5}.fire.off .f1{fill:#b4d1db}.fire.off .f2{fill:#d9eaf0}
-.srH .fire{filter:drop-shadow(0 6px 0 var(--deep))}.srH>b{margin-top:-62px;position:relative;font:400 88px/1 var(--hd);text-shadow:0 5px 0 var(--deep),0 0 0 #fff;-webkit-text-stroke:0;paint-order:stroke}
-.srH>span{margin-top:-2px;font:400 26px/1 var(--hd);text-shadow:0 3px 0 var(--deep)}.srH>em{position:absolute;right:2px;top:6px;display:flex;align-items:center;gap:6px;padding:8px 12px 9px;border-radius:16px;background:var(--deep);font:400 15px/1 var(--hd)}
+.srH .fire .f0{stroke:none}.srH b{font:400 72px/.9 var(--hd)}
+.srH span{font:400 28px/1 var(--hd)}.srH small{font:800 16px/1.2 var(--bd)}
 @keyframes fl{0%,100%{transform:scale(1,1)}30%{transform:scale(.96,1.05) skewX(1.5deg)}65%{transform:scale(1.03,.97) skewX(-1.5deg)}}
 @media(prefers-reduced-motion:no-preference){:root[data-ani="1"] .srH .fire:not(.off) path{animation:fl 1.5s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}:root[data-ani="1"] .srH .fire .f1{animation-delay:-.4s}:root[data-ani="1"] .srH .fire .f2{animation-delay:-.8s}}
 #scr .pcard.wkd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px 10px 14px}.wkd>div{display:grid;justify-items:center;gap:6px}.wkd span{font:400 16px/1 var(--hd);color:#6f8a96}.wkd i{display:grid;place-items:center;width:100%;max-width:44px;aspect-ratio:1;border-radius:50%;background:#dcebf0}
@@ -1103,7 +1098,7 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 #scr .pcard.mds{padding:14px 12px 16px}.mds h3{margin:0 0 10px 4px;font:400 21px/1 var(--hd);color:#17323e}.mds>div{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}.mds>div>div{display:grid;justify-items:center;gap:6px}.mds span{font:400 16px/1.1 var(--hd);color:#17323e}.mds .no span{color:#6f8a96}
 .med{display:block;width:min(92px,100%);height:auto}.med text{font:400 21px var(--hd);fill:#fff}.med .m0{fill:#c45800}.med .m1{fill:#ffb000}.med .m2{fill:#ff6a1f}.med .m3{fill:#ffd84a}.med.mon .m0{fill:#8f141d}.med.mon .m1{fill:#ffc21a}.med.mon .m2{fill:#e3343c}.med .m4{fill:none;stroke:#ffb000;stroke-width:9;stroke-linejoin:round}.med .m5{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.med.mon text{font-size:17px}
 .med.no .m0,.med.mon.no .m0{fill:#a9c0c9}.med.no .m1,.med.mon.no .m1{fill:#d3e0e5}.med.no .m2,.med.mon.no .m2{fill:#eef4f6}.med.no .m3{fill:#c3d4db}.med.no text{fill:#6f8a96}.med.no .m5{stroke:#a9c0c9}
-@media(max-height:700px){#scr .pfav{width:104px;height:104px}#scr .pfav>svg{width:92px;height:92px}.srH .fire{width:104px;height:121px}.srH>b{font-size:66px;margin-top:-50px}#scr .pfH #nmI{font-size:26px;height:34px}.pfH{gap:4px}.tls>div{padding:8px 4px 9px}#scr .pcard.shp{padding:9px 12px 11px}.ice{width:46px;height:46px}.shp .bagIc{width:52px;height:52px}}
+@media(max-height:700px){#scr .pfav{width:104px;height:104px}#scr .pfav>svg{width:92px;height:92px}.srH{padding:6px 0 10px}.srH .fire{width:66px;height:77px}.srH b{font-size:58px}#scr .pfH #nmI{font-size:26px;height:34px}.pfH{gap:4px}.tls>div{padding:8px 4px 9px}#scr .pcard.shp{padding:9px 12px 11px}.ice{width:46px;height:46px}.shp .bagIc{width:52px;height:52px}}
 @media(max-width:345px){.shp>div>b,#scr .pcard.zc>div b{font-size:18px}.ice{width:42px;height:42px}}
 /* the windows are pages of the game: the sea, a white title, white cards, one yellow button at the foot */
 :is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:var(--sea);overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -1166,8 +1161,6 @@ input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:
 #app[data-hud^="chrono"] #combo{min-width:66px;background:var(--deep);color:#fff}#app[data-hud^="chrono"] #pcnt{min-width:44px;background:#ffc21a;color:#5a2a00}
 #app[data-hud$="last"] #combo{background:#e3343c}#app[data-hud$="last"] #pbi{background:#e3343c}
 @media(prefers-reduced-motion:no-preference){:root[data-ani="1"] #app[data-hud^="chrono"] #pcnt.hit{animation:hudHit .28s ease-out}}@keyframes hudHit{40%{transform:scale(1.25)}}
-/* a page taller than the phone scrolls: its cards are never squeezed on their text */
-#scr .scb.bgs>*{flex-shrink:0}
 /* the flame of the header is out until a manche is finished today */
 #chS.off svg path:first-child{fill:#8fb7c5}#chS.off svg path+path{fill:#d9eaf0}
 /* the choice of a mode: its picture, one line, one yellow button */
@@ -1179,6 +1172,32 @@ input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:
 @media(max-height:620px){.pkI{width:84px;height:84px;border-radius:24px}.pkI svg{width:44px;height:44px}.pkH{gap:9px}.pkH p{font-size:16px}}
 /* the record under the score of the défi: white like the rest of what is written on the sea */
 #endD .esub{color:#fff;font:400 20px/1.1 var(--hd);text-shadow:0 2px 0 var(--deep)}
+
+/* ---------- 26/12: the bags, clearer: the reward bigger, one line each, when it opens in a small label ---------- */
+#scr .scb.bgs>*{flex-shrink:0}
+#scr .bgs .mis{min-height:84px;gap:14px}.bgs .mis.done{opacity:1}#scr .bgs .mis>:is(img,svg):first-child{width:62px;height:62px;flex:none}
+.mt1{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}#scr .bgs .ml{min-width:0;font:400 18px/1.15 var(--hd);color:#17323e;text-decoration:none;white-space:nowrap}#scr .bgs .ml.lk{display:flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0;color:var(--deep)}
+#scr .bgs .mx{gap:6px}#scr button.rr{position:relative;flex:none;display:flex;flex-direction:row;align-items:center;gap:4px;justify-content:center;width:auto;min-width:32px;height:30px;padding:0 8px;border-radius:15px;background:#e6f4f8;color:var(--deep);font:400 15px/1 var(--hd)}#scr button.rr::after{content:"";position:absolute;inset:-7px 0 -7px -14px}#scr button.rr.sure{background:var(--y);color:var(--on)}
+#scr .bgs .ml svg{flex:none}
+.okb{width:26px;height:26px;margin:0}
+/* one gauge for the whole game, the count inside */
+.gg{position:relative}.gg .pbar{height:22px!important;border-radius:11px;background:#d5e6ec;margin:0}.gg .pbar i{border-radius:11px;box-shadow:inset 0 -5px 0 rgba(180,100,0,.28)}.gg .pbar.mt i{box-shadow:inset 0 -5px 0 rgba(0,60,0,.25)}
+.gg>b{position:absolute;inset:0;display:grid;place-items:center;font:400 14px/1 var(--hd)!important;color:#17323e}.gg .pbar.mt+b{color:#fff}
+.bgs .wh{display:flex;align-items:center;gap:6px;color:var(--deep);font:400 17px/1 var(--hd)}#scr .bgs section:not(:has(h3)){padding-top:4px}
+.erow{gap:12px}.erow .el{align-items:center;min-height:26px;font:400 17px/1.15 var(--hd)}
+@media(max-height:700px){#scr .bgs .mis{min-height:70px}#scr .bgs .mis>:is(img,svg):first-child{width:52px;height:52px}}@media(max-width:345px){#scr .bgs .ml{font-size:15.5px}#scr .bgs .mis{gap:10px}}
+/* the same gauge in the Parcours */
+.lvs .lv{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 13px;align-items:center}.lvs .lv.nv{grid-template-columns:52px minmax(0,1fr)}.lvs .lt{display:contents}.lvs .lt b{grid-row:1;grid-column:-2}.lvs .lt .sub,.lvs .lb{grid-row:2;grid-column:-2}.lvs .lv .row{grid-row:3;grid-column:1/-1}
+.lvs .lt .sub{z-index:1;justify-self:center;font:400 14px/1 var(--hd);color:#17323e}.lvs .lv .lb{height:22px;border-radius:11px;margin:0;background:#d5e6ec}.lvs .lv .lb i{border-radius:11px}
+/* what a bag gives */
+#chest .gain svg:first-child{width:40px;height:40px}#chest .gain b{white-space:nowrap}#chest .gains:has(.gain:nth-child(4)) .gain b{font-size:clamp(19px,6vw,28px)}#chest .gain span{color:#fff}
+/* ---------- the streak to save ---------- */
+.svS{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;padding:12px 16px 14px 14px;border-radius:22px;background:#fff;box-shadow:var(--lip);color:#17323e;text-align:left}
+.svS>svg{flex:none}.svS:not(.k2)>svg path:first-child{fill:#8fb7c5}.svS:not(.k2)>svg path+path{fill:#d9eaf0}
+.svS>span{flex:1;min-width:0;display:grid;gap:3px}.svS b{font:400 20px/1.1 var(--hd)}.svS small{font:800 15px/1.2 var(--bd);color:#4c6976}
+#endD .svS{margin:0}
+@media(prefers-reduced-motion:no-preference){:root[data-ani="1"] #endD .svS.k2>svg{animation:svPop .5s .9s cubic-bezier(.3,1.7,.5,1) both}}@keyframes svPop{from{transform:scale(.4)}}
+@media(max-width:345px){.svS b{font-size:18px}.svS small{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -2158,208 +2177,107 @@ function useRes(S,T,k){const b=S.res[k];if(!b)return null;S.res.splice(k,1);S.ts
 function buyGel(S,T){if(S.gels>=2||S.coins<100)return false;S.coins-=100;S.gels++;S.ts=T.ms;return true}
 /* XP of one answer: 10 right first time, 5 with one miss or a hint, 3 after two misses, nothing when missed */
 const xpBase=(ok,nt)=>!ok?0:nt<=0?10:nt===1?5:3;
-function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '+g+' manche'+s;case'first':return'Trouver '+g+' communes du premier coup';case'combo':return'Enchaîner '+g+' bonnes réponses d’affilée';
- case'perfect':return g===1?'Réussir une manche parfaite':'Réussir '+g+' manches parfaites';case'xp':return'Gagner '+g+' XP';case'frag':return'Revoir '+g+' commune'+s+' un peu oubliée'+s;
- case'pack':return'Finir un paquet de nouvelles communes';case'good':return'Retrouver du premier coup '+g+' commune'+s+' presque acquise'+s;case'mode':return c.a==='chrono'?'Essayer le défi 60 secondes':'Jouer une manche «\u00a0'+String(MODES[c.a]||'').replace(' ?','\u00a0?')+'\u00a0»';
- case'fiche':return'Ouvrir '+g+' fiches de communes';case'zone':return'Jouer une manche par agglomération';case'rec60':return'Battre ton record au défi 60 secondes';
- case'ampm':return'Jouer une manche le matin (avant 9 h) et une le soir (après 18 h)';case'friend':return'Ajouter un ami';default:return''}}
+function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '+g+' manche'+s;case'first':return g+' du premier coup';case'combo':return g+' bonnes d’affilée';
+ case'perfect':return g===1?'Faire un 100\u00a0%':'Faire '+g+' fois 100\u00a0%';case'xp':return'Gagner '+g+' XP';case'frag':return'Revoir '+g+' commune'+s;
+ case'pack':return'Finir un paquet';case'good':return'Consolider '+g+' commune'+s;case'mode':return String(MODES[c.a]||'').replace(' ?','\u00a0?');
+ case'fiche':return'Ouvrir '+g+' fiches';case'zone':return'Jouer par agglo';case'rec60':return'Record du défi 60 s';
+ case'ampm':return'Avant 9 h, après 18 h';case'friend':return'Ajouter un ami';default:return''}}
 return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,doable,mend,open,boost,progress,begin,tick,play,useRes,useBag,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
 })();
 
 /* ----- the luggage that replaces the chests: bois = backpack, argent = suitcase, or = luxury case, legendaire = legendary trunk.
-   Drawn in SVG in three-quarter view (light from the top left), in layers so that the opening turns in real 3D (CSS perspective):
-   'back' (what stays: body, inside, light), 'lid' (the part that opens: flap, front shell or lid, with its inner face 'lidIn'),
-   'top' (what stays in front of the lid). bagSvg() gives one flat picture for the small icons. ----- */
-let bagN = 0;
+   Drawn like the rest of the game (the trophy, the coins, the buttons): flat colours, seen from the front, a darker lip at the foot, one light
+   line, no outline and no shadow. In layers so that the opening turns (CSS perspective): 'back' (what stays: body, inside, light), 'lid' (the
+   part that opens, with its inner face 'lidIn'), 'top' (what stays in front of the lid). bagSvg() gives one flat picture for the small icons. ----- */
 const BAGNAME = { bois: 'Sac à dos', argent: 'Valise', or: 'Valise de luxe', legendaire: 'Malle légendaire' };
-const bst = s => s.map(([o, c, a]) => '<stop offset="' + o + '" stop-color="' + c + '"' + (a != null ? ' stop-opacity="' + a + '"' : '') + '/>').join('');
-const blg = (id, x1, y1, x2, y2, s) => '<linearGradient id="' + id + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' + bst(s) + '</linearGradient>';
-const brg = (id, cx, cy, r, s, fx, fy) => '<radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="' + r + '"' + (fx != null ? ' fx="' + fx + '" fy="' + fy + '"' : '') + '>' + bst(s) + '</radialGradient>';
-// the yellow pin of the logo, centred on (x, y), h high
-const bagPin = (x, y, h) => { const k = h / 60; return '<g transform="translate(' + (x - 52 * k) + ',' + (y - 142 * k) + ') scale(' + k + ')"><ellipse cx="52" cy="173" rx="15" ry="4.5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity=".14" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z"/></g>'; };
-const bagShadow = (id, cx, cy, rx, ry) => '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#' + id + 'sh)"/>';
-const bagShadowDef = id => brg(id + 'sh', .5, .5, .5, [[0, '#000', .55], [.55, '#000', .25], [1, '#000', 0]]);
-const bagSpark = (x, y, r, c) => '<path d="M' + x + ' ' + (y - r) + 'Q' + (x + r * .18) + ' ' + (y - r * .18) + ' ' + (x + r) + ' ' + y + 'Q' + (x + r * .18) + ' ' + (y + r * .18) + ' ' + x + ' ' + (y + r) + 'Q' + (x - r * .18) + ' ' + (y + r * .18) + ' ' + (x - r) + ' ' + y + 'Q' + (x - r * .18) + ' ' + (y - r * .18) + ' ' + x + ' ' + (y - r) + 'Z" fill="' + (c || '#fff') + '"/>';
-// monogram canvas of our own: tiny pins, four-point stars and rings, staggered
-const bagMono = (id, base, ink, s) => '<pattern id="' + id + '" width="' + s + '" height="' + s + '" patternUnits="userSpaceOnUse"><rect width="' + s + '" height="' + s + '" fill="' + base + '"/>'
-  + '<g fill="' + ink + '">' + bagSpark(s * .25, s * .25, s * .13) + '<path d="M' + (s * .75) + ' ' + (s * .86) + 'c-' + (s * .05) + ' -' + (s * .06) + ' -' + (s * .1) + ' -' + (s * .1) + ' -' + (s * .1) + ' -' + (s * .17) + 'a' + (s * .1) + ' ' + (s * .1) + ' 0 1 1 ' + (s * .2) + ' 0c0 ' + (s * .07) + ' -' + (s * .05) + ' ' + (s * .11) + ' -' + (s * .1) + ' ' + (s * .17) + 'z"/>'
-  + '</g><circle cx="' + (s * .75) + '" cy="' + (s * .26) + '" r="' + (s * .08) + '" fill="none" stroke="' + ink + '" stroke-width="' + (s * .035) + '"/><circle cx="' + (s * .25) + '" cy="' + (s * .76) + '" r="' + (s * .035) + '" fill="' + ink + '"/></pattern>';
+const bagR = (x, y, w, h, r, f) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"/>';
+const bagP = (d, f, a) => '<path d="' + d + '" fill="' + f + '"' + (a || '') + '/>';
+const bagL = (d, c, w) => '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+// the pin of the logo, its point at (x, y), h high
+const bagPin = (x, y, h, f, e) => { const k = h / 30; return '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')"><path d="M0 0C-4-8-11-12-11-19a11 11 0 0 1 22 0C11-12 4-8 0 0z" fill="' + f + '"/><circle cy="-19" r="4.2" fill="' + e + '"/></g>' };
+// a four-point star
+const bagStar = (x, y, r, c) => bagP('M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'z', c);
+const bagCoin = (x, y, r) => '<circle cx="' + x + '" cy="' + (y + r * .18) + '" r="' + r + '" fill="#d98e00"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffc21a"/><circle cx="' + x + '" cy="' + y + '" r="' + r * .55 + '" fill="#ffe27a"/>';
+// what shines inside, seen once it is open
+const bagLight = (x, y, rx, ry, coins) => '<g class="bagLight"><ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#ffd65a"/><ellipse cx="' + x + '" cy="' + y + '" rx="' + rx * .66 + '" ry="' + ry * .66 + '" fill="#fff3bf"/>' + coins.map(c => bagCoin(...c)).join('') + '</g>';
 
-function bagParts(rar, id) {
-  const P = { bois: bagPack, argent: bagCase, or: bagLux, legendaire: bagTrunk }[rar] || bagPack;
-  return P(id);
+function bagParts(rar) { return ({ bois: bagPack, argent: bagCase, or: bagLux, legendaire: bagTrunk }[rar] || bagPack)() }
+
+/* ---- level 1: the backpack (the flap opens) ---- */
+function bagPack() {
+  const body = y => 'M36 92C36 54 62 34 100 34S164 54 164 92V' + (y - 24) + 'a24 24 0 0 1-24 24H60a24 24 0 0 1-24-24Z';
+  const back = bagL('M80 38V26a20 14 0 0 1 40 0V38', '#1d3f9e', 11)
+    + bagR(18, 108, 40, 66, 16, '#c93c10') + bagR(142, 108, 40, 66, 16, '#c93c10') + bagR(18, 108, 40, 56, 16, '#f0561f') + bagR(142, 108, 40, 56, 16, '#f0561f')
+    + bagP(body(190), '#c93c10') + bagP(body(179), '#ff6a33')
+    + '<ellipse cx="100" cy="82" rx="58" ry="24" fill="#7d2107"/>' + bagLight(100, 78, 54, 24, [[78, 70, 15], [120, 68, 17], [100, 82, 16]]) + bagP('M36 88Q100 116 164 88V130H36Z', '#ff6a33')
+    + bagR(56, 122, 88, 52, 16, '#1d3f9e') + bagR(56, 122, 88, 43, 16, '#3b78f0') + bagL('M70 136H130', '#1d3f9e', 5) + bagPin(100, 162, 19, '#ffc21a', '#1d3f9e');
+  const flap = y => 'M30 94C30 52 60 28 100 28S170 52 170 94V' + (y - 14) + 'a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14Z';
+  const buckle = x => bagR(x, 76, 14, 50, 6, '#d98e00') + bagR(x, 76, 14, 44, 6, '#ffc21a');
+  const lid = bagP(flap(116), '#dd4a17') + bagP(flap(106), '#ff8a4a') + bagL('M46 80C50 60 66 46 86 43', '#ffc09a', 8) + buckle(58) + buckle(128);
+  const lidIn = bagP(flap(116), '#a8330c') + bagP(flap(106), '#c4430f');
+  return { vb: [6, 4, 188, 188], back, lid, lidIn, top: '', hinge: 'x', origin: [100, 34], fold: 22, open: 'translateY(19%) rotateX(-126deg)' };
 }
 
-/* ---- level 1: the backpack (the top flap opens) ---- */
-function bagPack(i) {
-  const defs = bagShadowDef(i)
-    + blg(i + 'b', 0, 0, 1, 1, [[0, '#ffad6b'], [.45, '#f86a33'], [1, '#c9431d']])
-    + blg(i + 'k', 0, 0, 1, 0, [[0, '#a93a17'], [1, '#7c2810']])
-    + blg(i + 'f', 0, 0, .8, 1, [[0, '#ff9a57'], [.5, '#ec5a28'], [1, '#b93b17']])
-    + blg(i + 'p', 0, 0, .6, 1, [[0, '#f97541'], [1, '#b73c18']])
-    + blg(i + 's', 0, 0, 1, 0, [[0, '#4a5aa6'], [.5, '#2c3775'], [1, '#1d2552']])
-    + blg(i + 'g', 0, 0, 0, 1, [[0, '#fff1b0'], [.5, '#ffcf3a'], [1, '#c98f00']])
-    + brg(i + 'h', .3, .22, .55, [[0, '#fff', .5], [1, '#fff', 0]])
-    + brg(i + 'l', .5, .5, .5, [[0, '#fff9d9'], [.35, '#ffd43b', .95], [1, '#ff8a2a', 0]])
-    + blg(i + 'in', 0, 0, 0, 1, [[0, '#5c1d08'], [1, '#2e0d03']]);
-  const body = 'M44 176V86C44 56 68 36 98 36S152 56 152 86V168Q152 176 144 176H52Q44 176 44 168Z';
-  const back = '<defs>' + defs + '</defs>' + bagShadow(i, 104, 182, 70, 11)
-    + '<path d="' + body + '" transform="translate(14,-9)" fill="url(#' + i + 'k)"/>'
-    // side pocket with its mesh
-    + '<path d="M150 116C166 114 172 124 172 138V160C172 170 165 174 156 174H150Z" fill="#b8431c"/><path d="M152 122C164 122 168 130 168 140V158" fill="none" stroke="#ffb38a" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="2 3"/>'
-    + '<path d="' + body + '" fill="url(#' + i + 'b)"/><path d="' + body + '" fill="url(#' + i + 'h)"/>'
-    + '<path d="' + body + '" fill="none" stroke="#5c1a05" stroke-opacity=".35" stroke-width="1.6"/>'
-    // the opening under the flap: dark inside and its light
-    + '<ellipse cx="98" cy="60" rx="40" ry="13" fill="url(#' + i + 'in)"/><ellipse class="bagLight" cx="98" cy="58" rx="46" ry="22" fill="url(#' + i + 'l)"/>'
-    // front pocket, zip, our pin
-    + '<path d="M60 134Q60 122 72 122H124Q136 122 136 134V164Q136 172 128 172H68Q60 172 60 164Z" fill="url(#' + i + 'p)"/>'
-    + '<path d="M62 125Q98 118 134 125" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>'
-    + '<path d="M64 131Q98 125 132 131" fill="none" stroke="#2a1d3a" stroke-width="3.4" stroke-linecap="round"/><path d="M64 131Q98 125 132 131" fill="none" stroke="#c9ccd6" stroke-width="1.6" stroke-dasharray="1.6 1.6"/>'
-    + '<rect x="114" y="128" width="7" height="13" rx="3" fill="#dfe3ec" stroke="#6d7385" stroke-width="1"/>'
-    + bagPin(98, 152, 26)
-    + '<rect x="67" y="128" width="16" height="14" rx="3.5" fill="url(#' + i + 'g)" stroke="#9a6a00" stroke-width="1"/><rect x="71" y="132" width="8" height="6" rx="1.5" fill="#6b4a00"/>'
-    + '<rect x="113" y="128" width="16" height="14" rx="3.5" fill="url(#' + i + 'g)" stroke="#9a6a00" stroke-width="1"/><rect x="117" y="132" width="8" height="6" rx="1.5" fill="#6b4a00"/>'
-    // the handle on top
-    + '<path d="M84 40C84 22 112 22 112 40" fill="none" stroke="#1d2552" stroke-width="7.5" stroke-linecap="round"/><path d="M86 37C87 26 109 26 110 37" fill="none" stroke="#5a6bc0" stroke-width="2" stroke-linecap="round"/>';
-  const flap = 'M48 96C48 62 70 42 98 42S148 62 148 96C148 103 143 106 136 106C112 109 84 109 60 106C53 106 48 103 48 96Z';
-  const lid = '<defs>' + blg(i + 'f2', 0, 0, .8, 1, [[0, '#ff9a57'], [.5, '#ec5a28'], [1, '#b93b17']]) + blg(i + 's2', 0, 0, 1, 0, [[0, '#4a5aa6'], [.5, '#2c3775'], [1, '#1d2552']]) + brg(i + 'h2', .3, .2, .6, [[0, '#fff', .55], [1, '#fff', 0]]) + '</defs>'
-    + '<path d="M50 104C84 112 112 112 146 104V112C112 120 84 120 50 112Z" fill="#000" fill-opacity=".2"/>'
-    + '<path d="' + flap + '" fill="url(#' + i + 'f2)"/><path d="' + flap + '" fill="url(#' + i + 'h2)"/><path d="' + flap + '" fill="none" stroke="#5c1a05" stroke-opacity=".35" stroke-width="1.6"/>'
-    + '<path d="M56 99C84 103 112 103 140 99" fill="none" stroke="#ffe2c8" stroke-opacity=".7" stroke-width="1.3" stroke-dasharray="3 2.4"/>'
-    + '<path d="M60 70C66 56 80 49 96 48" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>'
-    + '<rect x="70" y="96" width="10" height="38" rx="3" fill="url(#' + i + 's2)"/><rect x="116" y="96" width="10" height="38" rx="3" fill="url(#' + i + 's2)"/>'
-    + '<path d="M72 100V130M78 100V130M118 100V130M124 100V130" stroke="#8d9be0" stroke-opacity=".5" stroke-width=".9" stroke-dasharray="2 2"/>';
-  const lidIn = '<path d="' + flap + '" fill="#7c2810"/><path d="M56 92C56 66 74 52 98 52S140 66 140 92" fill="none" stroke="#a9431c" stroke-width="2" stroke-dasharray="3 3"/>';
-  return { vb: [16, 10, 180, 180], back, lid, lidIn, top: '', hinge: 'x', origin: [98, 42], open: 'rotateX(-118deg)' };
+/* ---- level 2: the suitcase on wheels (its front opens like a door) ---- */
+function bagCase() {
+  const back = bagR(74, 14, 9, 48, 3, '#a9c0ca') + bagR(117, 14, 9, 48, 3, '#a9c0ca') + bagR(66, 6, 68, 16, 8, '#17323e')
+    + bagR(52, 176, 26, 18, 8, '#17323e') + bagR(122, 176, 26, 18, 8, '#17323e')
+    + bagR(36, 50, 128, 136, 26, '#1d4bb0') + bagR(36, 50, 128, 126, 26, '#16357f') + bagLight(100, 116, 48, 48, [[82, 126, 18], [120, 130, 16], [102, 102, 17]]);
+  const lid = bagR(36, 50, 128, 136, 26, '#1d4bb0') + bagR(36, 50, 128, 126, 26, '#3f86f7') + bagR(66, 66, 9, 94, 4.5, '#2566da') + bagR(95.500, 66, 9, 94, 4.5, '#2566da') + bagR(125, 66, 9, 94, 4.5, '#2566da')
+    + bagL('M49 100V78Q49 63 62 63', '#a5caff', 7)
+    + '<g transform="rotate(-10 74 88)">' + bagR(52, 78, 44, 24, 7, '#fff') + bagR(56, 82, 36, 16, 4, '#ff5a4d') + bagL('M64 90H84', '#fff', 4) + '</g>'
+    + '<circle cx="126" cy="138" r="21" fill="#fff"/><circle cx="126" cy="138" r="17" fill="#ffc21a"/>' + bagPin(126, 150, 22, '#ff5a4d', '#fff');
+  const lidIn = bagR(36, 50, 128, 136, 26, '#1d4bb0') + bagR(36, 50, 128, 126, 26, '#5b99fa') + bagR(54, 72, 92, 44, 10, '#3f86f7');
+  return { vb: [4, 2, 194, 194], back, lid, lidIn, top: '', hinge: 'y', origin: [36, 113], open: 'rotateY(-116deg)' };
 }
 
-/* ---- level 2: the hard-shell suitcase (the front shell swings open like a door) ---- */
-function bagCase(i) {
-  const defs = bagShadowDef(i)
-    + blg(i + 'k', 0, 0, 1, 0, [[0, '#2c55b8'], [1, '#1b3683']])
-    + blg(i + 'm', 0, 0, 0, 1, [[0, '#cfd5e3'], [.5, '#8d96ad'], [1, '#5c657c']])
-    + blg(i + 'gr', 0, 0, 0, 1, [[0, '#3a3f55'], [1, '#161a2b']])
-    + brg(i + 'l', .5, .5, .55, [[0, '#fffbe0'], [.4, '#ffd43b', .9], [1, '#ff8a2a', 0]])
-    + blg(i + 'ln', 0, 0, 1, 1, [[0, '#1f2a5c'], [1, '#0f1636']]);
-  const back = '<defs>' + defs + '</defs>' + bagShadow(i, 108, 184, 72, 11)
-    // telescopic handle
-    + '<rect x="84" y="12" width="5" height="40" fill="url(#' + i + 'm)"/><rect x="118" y="12" width="5" height="40" fill="url(#' + i + 'm)"/>'
-    + '<rect x="78" y="6" width="52" height="12" rx="6" fill="url(#' + i + 'gr)"/><rect x="82" y="8" width="44" height="3" rx="1.5" fill="#fff" fill-opacity=".25"/>'
-    + '<path d="M84 22L74 28L76 44L92 38Z" fill="#f4e2b8" stroke="#b89a5e" stroke-width="1"/><circle cx="79" cy="30" r="1.8" fill="#b89a5e"/><path d="M80 29L86 18" stroke="#8b6b3a" stroke-width="1"/>'
-    // the back shell, seen on the top and the right
-    + '<rect x="70" y="38" width="90" height="124" rx="18" fill="url(#' + i + 'k)"/>'
-    + '<rect x="60" y="44" width="90" height="124" rx="18" fill="none" stroke="#0d1a45" stroke-width="3"/><rect x="60" y="44" width="90" height="124" rx="18" fill="none" stroke="#c9d2ea" stroke-width="1.2" stroke-dasharray="1.5 1.5"/>'
-    // wheels
-    + '<rect x="150" y="160" width="7" height="8" rx="2" fill="#20243a"/><circle cx="154" cy="171" r="6" fill="#14172a"/><circle cx="154" cy="171" r="2.2" fill="#8d96ad"/>'
-    + '<rect x="60" y="168" width="8" height="9" rx="2" fill="#20243a"/><circle cx="64" cy="181" r="7" fill="#14172a"/><circle cx="64" cy="181" r="2.6" fill="#a3abc0"/>'
-    + '<rect x="124" y="168" width="8" height="9" rx="2" fill="#20243a"/><circle cx="128" cy="181" r="7" fill="#14172a"/><circle cx="128" cy="181" r="2.6" fill="#a3abc0"/>'
-    // inside: lining and light
-    + '<rect x="52" y="52" width="90" height="122" rx="16" fill="url(#' + i + 'ln)"/><path d="M62 62L132 164M132 62L62 164" stroke="#3b4a8f" stroke-width="5" stroke-linecap="round"/>'
-    + '<ellipse class="bagLight" cx="97" cy="112" rx="56" ry="70" fill="url(#' + i + 'l)"/>';
-  const lid = '<defs>' + blg(i + 'b', 0, 0, 1, 1, [[0, '#8ec4ff'], [.4, '#4f8cf5'], [1, '#2a54c0']]) + blg(i + 'gl', 0, 0, 1, 0, [[0, '#fff', 0], [.5, '#fff', .38], [1, '#fff', 0]]) + '</defs>'
-    + '<rect x="50" y="50" width="94" height="126" rx="18" fill="url(#' + i + 'b)"/>'
-    + '<path d="M75 64V160M98 64V160M121 64V160" stroke="#fff" stroke-opacity=".4" stroke-width="3.2" stroke-linecap="round"/><path d="M78 64V160M101 64V160M124 64V160" stroke="#10307a" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>'
-    + '<path d="M58 132L112 56H126L72 150Z" fill="url(#' + i + 'gl)"/>'
-    + '<path d="M50 66V160M144 66V160" stroke="#0f2a70" stroke-opacity=".4" stroke-width="2"/>'
-    + '<path d="M50 158Q50 176 68 176H76V166H60V158Z M144 158Q144 176 126 176H118V166H134V158Z" fill="#1b2240"/>'
-    + '<rect x="50" y="50" width="94" height="126" rx="18" fill="none" stroke="#0d1f55" stroke-opacity=".45" stroke-width="1.6"/>'
-    // stickers
-    + '<g transform="rotate(-9 82 98)"><rect x="60" y="88" width="44" height="18" rx="4" fill="#ff4d97"/><text x="82" y="101" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="11" fill="#fff">OUK’CÉ</text></g>'
-    + '<circle cx="118" cy="140" r="14" fill="#ffd43b" stroke="#fff" stroke-width="2"/>' + bagPin(118, 141, 16).replace('#ffd43b', '#7a4df5');
-  const lidIn = '<rect x="50" y="50" width="94" height="126" rx="18" fill="#1b2a63"/><rect x="58" y="60" width="78" height="56" rx="8" fill="#2a3b80"/><path d="M58 70H136" stroke="#c9d2ea" stroke-width="1.4" stroke-dasharray="1.5 1.5"/>';
-  return { vb: [12, 4, 186, 186], back, lid, lidIn, top: '', hinge: 'y', origin: [50, 113], open: 'rotateY(-104deg)' };
+/* ---- level 3: the luxury case, leather and gold (its upper half lifts) ---- */
+function bagLux() {
+  const corner = (x, y, sx, sy) => '<g transform="translate(' + x + ',' + y + ') scale(' + sx + ',' + sy + ')">' + bagP('M0 34V22Q0 0 22 0H34V8Q34 14 28 14H22Q14 14 14 22V28Q14 34 8 34Z', '#ffc21a') + '</g>';
+  const back = bagL('M70 62V52Q70 34 88 34H112Q130 34 130 52V62', '#6a2f0c', 13)
+    + bagR(12, 58, 176, 126, 24, '#6a2f0c') + bagR(12, 58, 176, 116, 24, '#4c1f06') + bagLight(100, 96, 76, 34, [[62, 98, 17], [100, 92, 19], [138, 98, 17]])
+    + bagP('M12 116H188V150a24 24 0 0 1-24 24H36a24 24 0 0 1-24-24Z', '#b8612a')
+    + bagStar(56, 146, 11, '#d98a4e') + bagStar(144, 146, 11, '#d98a4e') + bagStar(100, 156, 11, '#d98a4e') + corner(12, 174, 1, -1) + corner(188, 174, -1, -1);
+  const top = '';
+  const lid = bagP('M12 122V82a24 24 0 0 1 24-24H164a24 24 0 0 1 24 24V122Z', '#c9702f')
+    + bagL('M52 71H88', '#eba56c', 7) + bagStar(56, 94, 11, '#e39a5c') + bagStar(144, 94, 11, '#e39a5c') + corner(12, 58, 1, 1) + corner(188, 58, -1, 1)
+    + bagR(12, 112, 176, 13, 0, '#d98e00') + bagR(12, 110, 176, 10, 0, '#ffc21a')
+    + bagR(80, 94, 40, 48, 10, '#d98e00') + bagR(80, 94, 40, 42, 10, '#ffd65a') + '<circle cx="100" cy="111" r="6" fill="#6a2f0c"/>' + bagR(97, 112, 6, 14, 3, '#6a2f0c');
+  const lidIn = bagP('M12 122V82a24 24 0 0 1 24-24H164a24 24 0 0 1 24 24V122Z', '#8a4013') + bagP('M26 122V84a12 12 0 0 1 12-12H162a12 12 0 0 1 12 12V122Z', '#f2d3a6');
+  return { vb: [6, 16, 188, 188], back, lid, lidIn, top, hinge: 'x', origin: [100, 60], fold: 6, open: 'translateY(4%) rotateX(-126deg)' };
 }
 
-/* ---- level 3: the luxury case, our own monogram, brass and leather (the front swings open) ---- */
-function bagLux(i) {
-  const defs = bagShadowDef(i) + bagMono(i + 'mo', '#5e3621', '#dcb57a', 20) + bagMono(i + 'md', '#3e2314', '#a07d4c', 20)
-    + blg(i + 'br', 0, 0, 1, 1, [[0, '#fff3c4'], [.35, '#f1c35a'], [.7, '#b9831f'], [1, '#7a5310']])
-    + blg(i + 'le', 0, 0, 0, 1, [[0, '#8a5530'], [1, '#4a2611']])
-    + brg(i + 'l', .5, .5, .55, [[0, '#fffbe0'], [.4, '#ffd43b', .9], [1, '#ff8a2a', 0]])
-    + blg(i + 'si', 0, 0, 1, 1, [[0, '#f3e0bf'], [1, '#caa676']]);
-  const back = '<defs>' + defs + '</defs>' + bagShadow(i, 106, 184, 74, 11)
-    // leather handle with brass rings, on the top
-    + '<path d="M80 52C80 26 122 26 122 52" fill="none" stroke="#3b1d0c" stroke-width="10" stroke-linecap="round"/><path d="M83 47C85 31 117 31 119 47" fill="none" stroke="#9a6234" stroke-width="3" stroke-linecap="round"/>'
-    + '<circle cx="80" cy="52" r="5" fill="none" stroke="url(#' + i + 'br)" stroke-width="3"/><circle cx="122" cy="52" r="5" fill="none" stroke="url(#' + i + 'br)" stroke-width="3"/>'
-    // the back of the case, top and right
-    + '<rect x="62" y="48" width="100" height="120" rx="10" fill="url(#' + i + 'md)"/><rect x="62" y="48" width="100" height="120" rx="10" fill="#000" fill-opacity=".25"/>'
-    + '<rect x="62" y="48" width="100" height="120" rx="10" fill="none" stroke="#2a150a" stroke-width="6"/>'
-    + '<path d="M150 50H162V62ZM162 156V168H150Z" fill="url(#' + i + 'br)"/>'
-    // inside: caramel silk and the light
-    + '<rect x="48" y="58" width="100" height="118" rx="9" fill="url(#' + i + 'si)"/><path d="M56 66H140M56 168H140" stroke="#b08955" stroke-width="1.2"/><rect x="60" y="72" width="76" height="40" rx="6" fill="#e9d2a8" stroke="#b08955"/>'
-    + '<ellipse class="bagLight" cx="98" cy="116" rx="58" ry="70" fill="url(#' + i + 'l)"/>';
-  const lid = '<defs>' + blg(i + 'br2', 0, 0, 1, 1, [[0, '#fff3c4'], [.35, '#f1c35a'], [.7, '#b9831f'], [1, '#7a5310']]) + blg(i + 'sh2', 0, 0, 1, 1, [[0, '#fff', .28], [.45, '#fff', 0], [1, '#000', .25]]) + '</defs>'
-    + '<rect x="46" y="56" width="104" height="122" rx="10" fill="url(#' + i + 'mo)"/>'
-    + '<rect x="46" y="56" width="104" height="122" rx="10" fill="url(#' + i + 'sh2)"/>'
-    + '<rect x="49.5" y="59.5" width="97" height="115" rx="7" fill="none" stroke="#2e170a" stroke-width="7"/>'
-    + '<rect x="49.5" y="59.5" width="97" height="115" rx="7" fill="none" stroke="#d6b07a" stroke-opacity=".7" stroke-width="1" stroke-dasharray="2.5 2"/>'
-    // brass corners with rivets
-    + '<path d="M46 78V64Q46 56 54 56H68V62H54Q52 62 52 64V78Z M150 78V64Q150 56 142 56H128V62H142Q144 62 144 64V78ZM46 156V170Q46 178 54 178H68V172H54Q52 172 52 170V156ZM150 156V170Q150 178 142 178H128V172H142Q144 172 144 170V156Z" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width=".9"/>'
-    + '<path d="M47 76V64Q47 57 54 57H66" fill="none" stroke="#fff8d8" stroke-opacity=".7" stroke-width="1"/>'
-    + '<circle cx="56" cy="66" r="1.6" fill="#6b4508"/><circle cx="140" cy="66" r="1.6" fill="#6b4508"/><circle cx="56" cy="168" r="1.6" fill="#6b4508"/><circle cx="140" cy="168" r="1.6" fill="#6b4508"/>'
-    // clasps and the lock, on the opening side
-    + '<rect x="139" y="84" width="14" height="18" rx="3" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/><rect x="139" y="134" width="14" height="18" rx="3" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/>'
-    + '<rect x="136" y="106" width="18" height="24" rx="4" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/><circle cx="145" cy="115" r="2.6" fill="#3b2410"/><rect x="144" y="116" width="2" height="7" rx="1" fill="#3b2410"/>'
-    // our initials on a leather plate
-    + '<rect x="70" y="108" width="48" height="20" rx="4" fill="#3b1d0c" stroke="#d6b07a" stroke-width=".9"/><text x="94" y="122.5" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="11" letter-spacing="1" fill="#f1c35a">O·K</text>';
-  const lidIn = '<rect x="46" y="56" width="104" height="122" rx="10" fill="#e4cb9d"/><rect x="56" y="66" width="84" height="102" rx="6" fill="none" stroke="#b08955" stroke-width="1.2"/><path d="M60 120H136" stroke="#b08955" stroke-width="1.2"/>';
-  return { vb: [16, 16, 172, 172], back, lid, lidIn, top: '', hinge: 'y', origin: [46, 117], open: 'rotateY(-104deg)' };
-}
-
-/* ---- level 4: the legendary trunk, night violet and gold, its lid lifts ---- */
-function bagTrunk(i) {
-  const defs = bagShadowDef(i) + bagMono(i + 'mo', '#2a1760', '#e6b94a', 16) + bagMono(i + 'md', '#1c0f45', '#b48a30', 16)
-    + blg(i + 'br', 0, 0, 1, 1, [[0, '#fff6c8'], [.35, '#ffd43b'], [.7, '#c98f00'], [1, '#7a5310']])
-    + brg(i + 'au', .5, .5, .5, [[0, '#ff4d97', .55], [.5, '#ff4d97', .18], [1, '#ff4d97', 0]])
-    + brg(i + 'l', .5, .5, .55, [[0, '#fffbe0'], [.4, '#ffd43b', .95], [1, '#ff4d97', 0]])
-    + blg(i + 'in', 0, 0, 0, 1, [[0, '#ff7ab8'], [1, '#6a1240']])
-    + blg(i + 'sh', 0, 0, 0, 1, [[0, '#fff', .16], [.5, '#fff', 0], [1, '#000', .3]]);
-  const back = '<defs>' + defs + '</defs><ellipse cx="100" cy="114" rx="100" ry="86" fill="url(#' + i + 'au)"/>' + bagShadow(i, 104, 182, 86, 11)
-    // the right side of the body, its leather handle
-    + '<path d="M168 100L186 88V162L168 174Z" fill="url(#' + i + 'md)"/><path d="M168 100L186 88V162L168 174Z" fill="#000" fill-opacity=".32"/>'
-    + '<path d="M168 100L186 88V95L168 107ZM168 167L186 155V162L168 174Z" fill="url(#' + i + 'br)"/>'
-    + '<path d="M172 120C182 114 182 136 172 140" fill="none" stroke="#3b1d0c" stroke-width="4" stroke-linecap="round"/>'
-    // the opening and its light (seen when the lid lifts)
-    + '<path d="M18 98L36 86H186L168 98Z" fill="url(#' + i + 'in)"/><ellipse class="bagLight" cx="102" cy="90" rx="84" ry="42" fill="url(#' + i + 'l)"/>'
-    // the front of the body
-    + '<rect x="18" y="98" width="150" height="76" rx="6" fill="url(#' + i + 'mo)"/><rect x="18" y="98" width="150" height="76" rx="6" fill="url(#' + i + 'sh)"/>'
-    + '<rect x="46" y="98" width="10" height="76" fill="url(#' + i + 'br)"/><rect x="130" y="98" width="10" height="76" fill="url(#' + i + 'br)"/>'
-    + '<rect x="18" y="98" width="150" height="7" fill="url(#' + i + 'br)"/><rect x="18" y="167" width="150" height="7" rx="3" fill="url(#' + i + 'br)"/>'
-    + '<path d="M18 116V104Q18 98 24 98H36V104H24V116ZM168 116V104Q168 98 162 98H150V104H162V116ZM18 156V168Q18 174 24 174H36V168H24V156ZM168 156V168Q168 174 162 174H150V168H162V156Z" fill="url(#' + i + 'br)" stroke="#6b4508" stroke-width=".8"/>'
-    + '<path d="M84 98H116V124Q100 134 84 124Z" fill="url(#' + i + 'br)" stroke="#6b4508" stroke-width="1"/><circle cx="100" cy="113" r="6.5" fill="#ff4d97" stroke="#fff" stroke-width="1.6"/><circle cx="98" cy="111" r="2" fill="#fff" fill-opacity=".85"/>'
-    + '<g>' + bagSpark(190, 66, 7, '#ffd43b') + bagSpark(10, 90, 5, '#fff') + bagSpark(180, 150, 4, '#ff9cc8') + bagSpark(22, 56, 6, '#ffd43b') + '</g>';
-  const lid = '<defs>' + bagMono(i + 'mo2', '#2a1760', '#e6b94a', 16) + bagMono(i + 'md2', '#1c0f45', '#b48a30', 16) + blg(i + 'br2', 0, 0, 1, 1, [[0, '#fff6c8'], [.35, '#ffd43b'], [.7, '#c98f00'], [1, '#7a5310']]) + blg(i + 'sh2', 0, 0, 0, 1, [[0, '#fff', .3], [1, '#fff', 0]]) + blg(i + 'tp', 0, 0, 0, 1, [[0, '#fff', .35], [1, '#fff', .05]]) + '</defs>'
-    // the domed top of the lid
-    + '<path d="M18 72Q20 60 32 58L50 46H176Q188 46 186 58L168 70Q166 60 156 60H30Q20 62 18 72Z" fill="url(#' + i + 'md2)"/><path d="M18 72Q20 60 32 58L50 46H176Q188 46 186 58L168 70Q166 60 156 60H30Q20 62 18 72Z" fill="url(#' + i + 'tp)"/>'
-    + '<path d="M50 52H64L46 62H32ZM128 52H142L124 62H110Z" fill="url(#' + i + 'br2)" opacity=".9"/>'
-    // its right side
-    + '<path d="M168 70L186 58V86L168 98Z" fill="url(#' + i + 'md2)"/><path d="M168 70L186 58V86L168 98Z" fill="#000" fill-opacity=".32"/><path d="M168 91L186 79V86L168 98Z" fill="url(#' + i + 'br2)"/>'
-    // its front
-    + '<path d="M18 98V72Q18 62 30 60H156Q168 62 168 72V98Z" fill="url(#' + i + 'mo2)"/><path d="M18 98V72Q18 62 30 60H156Q168 62 168 72V98Z" fill="url(#' + i + 'sh2)"/>'
-    + '<rect x="46" y="60" width="10" height="38" fill="url(#' + i + 'br2)"/><rect x="130" y="60" width="10" height="38" fill="url(#' + i + 'br2)"/><rect x="18" y="91" width="150" height="7" fill="url(#' + i + 'br2)"/>'
-    + '<path d="M18 80V72Q18 62 28 60H38V66H28Q24 66 24 70V80ZM168 80V72Q168 62 158 60H148V66H158Q162 66 162 70V80Z" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width=".8"/>'
-    + '<path d="M90 74H110V98H90Z" fill="url(#' + i + 'br2)" stroke="#6b4508" stroke-width="1"/><circle cx="100" cy="85" r="3" fill="#3b2410"/>'
-    + '<path d="M24 70Q26 64 34 63H96" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>';
-  const lidIn = '<path d="M18 98V72Q18 62 30 60H156Q168 62 168 72V98Z" fill="#6a1240"/><path d="M28 92V74Q28 68 36 68H150Q158 68 158 74V92" fill="none" stroke="#ff7ab8" stroke-width="1.4" stroke-dasharray="3 2"/>';
-  return { vb: [2, 14, 196, 196], back, lid, lidIn, top: '', hinge: 'x', origin: [100, 52], open: 'rotateX(-112deg)' };
+/* ---- level 4: the legendary trunk, violet and gold (its round lid lifts) ---- */
+function bagTrunk() {
+  const band = (x, y, h) => bagR(x, y, 18, h, 0, '#ffc21a');
+  const back = bagStar(24, 36, 14, '#ffd65a') + bagStar(180, 30, 11, '#fff') + bagStar(188, 64, 8, '#ffd65a')
+    + bagP('M14 90H186V168a18 18 0 0 1-18 18H32a18 18 0 0 1-18-18Z', '#3d1a94') + bagR(22, 62, 156, 60, 14, '#2b0f70') + bagLight(100, 88, 74, 28, [[58, 88, 17], [92, 80, 19], [128, 84, 18], [150, 92, 14]])
+    + bagP('M14 100H186V158a18 18 0 0 1-18 18H32a18 18 0 0 1-18-18Z', '#6f3fe0') + band(40, 100, 76) + band(142, 100, 76) + bagR(40, 176, 18, 10, 0, '#d98e00') + bagR(142, 176, 18, 10, 0, '#d98e00')
+    + bagStar(80, 150, 10, '#a27bff') + bagStar(120, 150, 10, '#a27bff');
+  const dome = 'M14 104V84C14 52 40 38 70 38H130C160 38 186 52 186 84V104Z';
+  const lid = bagP(dome, '#8653f5') + bagP('M40 98V47Q48 42 58 40V98ZM142 98V40Q152 42 160 47V98Z', '#ffd65a') + bagL('M27 82Q29 66 36 60M70 51H104', '#b997ff', 7)
+    + bagR(14, 98, 172, 12, 0, '#d98e00') + bagR(14, 96, 172, 10, 0, '#ffc21a')
+    + bagR(78, 84, 44, 50, 12, '#d98e00') + bagR(78, 84, 44, 43, 12, '#ffd65a') + '<circle cx="100" cy="105" r="12" fill="#c91f63"/><circle cx="100" cy="103" r="12" fill="#ff4d8d"/><circle cx="96" cy="99" r="4" fill="#ffc0d8"/>';
+  const lidIn = bagP(dome, '#4c22ae') + bagP('M28 104V86C28 62 46 52 72 52H128C154 52 172 62 172 86V104Z', '#ff7fb0');
+  return { vb: [4, 14, 192, 192], back, lid, lidIn, top: '', hinge: 'x', origin: [100, 46], fold: 24, open: 'translateY(31%) rotateX(-126deg)' };
 }
 
 /* one flat picture: closed, or open (lid drawn folded back in 2D) for the small icons */
 function bagSvg(w, rar, opened, cls) {
-  const i = 'bg' + (++bagN), p = bagParts(rar, i), vb = p.vb;
+  const p = bagParts(rar), vb = p.vb;
   let lid = '<g>' + p.lid + '</g>';
   if (opened) {
     const [ox, oy] = p.origin;
-    lid = p.hinge === 'y' ? '<g transform="translate(' + ox + ',0) scale(.22,1) translate(' + (-ox) + ',0)" opacity=".9">' + p.lidIn.replace(/<defs>.*?<\/defs>/, '') + '</g>'
-      : '<g transform="translate(0,' + oy + ') scale(1,-.42) translate(0,' + (-oy) + ')">' + p.lidIn + '</g>';
+    lid = p.hinge === 'y' ? '<g transform="translate(' + ox + ',0) scale(.22,1) translate(' + (-ox) + ',0)" opacity=".9">' + p.lidIn + '</g>'
+      : '<g transform="translate(0,' + (oy + p.fold) + ') scale(1,-.42) translate(0,' + (-oy) + ')">' + p.lidIn + '</g>';
   }
   return '<svg class="bagIc ' + (cls || '') + '" role="img" aria-label="' + BAGNAME[rar] + (opened ? ', ouvert' : '') + '" width="' + w + '" height="' + w + '" viewBox="' + vb.join(' ') + '">'
-    + p.back.replace('class="bagLight"', opened ? 'class="bagLight on"' : 'class="bagLight"') + lid + p.top + '</svg>';
+    + (opened ? lid : '') + p.back.replace('class="bagLight"', opened ? 'class="bagLight on"' : 'class="bagLight"') + (opened ? '' : lid) + p.top + '</svg>';
 }
 
 /* the stage of the opening: the layers, ready to be animated by CSS (#chest .bagSt.go, .open) */
 function bagStage(rar) {
-  const i = 'bs' + (++bagN), p = bagParts(rar, i), vb = p.vb.join(' '), [ox, oy] = p.origin;
+  const p = bagParts(rar), vb = p.vb.join(' '), [ox, oy] = p.origin;
   const sv = (c, inner, extra) => '<svg class="' + c + '" viewBox="' + vb + '" aria-hidden="true"' + (extra || '') + '>' + inner + '</svg>';
   const org = ((ox - p.vb[0]) / p.vb[2] * 100).toFixed(1) + '% ' + ((oy - p.vb[1]) / p.vb[3] * 100).toFixed(1) + '%';
   return '<div class="bagSt bt-' + rar + '" role="img" aria-label="' + BAGNAME[rar] + '" style="--org:' + org + ';--open:' + p.open + '">'
@@ -2391,7 +2309,7 @@ const ICF={coin:'<circle cx="12" cy="12" r="10" fill="#ffcc00" stroke="#b27f00" 
 const ico=(n,sz=22,col='currentColor',sw=2.2)=>ICF[n]?'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" style="flex:none;display:block">'+ICF[n]+'</svg>':'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block">'+icoIn(n)+'</svg>';
 const CHC={bois:['#b8763a','#7c4a1c','#5e3611','#c9ccd6','#8f94a3','#e9ecf2'],argent:['#7486ad','#4b5a80','#36426a','#eef2fa','#aab4cc','#ffffff'],or:['#7a4df5','#4b26c2','#3a1c99','#ffd43b','#d9a400','#fff1b8'],legendaire:['#ff5fa2','#c2246a','#951650','#ffd43b','#d9a400','#fff1b8']};
 let svgN=0;
-function chestSvg(w,rar,opened,cls){return window.OUKICONS?'<img class="bagIc '+(cls||'')+'" src="bags/'+rar+(opened?'-o':'')+'.webp" width="'+w+'" height="'+w+'" alt="'+BAGNAME[rar]+(opened?', ouvert':'')+'" decoding="async">':bagSvg(w,rar,opened,cls)}   // the app has pictures made from the 3D bags
+function chestSvg(w,rar,opened,cls){return bagSvg(w,rar,opened,cls)}
 const HATS={casquette:'Casquette',beret:'Béret',bob:'Bob',casque:'Casque',bonnet:'Bonnet',couronne:'Couronne',hautforme:'Haut-de-forme',canotier:'Canotier',explorateur:'Explorateur'};
 function avatarSvg(sz,a,label){a=a||{};const cl=(v,d)=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v:d,i=++svgN,hat=HATS[a.hat]?a.hat:'casquette',hc=cl(a.hc,'#ff4d97'),dk='rgba(0,0,0,.25)',p=[];
  p.push('<path d="M14 124C16 94 36 82 60 82s44 12 46 42z" fill="#2b3a67"/>');
@@ -2555,7 +2473,6 @@ PZ.end=()=>{const s=sess,x=s.px,st=s.st,full=st.n>=(s.cap0||10),perfect=full&&x.
  dirty();flush();$('#hud').hidden=true;app.dataset.cap='';
  const miss=[...new Set(st.miss)],sec=Math.round((now()-st.t0)/1000),tags=[];if(x.bm>1)tags.push('booster ×'+fx(x.bm));else if(ev.eve)tags.push('manche du soir · ×1,5');else if(x.cm)tags.push('série de 5 · ×1,5');if(perfect)tags.push('manche parfaite +10');
  const lines=[];if(s.kind==='test')lines.push('Tu en connaissais déjà '+(st.known||0)+' sur '+st.n+'.');
- {const b=G1.st.brk,T=T0();if(full&&b&&b.J===T.J-1&&G1.st.cu!==T.mon&&G1.day.man<2)lines.unshift('Encore 1 manche pour rattraper ta série de '+b.n+' jours.')}   // said where the player chooses to go on or to stop
  if(!full)lines.push('Partie trop courte pour les missions.');
  if(s.kind==='day'&&full&&PZ.focus())lines.unshift('Prochaine manche : on consolide.');
  if(s.kind==='exam'&&s.rec&&full){const rk='r_'+s.mode,best=P.best[rk]|0;if(pct>best){P.best[rk]=pct;rem.dirtyM=true;dirty()}lines.unshift(pct>best?(best?'Nouveau record ! Avant : '+best+' %':'Premier record !'):'Ton record : '+best+' %')}
@@ -2563,15 +2480,16 @@ PZ.end=()=>{const s=sess,x=s.px,st=s.st,full=st.n>=(s.cap0||10),perfect=full&&x.
   acts:'<button class="cta sm" value="more"><b>Prochaine manche</b><span id="ctaS">'+(out.loots.length?'':PZ.ctaSub())+'</span></button><button class="ghost" value="home">Arrêter pour l’instant</button>'})})};
 PZ.isle=(s,done)=>done();   // jeu.js: the communes that changed colour take it on the map first
 PZ.ctaSub=()=>PR.mult(G1,now())>1?'XP '+boostTxt():'';
-const noteH=n=>n.t==='serie'?[ico('flame',20,'#ff7a3d'),n.n>1?'Série : '+n.n+' jours de suite':'Série : 1 jour']:n.t==='rattrape'?[ico('flame',20,'#ff7a3d'),'Série rattrapée : '+n.n+' jours']:n.t==='palier'?[ico('trophy',20,'#ffcc00'),'Palier de '+n.n+' jours atteint']:n.t==='badge'?[ico('crown',20,'#ff9d00'),'Badge '+deMois(n.mon)+' gagné']:null;
+const noteH=n=>n.t==='serie'?[ico('flame',20,'#ff7a3d'),n.n>1?'Série : '+n.n+' jours de suite':'Série : 1 jour']:n.t==='palier'?[ico('trophy',20,'#ffcc00'),'Palier de '+n.n+' jours atteint']:n.t==='badge'?[ico('crown',20,'#ff9d00'),'Badge '+deMois(n.mon)+' gagné']:null;
 PZ.showEnd=o=>{const D=$('#endD'),out=o.out,d=G1.day,lv=PR.level(G1.xp);
- const rows=out.before.map((b,k)=>{if(b.o)return'';const c=d.ch[k],won=!!c.o;return'<div class="erow'+(won?' won':'')+'">'+chestSvg(34,c.r,false,won?'shake':'')+'<div><div class="el"><span>'+esc(PR.label(b))+'</span><b>'+(won?b.g:Math.min(c.p,b.g))+' / '+b.g+'</b></div><div class="pbar grow'+(won?' mt':'')+'"><i style="width:'+((won?1:c.p/b.g)*100).toFixed(1)+'%;--from:'+(b.p/b.g*100).toFixed(1)+'%"></i></div></div></div>'}).join('');
- const tiles=[[ico('bolt',30,'#ffb000'),'<b class="xpn">+ '+fmtN(out.xp)+'</b>','XP']],ser=out.notes.find(n=>n.t==='serie'),more=out.notes.filter(n=>n!==ser).map(noteH).filter(Boolean);
- if(o.grad)tiles.push([ico('check',30,'#3f9d2f',3.4),'<b>'+o.grad+'</b>',o.grad>1?'apprises':'apprise']);if(ser)tiles.push([fireSvg(28),'<b>'+ser.n+'</b>',ser.n>1?'jours':'jour']);if(out.lv1>out.lv0)tiles.push([ico('star',30,'#ffb000',2.6),'<b>'+out.lv1+'</b>','Niveau',1]);
+ const rows=out.before.map((b,k)=>{if(b.o)return'';const c=d.ch[k],won=!!c.o;return'<div class="erow'+(won?' won':'')+'">'+chestSvg(48,c.r,false,won?'shake':'')+'<div><div class="el"><span>'+esc(PR.label(b))+'</span>'+(won?okH:'')+'</div>'+gaugeH(won?b.g:c.p,b.g,' grow',';--from:'+(b.p/b.g*100).toFixed(1)+'%')+'</div></div>'}).join('');
+ const tiles=[[ico('bolt',30,'#ffb000'),'<b class="xpn">+ '+fmtN(out.xp)+'</b>','XP']],ser=out.notes.find(n=>n.t==='serie'),cu=out.notes.find(n=>n.t==='rattrape'),lost=PZ.brk(),save=cu?PZ.saveH(cu.n,2):lost&&d.man===1&&out.notes.includes(ser)?PZ.saveH(lost.n,1):'',more=out.notes.filter(n=>n!==ser&&n!==cu).map(noteH).filter(Boolean);
+ if(o.grad)tiles.push([ico('check',30,'#3f9d2f',3.4),'<b>'+o.grad+'</b>',o.grad>1?'apprises':'apprise']);if(ser&&!save)tiles.push([fireSvg(28),'<b>'+ser.n+'</b>',ser.n>1?'jours':'jour']);if(out.lv1>out.lv0)tiles.push([ico('star',30,'#ffb000',2.6),'<b>'+out.lv1+'</b>','Niveau',1]);
  const tags=(o.tags||[]).slice(0,2),ms=o.miss||[];
  $('#endT').textContent=o.title;
  $('#endTxt').innerHTML='<div class="etop"><div class="escore">'+o.big+'</div>'+(o.sq&&o.sq.length?'<div class="ebar" role="img" aria-label="Du premier coup : '+Math.round(o.sq.filter(f=>f===2).length/o.sq.length*100)+' %">'+[2,1,0].map(v=>{const k=o.sq.filter(f=>f===v).length;return k?'<i class="'+['ko','mid','ok'][v]+'" style="flex:'+k+'"></i>':''}).join('')+'</div>':'')+(o.sub?'<p class="esub">'+o.sub+'</p>':'')+'</div>'
   +'<div class="tls etl">'+tiles.slice(0,4).map(t=>'<div'+(t[3]?' class="up"':'')+'>'+t[0]+t[1]+'<span>'+t[2]+'</span></div>').join('')+'</div>'
+  +save
   +(more.length?'<div class="enotes">'+more.slice(0,2).map(n=>'<p>'+n[0]+'<span>'+esc(n[1])+'</span></p>').join('')+'</div>':'')
   +(rows?'<div class="pcard ems"><h3>Missions du jour</h3>'+rows+'</div>':'')
   +(o.lines||[]).slice(0,1).map(l=>'<p class="eline">'+l+'</p>').join('')
@@ -2600,25 +2518,22 @@ PZ.bmFx=el=>{const m0=+el.dataset.m0,m1=+el.dataset.m1,s0=+el.dataset.s0,s1=+el.
  const t0=performance.now()+750,D=1000;el.classList.add('go');let sw=false;
  const step=t=>{if(!el.isConnected)return;const k=clamp((t-t0)/D,0,1),e=1-Math.pow(1-k,3);tm.textContent=mmss(s0+(s1-s0)*e);
   if(k>=.45&&!sw){sw=true;mu.textContent='×'+fx(m1);if(m1!==m0||!s0)mu.classList.add('flip')}if(k<1)requestAnimationFrame(step);else{tm.textContent=mmss(s1);el.classList.add('done')}};requestAnimationFrame(step)};
-PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0,s3=null;const fast=!P.set.ani||reduce,end3=()=>{if(s3){try{s3.dispose()}catch(e){}s3=null}};
+PZ.chests=(loots,done)=>{const el=$('#chest');let k=0,tm=0;const fast=!P.set.ani||reduce;
  if(location.hash==='#nochest'){loots.forEach(L=>PR.useBag(G1,T0(),L));saveG();$('#endAct').hidden=false;PZ.hdr();if(done)done();return}   // for the older automatic tests, which know nothing of chests
- const fin=()=>{clearTimeout(tm);end3();el.hidden=true;el.innerHTML='';const A=$('#endAct'),bg=$('#bagGo');A.classList.remove('bags');if(bg)bg.remove();A.hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
- const show=()=>{clearTimeout(tm);end3();const L=loots[k],cr=L.up?'or':L.r,eyebrow=(LW[L.w]||'Bagage gagné')+(L.w==='palier'&&L.n?' · '+L.n+' jours':L.w==='ligue'&&L.n?' · '+L.n+(L.n===1?'re':'e')+' place':'')+(loots.length>1?' · '+(k+1)+' sur '+loots.length:'');el.hidden=false;
+ const fin=()=>{clearTimeout(tm);el.hidden=true;el.innerHTML='';const A=$('#endAct'),bg=$('#bagGo');A.classList.remove('bags');if(bg)bg.remove();A.hidden=false;PZ.hdr();const c=$('#ctaS');if(c)c.textContent=PZ.ctaSub();PZ.fit();if(done)done()};
+ const show=()=>{clearTimeout(tm);const L=loots[k],cr=L.up?'or':L.r,eyebrow=(LW[L.w]||'Bagage gagné')+(L.w==='palier'&&L.n?' · '+L.n+' jours':L.w==='ligue'&&L.n?' · '+L.n+(L.n===1?'re':'e')+' place':'')+(loots.length>1?' · '+(k+1)+' sur '+loots.length:'');el.hidden=false;
   if(!$('#endD').open)return fin();
-  el.innerHTML='<div class="bagSky"><i></i></div><p class="eyebrow">'+eyebrow+'</p><h2 id="bagH">'+BAGNAME[cr]+'</h2><div class="bagW">'+(window.OUK3D?'<div class="bag3W"></div>':bagStage(cr))+'</div><div class="bagOut wait">'+(L.up?'<p class="cnote up">Ta valise de luxe s’est changée en malle légendaire.</p>':'')+lootH(L)+'</div><button type="button" class="cta sm" id="chGo"><b>Ouvrir</b></button>';
-  /* the bag in real 3D when the app has it (bags3d.js), else the drawn one */
-  if(window.OUK3D){try{s3=window.OUK3D.create(el.querySelector('.bag3W'),cr,{fast})}catch(e){s3=null;el.querySelector('.bagW').innerHTML=bagStage(cr)}}
+  el.innerHTML='<div class="bagSky"><i></i></div><p class="eyebrow">'+eyebrow+'</p><h2 id="bagH">'+BAGNAME[cr]+'</h2><div class="bagW">'+bagStage(cr)+'</div><div class="bagOut wait">'+(L.up?'<p class="cnote up">Ta valise de luxe s’est changée en malle légendaire.</p>':'')+lootH(L)+'</div><button type="button" class="cta sm" id="chGo"><b>Ouvrir</b></button>';
   const go=$('#chGo'),sky=el.querySelector('.bagSky');bw=el.querySelector('.bagW');
-  const aim=()=>{const st=el.querySelector('.bagSt,.bag3W');if(!st)return;const r=st.getBoundingClientRect(),E=el.getBoundingClientRect();sky.style.setProperty('--bx',(r.left+r.width/2-E.left)+'px');sky.style.setProperty('--by',(r.top+r.height*.46-E.top+el.scrollTop)+'px')};
+  const aim=()=>{const st=el.querySelector('.bagSt');if(!st)return;const r=st.getBoundingClientRect(),E=el.getBoundingClientRect();sky.style.setProperty('--bx',(r.left+r.width/2-E.left)+'px');sky.style.setProperty('--by',(r.top+r.height*.46-E.top+el.scrollTop)+'px')};
   /* it falls and waits, closed. The tap (on the bag or the button) opens it: a rattle, the flash, the gains come out; they stay until the button is pressed */
   let shut=true;const next=()=>{k++;if(k<loots.length)show();else fin()},
   tap=()=>{if(!shut)return;shut=false;clearTimeout(tm);
    if(PR.useBag(G1,T0(),L)){saveG();const g=el.querySelector('.bagOut'),n=g.querySelector('.cnote');g.innerHTML=(n?n.outerHTML:'')+lootH(L)}   // the booster starts now, not at the end of the manche
-   go.hidden=true;bw.classList.remove('shut');vib(20);if(s3)s3.open();if(fast||!s3)pop();else tm=setTimeout(pop,480)};
+   go.hidden=true;bw.classList.remove('shut');vib(20);pop()};
   const pop=()=>{let st=el.querySelector('.bagSt');
-   if(s3){if(L.up)s3.swap(L.r)}
-   else{if(!st)return;if(L.up){el.querySelector('.bagW').innerHTML=bagStage(L.r);st=el.querySelector('.bagSt');if(fast)st.classList.add('still');void st.offsetWidth}
-   st.classList.add('open');if(fast)st.classList.add('still')}sky.classList.remove('pre');sky.classList.add('on');$('#bagH').textContent=BAGNAME[L.r]+' !';const o=el.querySelector('.bagOut');o.classList.remove('wait');o.classList.add('in');
+   if(!st)return;if(L.up){el.querySelector('.bagW').innerHTML=bagStage(L.r);st=el.querySelector('.bagSt');if(fast)st.classList.add('still');void st.offsetWidth}
+   st.classList.add('open');if(fast)st.classList.add('still');sky.classList.remove('pre');sky.classList.add('on');$('#bagH').textContent=BAGNAME[L.r]+' !';const o=el.querySelector('.bagOut');o.classList.remove('wait');o.classList.add('in');
    snd('chest');vib([30,50,30,50,80]);go.onclick=next;go.innerHTML='<b>'+(k<loots.length-1?'Bagage suivant':'Continuer')+'</b>';const bm=el.querySelector('.bm');PZ.fitBox(el,3);aim();if(bm)PZ.bmFx(bm);
    if(fast){go.hidden=false;if(!coarse)go.focus({preventScroll:true})}else tm=setTimeout(()=>{go.hidden=false;if(!coarse)go.focus({preventScroll:true})},bm?1900:1400)};
   PZ.fitBox(el,3);aim();
@@ -2635,25 +2550,29 @@ PZ.leave=()=>{if(ficheN&&G1.day&&G1.day.ch.some(c=>c.id==='fiche'&&!c.o)){const 
 PZ.hdr=()=>{const e=$('#pfBtn');if(!e)return;document.documentElement.dataset.ani=P.set.ani?1:0;e.innerHTML=avatarSvg(36,G1.av);{const w=G1.d[T0().J];$('#chS').innerHTML=ico('flame',19,'#ff7a3d',2.3)+'<b>'+G1.st.n+'</b>';$('#chS').classList.toggle('off',!(w&&w[0]>0))}if(!$('#hdr h1 .lg'))$('#hdr h1').innerHTML=OUKLOGO;$('#chS').setAttribute('aria-label','Ma série : '+pl(G1.st.n,'jour')+', '+G1.gels+' gel'+(G1.gels>1?'s':'')+' sur 2');
  $('#chC').innerHTML=ico('coin',19,'#ffcc00',2.3)+'<b>'+fmtN(G1.coins)+'</b>';$('#chC').setAttribute('aria-label','Mes pièces : '+G1.coins+', pour la tenue de mon avatar')};
 const GO={mode:1,fiche:1,zone:1,rec60:1};
+/* a gauge, the same everywhere (missions, Sunday bag, badge, end of a manche): the count inside, green once full */
+const gaugeH=(p,g,cls,st)=>'<div class="gg"><div class="pbar'+(p>=g?' mt':'')+(cls||'')+'"><i style="width:'+clamp(p/g*100,0,100).toFixed(1)+'%'+(st||'')+'"></i></div><b>'+fmtN(Math.min(p,g))+' / '+fmtN(g)+'</b></div>';
+const okH='<span class="okb" role="img" aria-label="Terminé">'+ico('check',15,'#fff',3.4)+'</span>';
 const misH=(c,k,ctx,T)=>{const done=!!c.o,can=!done&&PR.canReroll(G1,T,ctx,k),lab=esc(PR.label(c));
- return'<div class="mis'+(done?' done':'')+'">'+chestSvg(40,c.r,done)+'<div class="mx">'+(c.id==='mode'&&!done?'<span class="fam new">Nouveau mode</span>':'')
-  +(!done&&GO[c.id]?'<button type="button" class="ml lk" data-go="'+(c.id==='mode'?c.a:c.id)+'">'+lab+'\u00a0›</button>':'<span class="ml">'+lab+'</span>')
-  +'<div class="mb">'+barH(done?100:c.p/c.g*100,done?'mt':'')+'<span>'+fmtN(Math.min(c.p,c.g))+' / '+fmtN(c.g)+'</span></div></div>'
-  +(done?'<span class="okb" role="img" aria-label="Bagage ouvert">'+ico('check',16,'#fff',3)+'</span>':can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',18)+'<small>'+ico('coin',13)+'20</small></button>':'<span class="rr"></span>')+'</div>'};
+ return'<div class="mis'+(done?' done':'')+'">'+chestSvg(60,c.r,done)+'<div class="mx"><div class="mt1">'+(!done&&GO[c.id]?'<button type="button" class="ml lk" data-go="'+(c.id==='mode'?c.a:c.id)+'">'+lab+ico('next',15,'currentColor',3)+'</button>':'<span class="ml">'+lab+'</span>')
+  +(done?okH:can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',17)+'</button>':'')+'</div>'+gaugeH(done?c.g:c.p,c.g)+'</div></div>'};
 /* whatever the phone, a screen must fit: it is measured once drawn and, if it is too tall, the least useful details go, step by step */
 PZ.fitBox=(el,max)=>{if(!el)return 0;let k=0;for(;k<=max;k++){el.dataset.fit=k;if(el.scrollHeight<=el.clientHeight+1)break}if(k>max)el.dataset.fit=max;return+el.dataset.fit};
 PZ.fit=()=>{if(location.hash==='#nochest')return;if(app.dataset.view==='home'&&homeEl.dataset.pg==='play')PZ.fitBox($('#home .hp[data-pg="play"]'),4);if($('#endD').open){PZ.fitBox($('#endD'),4);if(!$('#chest').hidden)PZ.fitBox($('#chest'),3)}if(!$('#scr').hidden&&$('#scr .scb')&&!$('#scr .lgl')&&!$('#scr .wd-g'))PZ.fitBox($('#scr .scb'),3)};
 addEventListener('resize',()=>{clearTimeout(PZ.fitT);PZ.fitT=setTimeout(PZ.fit,120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>PZ.fit()).catch(()=>{});
+/* the streak lost yesterday, to win back with two manches today: one flame, out until the streak is saved, and two short lines */
+PZ.brk=()=>{const b=G1.st.brk,T=T0();return b&&b.J===T.J-1&&G1.st.cu!==T.mon&&G1.day?b:null};
+PZ.saveH=(n,k)=>'<div class="svS k'+k+'">'+ico('flame',38)+'<span><b>'+(k>1?'Série sauvée':'Sauve ta série de '+n+' jours')+'</b><small>'+(k>1?n+' jours de suite':k?'Encore 1 manche':'2 manches aujourd’hui')+'</small></span></div>';
 /* the first page of the home: everything fits on a phone screen, nothing scrolls. One line of news at most, the most useful first. */
 PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),mp=mkManche({dry:1}),ctx=PZ.ctx(),mo=S.mo[T.mon];
  const bits=[];if(mp.rev)bits.push(pl(mp.rev,'révision'));if(mp.nw)bits.push(mp.rev?pl(mp.nw,'nouvelle','nouvelles'):pl(mp.nw,'nouvelle commune','nouvelles communes'));if(mp.focus&&!mp.nw)bits.push('on consolide');if(!bits.length)bits.push(mp.carry?'la suite de tes communes':'entraînement');
  const N=(ic,col,t,id)=>id?'<button type="button" class="pnote hi" id="'+id+'">'+ico(ic,18,col)+'<span>'+t+'</span>'+ico('next',16)+'</button>':'<p class="pnote">'+ico(ic,18,col)+'<span>'+t+'</span></p>';
  const b=S.st.brk,nts=S.notes||[],gel=nts.find(n=>n.t==='gel'),brk=nts.find(n=>n.t==='brk');let nt='';
  const fresh=!d.man;   // once a manche is finished today, what happened to the streak before is over
- if(b&&b.J===T.J-1&&S.st.cu!==T.mon)nt=N('flame','#ff7a3d',d.man>=1?'Encore '+pl(Math.max(1,2-d.man),'manche')+' aujourd’hui pour rattraper ta série de '+b.n+' jours.':'Ta série de '+b.n+' jours s’est arrêtée hier. Joue 2 manches aujourd’hui pour la rattraper.');
+ if(PZ.brk())nt=PZ.saveH(b.n,Math.min(1,d.man));
  else if(gel&&fresh)nt=N('snow','#a9d4f5','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
  else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffcc00','Tu as vu toutes les communes de ta zone. Agrandis-la : Profil › Ma zone.');
- else if(brk&&fresh)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours s’est arrêtée. Une nouvelle commence avec ta prochaine manche.');
+ else if(brk&&fresh)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours est finie. On repart !');
  else if(PZ.gelTip())nt=N('snow','#a9d4f5','Protège ta série de '+S.st.n+' jours avec un gel.','nGel');
  /* one line of news, the button. No count of communes (it is in the profile), nothing about a booster that waits: it shows itself when the manche starts (PZ.boostGo) */
  return'<i id="hStat" hidden></i>'+boostChip()+(PZ.extNote?PZ.extNote():'')+nt
@@ -2662,15 +2581,14 @@ PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.le
 PZ.gelTip=()=>{const T=T0(),S=G1;if(!(S.day&&S.day.man&&S.st.n>=3&&S.gels<1&&S.coins>=100))return false;let j=0;try{j=+localStorage.getItem('oukGel')||0}catch(e){}
  if(j&&j!==T.J&&T.J-j<7)return false;if(j!==T.J)try{localStorage.setItem('oukGel',T.J)}catch(e){}return true};
 PZ.zname=()=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null;return z&&z.list?'Ma liste':z&&z.name?'Autour '+de(z.name):'Autour de Brive-la-Gaillarde'};
-/* the bags tab: the bags that wait, the missions of the day, the badge of the month and the bag of the week */
+/* the bags tab: the missions of the day, then what comes later (the morning or evening bag once won, the bag of the week, the badge of the month): one line each */
 PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.mend();PZ.tab='bags';LG.open='';const T=T0(),ctx=PZ.ctx(),S=G1,d=S.day,mo=S.mo[T.mon],n=S.pend.length;
- const later=[];if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)later.push('Bagage du matin gagné : reviens après 18 h pour l’ouvrir.');if(S.no&&S.no.J===T.J&&!S.no.o)later.push('Bagage du soir gagné : reviens demain entre 4 h et midi pour l’ouvrir.');
- PZ.scr('<div class="scr-h"><h2>Bagages</h2><span class="chip" role="img" aria-label="Pièces : '+S.coins+'">'+ico('coin',19)+'<b>'+fmtN(S.coins)+'</b></span></div><div class="scb bgs">'
+ const row=(pic,l,x)=>'<div class="mis">'+pic+'<div class="mx"><div class="mt1"><span class="ml">'+l+'</span></div>'+(x||'')+'</div>',bar=(p,g)=>gaugeH(p,g),when=t=>'<span class="wh">'+ico('clock',17,'currentColor',2.8)+t+'</span>';
+ let soon='';if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)soon+=row(chestSvg(60,'bois'),'Bagage du matin',when('Ce soir'))+'</div>';if(S.no&&S.no.J===T.J&&!S.no.o)soon+=row(chestSvg(60,'bois'),'Bagage du soir',when('Demain matin'))+'</div>';
+ PZ.scr('<div class="scr-h"><h2>Bagages</h2>'+PZ.coinH()+'</div><div class="scb bgs">'
   +(n?'<button type="button" class="cta sm" id="pend"><b>'+(n>1?'Ouvrir mes '+n+' bagages':'Ouvrir mon bagage')+'</b></button>':'')
-  +later.map(t=>'<p class="pnote">'+ico('clock',18)+'<span>'+t+'</span></p>').join('')
   +'<section><h3>Aujourd’hui</h3>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</section>'
-  +'<section><h3>À plus long terme</h3><div class="mis">'+chestSvg(40,'argent')+'<div class="mx"><span class="ml">Bagage du dimanche</span><div class="mb">'+barH(S.wk.ch/12*100)+'<span>'+S.wk.ch+' / 12</span></div></div></div>'
-  +'<div class="mis" id="moC">'+badgeSvg(40,mo.ok)+'<div class="mx"><span class="ml">Badge '+deMois(T.mon)+'</span><div class="mb">'+barH(mo.n/mo.g*100)+'<span>'+mo.n+' / '+mo.g+'</span></div></div></div></section></div>')};
+  +'<section>'+soon+row(chestSvg(60,'argent'),'Bagage du dimanche',bar(S.wk.ch,12))+'</div>'+row(badgeSvg(60,mo.ok),'Badge '+deMois(T.mon),bar(mo.n,mo.g))+'</div></section></div>')};
 PZ.hst=k=>{const z=PZ.zc();return(z.on?z.learned:k.learned)+' / '+fmtN(z.n)};
 /* the pages of the home panel (play, modes, paths): one at a time, so that nothing needs scrolling */
 PZ.modesFoot=()=>'<button type="button" class="ghost" data-pgo="path">'+ico('map',20)+'Parcours et paquets'+ico('next',16)+'</button>';
@@ -2712,7 +2630,7 @@ PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T
   if(S.bn)bo.push('<p class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>XP ×3 pendant '+S.bn.min+' min, dès ta première manche de '+(S.bn.J<T.J?'aujourd’hui':'demain')+'</span></p>');
   S.res.slice(0,1).forEach((r,x)=>bo.push('<div class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>En réserve : XP ×'+fx(r.mul)+' pendant '+r.min+' min'+(S.res.length>1?' (et '+(S.res.length-1)+' autre'+(S.res.length>2?'s':'')+')':'')+'</span><button type="button" data-res="'+x+'">Lancer</button></div>'));
   const pd=!!(S.d[T.J]&&S.d[T.J][0]>0),wk=[...'LMMJVSD'].map((l,x)=>{const d=T.wk+x,on=S.d[d]&&S.d[d][0]>0,fz=!on&&S.fz[d];return'<div class="'+(on?'on':fz?'fz':d>T.J?'ft':'')+(d===T.J?' td':'')+'"><span>'+l+'</span><i>'+(on?ico('check',22,'#fff',3.8):fz?ico('snow',22,'#fff',2.6):'')+'</i></div>'}).join('');
-  body='<div class="srH" role="img" aria-label="Série : '+pl(S.st.n,'jour')+', record '+S.st.best+'">'+fireSvg(150,!S.st.n||!pd)+'<b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours':'jour')+'</span>'+(S.st.best>S.st.n?'<em>'+ico('trophy',17)+'Record '+S.st.best+'</em>':'')+'</div>'
+  body='<div class="srH" role="img" aria-label="Série : '+pl(S.st.n,'jour')+', record '+S.st.best+'">'+fireSvg(84,!S.st.n||!pd)+'<p><span><b>'+S.st.n+'</b> '+(S.st.n>1?'jours':'jour')+'</span>'+(S.st.best>S.st.n?'<small>Record '+S.st.best+'</small>':'')+'</p></div>'
    +'<div class="pcard wkd" role="img" aria-label="Cette semaine">'+wk+'</div>'
    +'<div class="pcard shp"><span class="ics" role="img" aria-label="Gels : '+S.gels+' sur 2">'+iceSvg(58,S.gels>0)+iceSvg(58,S.gels>1)+'</span><div><b>Gels</b><span class="psub">Sauvent ta série</span></div>'+(S.gels>=2?'<span class="okb big" role="img" aria-label="Réserve pleine">'+ico('check',22,'#fff',3.4)+'</span>':'<button type="button" class="buy" id="buyGel" aria-label="Acheter un gel, 100 pièces">'+priceH(100)+'</button>')+'</div>'
    +'<div class="pcard shp">'+chestSvg(66,'argent')+'<div class="gw"><b>Bagage du dimanche</b><div class="mb">'+barH(S.wk.ch/12*100)+'<span>'+Math.min(12,S.wk.ch)+' / 12</span></div></div></div>'
@@ -3065,7 +2983,7 @@ async function KLgame(){try{let j=null;
   if(!j){const r=await c.match('zone.json');if(r)j=await r.json()}}
  if(!j||!j.G){const r=await fetch('fr/demo1.json');if(!r.ok)return null;j=await r.json();j.demo=1;
   if(!localStorage.getItem('kcDemo1')){KLsessK();try{if(G1&&G1.zone){G1.zone=null;saveG()}}catch(e){}localStorage.setItem('kcDemo1','1')}}
- if(!j||!j.G||!Array.isArray(j.shapes)||!j.G.live)return null;j.G.shapes=j.shapes;j.G.demo=!!j.demo;for(const c of j.G.communes)if(c.dn==null&&!c.om)c.dn=KLdepOf(c.c);Object.assign(ASK,{dtap:KLexTap,dnum:KLexNum,ptap:KLexPtap,pref4:KLexPref4});KLhome=j.home||null;if(j.prov&&KLhome)KLhome.on=0;await Promise.all([KLchefs(j.G),KLdeps(j.G),KLvois(j.G)]);return j.G}catch(e){return null}}
+ if(!j||!j.G||!Array.isArray(j.shapes)||!j.G.live)return null;j.G.shapes=j.shapes;j.G.demo=!!j.demo;for(const c of j.G.communes)if(c.dn==null&&!c.om)c.dn=KLdepOf(c.c);Object.assign(ASK,{dept:KLexDept,dtap:KLexTap,dnum:KLexNum,ptap:KLexPtap,pref4:KLexPref4});KLhome=j.home||null;if(j.prov&&KLhome)KLhome.on=0;await Promise.all([KLchefs(j.G),KLdeps(j.G),KLvois(j.G)]);return j.G}catch(e){return null}}
 let KLCH=null;   // the prefectures and sub-prefectures of France (fr/chefs1.json): [insee, name, population, X, Y, status]
 const KLdepOf=c=>c.startsWith('97')?c.slice(0,3):c.slice(0,2);
 /* the départements of all France (france/build_deps.py): their colour and border beyond the zone, their name where the zone has none;
@@ -3364,6 +3282,11 @@ function KLexTap(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t||c.om)return 
  H={tapAt(mx,my){if(over)return;const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d'));
   const h=KLD.find(u=>!u.om&&ctx.isPointInPath(u.p,mx,my,'evenodd'));if(!h){toast('Touche un département.');return}end(h.d===c.dn,h.d===c.dn?null:h.d)}};
  KLq={H,all:1};$('#idk').onclick=()=>end(false,null)}
+/* « Dans quel département ? »: the names below, and the same départements lit on the map, which can be touched too */
+function KLexDept(it,done){exDept(it,done);const c=C[it.i],by=n=>KLD&&KLD.find(t=>t.n===n&&!t.om),bs=[...sheet.querySelectorAll('[data-o]')],T=bs.map(b=>by(b.dataset.o));if(!KLD||c.om||T.length<2||T.some(t=>!t))return;
+ const x0=Math.min(...T.map(t=>t.bx.x)),y0=Math.min(...T.map(t=>t.bx.y)),x1=Math.max(...T.map(t=>t.bx.x+t.bx.w)),y1=Math.max(...T.map(t=>t.bx.y+t.bx.h));go({x:x0,y:y0,w:x1-x0,h:y1-y0},.05);
+ H={tapAt(mx,my){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),k=T.findIndex(t=>ctx.isPointInPath(t.p,mx,my,'evenodd'));if(k<0)return toast('Touche un des départements en vert.');if(bs[k].isConnected)bs[k].click()}};
+ KLq={H,pick:T}}
 function KLexNum(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t)return exDept(it,done);let over=false;
  const near=c.om?shuffle(['971','972','973','974','976'].filter(d=>d!==c.dn)):KLD.filter(u=>u.d!==c.dn&&!u.om).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).map(u=>u.d);
  const opts=[...new Set([c.dn,...shuffle(near.slice(0,5)).slice(0,3)])].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
@@ -3384,10 +3307,15 @@ function KLexPref4(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn),dis=t&&KLprefOpts
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=b.dataset.o===c.n,j=C.findIndex(d=>d.n===b.dataset.o&&d.dn===c.dn);
   KLq={H,sel:c.dn};marks.set(i,'tg');forced.add(i);if(!ok&&j>=0){marks.set(j,'wx');forced.add(j)}paint();labels();
   done({ok,first:ok,wrong:!ok&&j>=0?[j]:[],grade:ok?3:1,right:'c’est '+c.n})})}
-function KLqDraw(k,d){if(!KLqOn()||!KLD)return;c2.lineJoin='round';
- if(KLq.all){c2.strokeStyle='rgba(45,40,90,.75)';c2.lineWidth=1.8/k*d;for(const t of KLD)if(!t.om)c2.stroke(t.p)}
- for(const[code,fill,line]of[[KLq.sel,'rgba(91,61,245,.10)','rgba(91,61,245,.85)'],[KLq.ok,'rgba(30,150,85,.34)','rgba(15,110,60,.95)'],[KLq.ko,'rgba(215,45,45,.30)','rgba(160,20,20,.95)']]){
-  if(!code)continue;const t=KLdepT(code);if(!t)continue;c2.fillStyle=fill;c2.fill(t.p,'evenodd');c2.strokeStyle=line;c2.lineWidth=2.4/k*d;c2.stroke(t.p)}}
+/* départements drawn like the zone on the home: pieces of land with a pale edge and a cliff below; tint: their colours (none: the map shows) */
+function KLisles(T,k,d,tint){const r=rect(),m=300,px=d/k,out=new Path2D();out.rect(V.cx-r.width*V.s/2-m,V.cy-r.height*V.s/2-m,r.width*V.s+2*m,r.height*V.s+2*m);
+ c2.save();for(const t of T){const o=new Path2D(out);o.addPath(t.p);c2.clip(o,'evenodd')}c2.fillStyle='rgba(247,243,228,.62)';c2.fill(out);c2.lineWidth=4*px;
+ for(const[y,col]of[[12,'rgba(70,82,52,.30)'],[8,'#4d8a34'],[4,'#4d8a34']]){c2.save();c2.translate(0,y*px);c2.fillStyle=c2.strokeStyle=col;for(const t of T){c2.fill(t.p);c2.stroke(t.p)}c2.restore()}c2.restore();
+ T.forEach((t,j)=>{if(tint){c2.fillStyle=tint[j%tint.length];c2.fill(t.p,'evenodd')}});c2.strokeStyle='#fffbe0';c2.lineWidth=3.6*px;for(const t of T)c2.stroke(t.p)}
+function KLqDraw(k,d){if(!KLqOn()||!KLD)return;c2.lineJoin='round';const sel=KLq.sel&&KLdepT(KLq.sel);
+ if(KLq.pick)KLisles(KLq.pick,k,d,['#a6db5c','#6fbf45','#c4e47a','#8bcf50']);if(sel)KLisles([sel],k,d);
+ if(KLq.all)for(const[w,col]of[[5,'#6fa04a'],[2.2,'#fffbe0']]){c2.strokeStyle=col;c2.lineWidth=w/k*d;for(const t of KLD)if(!t.om)c2.stroke(t.p)}
+ for(const[code,fill]of[[KLq.ok,'rgba(63,157,47,.62)'],[KLq.ko,'rgba(222,58,42,.62)']]){const t=code&&KLdepT(code);if(!t)continue;c2.fillStyle=fill;c2.fill(t.p,'evenodd');c2.strokeStyle='#fffbe0';c2.lineWidth=4/k*d;c2.stroke(t.p)}}
 /* the order « Par cercles »: the communes nearest home first, by bands of ten minutes of road, the most populous first in each band */
 const KLringOk=()=>!!(KLhome&&Array.isArray(KLhome.t)&&KLhome.t.length===C.length);
 const KLringOn=()=>P&&P.set&&P.set.path==='ring'&&KLringOk();

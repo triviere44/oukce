@@ -8,7 +8,6 @@ if (window.top !== window.self) {
   document.documentElement.innerHTML = '<body style="font:700 18px sans-serif;padding:2em;text-align:center"><a target="_blank" rel="noopener" href="' + location.origin + location.pathname + '">Ouvrir Oukcé</a></body>';
   window.stop(); throw new Error('Oukcé : page affichée dans un autre site');
 }
-window.OUKICONS = 1;   // the game shows the bag pictures made from the 3D models (bags/*.webp)
 (() => {
 'use strict';
 const CF = window.KC_CONF || {}, BASE = String(CF.url || '').replace(/\/+$/, ''), KEY = String(CF.key || '');
@@ -608,9 +607,9 @@ function zpDraw() {
     // the island: what is outside fades into the sea, a white edge, its shadow below
     if (me.rg !== rg) { me.rg = rg; me.at = now; } const f = still ? 1 : Math.min(1, (now - me.at) / 600); if (f < 1) more = true;
     const path = dy => { const p = new Path2D(); for (const r of rg) { let lx = X(r[0][0]), ly = Y(r[0][1]); p.moveTo(lx, ly + dy); for (let k = 1; k < r.length; k++) { const x = X(r[k][0]), y = Y(r[k][1]); if (Math.abs(x - lx) + Math.abs(y - ly) < 2) continue; p.lineTo(x, y + dy); lx = x; ly = y; } p.closePath(); } return p; }, P = path(0);
-    const out = new Path2D(); out.rect(-10, -10, w + 20, H + 20); out.addPath(P); g.globalAlpha = f; g.fillStyle = 'rgba(42,167,201,.74)'; g.fill(out, 'evenodd');
-    g.save(); g.clip(out, 'evenodd'); g.lineJoin = 'round'; g.strokeStyle = '#14637a'; g.lineWidth = 7; const D = path(6); g.stroke(D); g.fillStyle = '#14637a'; g.fill(D, 'evenodd'); g.restore();
-    g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(P); g.globalAlpha = 1;
+    const out = new Path2D(); out.rect(-10, -10, w + 20, H + 20); out.addPath(P); g.globalAlpha = f; g.fillStyle = 'rgba(247,243,228,.72)'; g.fill(out, 'evenodd');
+    g.save(); g.clip(out, 'evenodd'); g.lineJoin = 'round'; g.lineWidth = 4; for (const [y, c] of [[11, 'rgba(70,82,52,.30)'], [7, '#4d8a34'], [3.5, '#4d8a34']]) { const D = path(y); g.strokeStyle = g.fillStyle = c; g.stroke(D); g.fill(D, 'evenodd'); } g.restore();   // the edge of the home's island
+    g.lineJoin = 'round'; g.strokeStyle = '#fffbe0'; g.lineWidth = 2.6; g.stroke(P); g.globalAlpha = 1;
   }
   if (me) {
     // the names of the biggest towns of the zone, then the commune with its pin, which falls into place
@@ -1138,7 +1137,4 @@ window.OUKsp = new Promise(res => {
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 });
-
-/* ---------- the luggage in real 3D (bags3d.js, three.js): loaded after the opening, used by the game's bag opening if WebGL works ---------- */
-(window.OUKsp || Promise.resolve()).then(() => setTimeout(() => { try { const s = document.createElement('script'); s.type = 'module'; s.src = 'bags3d.js'; document.head.appendChild(s); } catch (e) {} }, 1200));
 
