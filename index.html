@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bGjCx03mimtPUTeM16n0e4EtccGubWfaxA0Nmhz1kdI=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-AQ2P5rezMXCQf+uEq3tIGkOLVAXsguJRiqlTTlUsD6I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rvE5+JjO+CEdlibV00W6U7e9WV1ZLOeSAZV8zhxLloo=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-Vj5hCwsfjETjZUcaa9y55SpBP5XQ2ogdZR0pZLRrhfQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='7abb88b3a9'</script>
+<script>window.KC_V='e06a1f8eed'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -3289,8 +3289,20 @@ function KLcolKey(){if(!(app.dataset.view==='home'||window.KLisle)||mapMode!=='m
 function KLcolUp(q){if(!shapes||!C.length){KLcs=null;return''}let s='';for(let i=0;i<C.length;i++)s+=KLst(i);const k=C[0].c+C.length+'|'+s;
  if(!KLcs||KLcs.k!==k){const p=KLCOL.map(()=>new Path2D());for(let i=0;i<C.length;i++)if(shapes[i])p[+s[i]].addPath(new Path2D(shapes[i]));KLcs={k,p};if(!q)drawSoon()}$('#map').classList.add('kcol');return k}
 window.KLcolUp=KLcolUp;
+/* the landmarks of the home (fr/reperes.json, tools/reperes.py): the colours hide the map under them, so the big rivers and the motorways
+   are drawn again on top, thin, on the island only. Never while a question is asked: only KLcolDraw calls this */
+let KLrp=null,KLrpZ='',KLrpP=null;
+function KLrpLoad(){if(KLrp)return;KLrp={};fetch('fr/reperes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{KLrp=j;KLed=null;drawSoon()},()=>{KLrp={};setTimeout(()=>{KLrp=null},15000)})}
+function KLrpPaths(){const L=G.live,z=L.ox+'/'+L.oy+'/'+L.ext;if(KLrpZ===z&&KLrpP&&KLrpP.of===KLrp)return KLrpP;KLrpZ=z;const q=KLrp.q,o=KLrpP={of:KLrp};
+ for(const k of['m','n','f','r','l']){const p=o[k]=new Path2D();for(const e of KLrp[k]){let x=e[0]/q-L.ox,y=e[1]/q-L.oy;p.moveTo(x,y);for(let a=2;a<e.length;a+=2){x+=e[a]/q;y+=e[a+1]/q;p.lineTo(x,y)}if(k==='l')p.closePath()}}return o}
+function KLrpDraw(c,px,u){KLrpLoad();if(!KLrp||!KLrp.m||!KLtr)return;const R=KLrpPaths();// the national roads and the smaller rivers only on a small zone or closer in; nearer still, the map itself shows through the colours
+ const near=clamp((u/KMU-2)/.5,0,1),al=u<2.2?1:clamp((4.5-u)/2.3,0,1);if(!al)return;
+ c.save();c.clip(KLtr);c.lineJoin=c.lineCap='round';const w=clamp(.8+u*1.2,.8,1.6),ln=(p,col,lw,a=1)=>{if(!a)return;c.globalAlpha=a*al;c.strokeStyle=col;c.lineWidth=lw*w*px;c.stroke(p)};
+ c.globalAlpha=al;c.fillStyle='#4fb3d1';c.fill(R.l);ln(R.r,'#4fb3d1',1.2,.8*near);ln(R.f,'#4fb3d1',2.2);
+ ln(R.n,'#fffdf0',2.6,.9*near);ln(R.n,'#f08c2e',1.2,near);ln(R.m,'#fffdf0',3.7,.9);ln(R.m,'#f08c2e',2);
+ c.restore()}
 function KLcolDraw(c,px){const u=1/px,a=u<1.6?.94:u<5?.94-.44*(u-1.6)/3.4:.5;c.save();c.lineJoin='round';if(KLtr){c.globalAlpha=.8;c.fillStyle=KLNIL;c.fill(KLtr)}   // closer, the roads and the woods show through
- KLcs.p.forEach((p,x)=>{c.globalAlpha=a;c.fillStyle=KLCOL[x];c.fill(p);c.globalAlpha=u<.6?.45:.65;c.strokeStyle='#fffbe0';c.lineWidth=(u<.6?.5:.9)*px;c.stroke(p)});c.restore()}
+ KLcs.p.forEach((p,x)=>{c.globalAlpha=a;c.fillStyle=KLCOL[x];c.fill(p);c.globalAlpha=u<.6?.45:.65;c.strokeStyle='#fffbe0';c.lineWidth=(u<.6?.5:.9)*px;c.stroke(p)});c.restore();KLrpDraw(c,px,u)}
 function KLterrDraw(k,d){if(KLE||KLqOn())return;const ck=KLcolKey();if(!KLtr&&!ck)return;const W=cv.width,H=cv.height,mov=soft||flying,n=performance.now();let e=KLed;
  const f=e?k/e.k:1,same=e&&e.tr===KLtr&&Math.abs(f-1)<.002&&e.d===d,X=e?W/2+(e.cx-V.cx)*k-e.c.width*f/2:0,Y=e?H/2+(e.cy-V.cy)*k-e.c.height*f/2:0,cover=e&&X<=0&&Y<=0&&X+e.c.width*f>=W&&Y+e.c.height*f>=H;
  if(!e||e.tr!==KLtr||e.ck!==ck||!(same&&cover)&&(!mov||(!cover||f>1.7||f<.6)&&n-e.t>260)){
@@ -3405,7 +3417,7 @@ function KLlabs(){if(KLBI===null){KLBI=false;fetch('fr/lab1/index.json').then(r=
    for(const[x,y,t,p,z]of j.k||[])W.push({x:x-ox,y:y-oy,t,p,z,k:'lk'});
    KLB.set(key,1);schedLabels()},()=>KLB.delete(key))}}
 const KLpng=b=>{if(b.toDataURL)return b.toDataURL('image/png');const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(b,0,0);return c.toDataURL('image/png')};
-window.KL={work:()=>!!KLW,terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!(KLtr&&!KLE&&!KLqOn())}),dump:()=>[...KLT.values()].filter(t=>t.cv&&t.z===KLz).map(t=>[t.i,t.j,KLpng(t.cv)]),want:()=>[...KLwant].map(k=>{const t=KLT.get(k);return t?k+' v'+t.vs+' s'+t.ss+(t.ok?' ok':'')+(t.dirty?' dirty':''):k+' none'}),home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
+window.KL={work:()=>!!KLW,terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!(KLtr&&!KLE&&!KLqOn())}),dump:()=>[...KLT.values()].filter(t=>t.cv&&t.z===KLz).map(t=>[t.i,t.j,KLpng(t.cv)]),want:()=>[...KLwant].map(k=>{const t=KLT.get(k);return t?k+' v'+t.vs+' s'+t.ss+(t.ok?' ok':'')+(t.dirty?' dirty':''):k+' none'}),home:()=>KLhome,tiles:()=>({n:KLT.size,ok:[...KLT.values()].filter(t=>t.full).length,z:KLz,roads:[...KLT.values()].filter(t=>t.vec&&(t.vec['r:mw']||t.vec['r:main1']||t.vec['r:main2']||t.vec['r:sec'])).length,vec:[...KLT.values()].filter(t=>t.vs===1).length,relief:[...KLT.values()].filter(t=>t.ss===1).length,labs:[...KLB.values()].filter(Boolean).length,marks:!!(KLrp&&KLrp.m),shields:KLLY.road.labels.length,rivers:KLLY.riv.labels.length,chefs:(G&&G.anchors||[]).filter(a=>a.k).length})};
 
 /* ---------- the verified league: what was really answered goes to the server (kc.js, KC.answer), which judges it with its own table of
    communes (supabase/setup.sql, kc_answer). The drive-time questions and the 60-second challenge do not count: the server cannot judge them. ---------- */
