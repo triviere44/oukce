@@ -439,6 +439,27 @@ let zSel = { ...ZDEF }, zCh = {}, zAll = false;   // zAll: the finer settings ar
 const zSame = (a, b) => [60, 120, 180].every(m => a[m] === b[m]);
 const PINI = '<svg viewBox="0 0 24 30" width="26" height="32" aria-hidden="true"><path d="M12 29C8 22 1 17 1 11a11 11 0 1 1 22 0c0 6-7 11-11 18z" fill="#ff4d5e" stroke="#fff" stroke-width="2"/><circle cx="12" cy="11" r="4" fill="#fff"/></svg>';
 const isle = n => '<svg viewBox="0 0 60 44" aria-hidden="true">' + [[25, 17], [17, 11.5], [9, 6.5]].map(([x, y], k) => '<ellipse cx="30" cy="22" rx="' + x + '" ry="' + y + '" ' + (k >= 3 - n ? 'fill="' + ['#a8dc62', '#7cc243', '#4f9e2f'][k] + '" stroke="#fff" stroke-width="2"' : 'fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 3"') + '/>').join('') + '<circle cx="30" cy="22" r="2.6" fill="#ff4d5e"/></svg>';
+/* which communes first? Two pictures, the same when the zone is first chosen, and later (openOrder). zOrd: 'lvl' the biggest, 'ring' the nearest */
+let zOrd = 'lvl';
+const ORDI = v => window.OUKpic ? window.OUKpic(v === 'lvl' ? 'grandes' : 'proches', 84) : '';
+const ordCards = name => '<div class="zwO"><h3>Quelles communes d’abord ?</h3><div class="zwC" role="group" aria-label="Quelles communes d’abord ?">'
+  + [['lvl', 'Les plus grandes', 'puis les petites'], ['ring', 'Les plus proches', zDe(name)]].map(([v, t, d]) => '<button type="button" data-ord="' + v + '" aria-pressed="' + (zOrd === v) + '">' + ORDI(v) + '<b>' + t + '</b><small>' + esc(d) + '</small></button>').join('') + '</div></div>';
+function ordPick(v) { zOrd = v; for (const b of document.querySelectorAll('[data-ord]')) b.setAttribute('aria-pressed', String(b.dataset.ord === v)); if (ZP) { ZP.seq = null; ZP.seqAt = 0; } if ($('#kcO')) ordSee(); zpSoon(); }
+/* the communes that would come first, lit one after the other on the map */
+const zpLvl = p => p >= 5000 ? 1 : p >= 2000 ? 2 : p >= 1000 ? 3 : p >= 500 ? 4 : 5;   // the levels of zone.js
+function zpSeq(me) {
+  if (me.seq) return me.seq;
+  let L = null;
+  if (me.game) L = me.ids(zOrd, me.code);
+  else if (me.pts && me.iso[60] && me.iso[120]) {
+    const R = zRings(zSel), d = p => Math.hypot(p[0] - me.X, p[1] - me.Y);
+    L = me.pts.filter(p => { const b = zpIn(p[0], p[1], me.iso[60]) ? 60 : zpIn(p[0], p[1], me.iso[120]) ? 120 : 0; return b && R.some(([m, n]) => b <= m && p[2] >= n); });
+    L.sort((a, b) => (zOrd === 'lvl' ? zpLvl(a[2]) - zpLvl(b[2]) : 0) || d(a) - d(b));
+  }
+  if (!L || !L.length) return null;
+  const big = L.reduce((n, p) => n + (p[2] >= 5000), 0); L.length = Math.min(L.length, Math.max(12, Math.min(Math.max(big, 60), Math.round(L.length * .4), 240)));
+  return me.seq = L;
+}
 function zAsk(wel) {
   return '<h2>Où habites-tu ?</h2><label class="zwQ">' + PINI + '<input id="kzQ" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Ta commune" aria-label="Ta commune"></label><div id="kzL" class="kzl"></div>'
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
@@ -447,7 +468,7 @@ function zAsk(wel) {
 function zSet(wel) {
   const name = zPick ? zPick[1] : (zInfo() || {}).name || '';
   return '<button type="button" id="kzCh" class="zwT">' + PINI + '<b>Autour ' + esc(zDe(name)) + '</b><span>Changer</span></button>'
-    + (wel ? '' : '<div class="zwC" role="group" aria-label="Taille de la zone">' + ZSIZE.map(([k, t, d]) => '<button type="button" data-kzs="' + k + '">' + isle(+k) + '<b>' + t + '</b><small>' + d + '</small><em id="kzS' + k + '"></em></button>').join('') + '</div><div id="kzLk"></div>'
+    + (wel ? ordCards(name) : '<div class="zwC" role="group" aria-label="Taille de la zone">' + ZSIZE.map(([k, t, d]) => '<button type="button" data-kzs="' + k + '">' + isle(+k) + '<b>' + t + '</b><small>' + d + '</small><em id="kzS' + k + '"></em></button>').join('') + '</div><div id="kzLk"></div>'
       + '<button type="button" id="kzAll" class="zwA" aria-expanded="' + zAll + '">Réglages fins</button><div id="kzMore"' + (zAll ? '' : ' hidden') + '>' + zFine() + '</div>')
     + '<div class="zwB"><p class="sub" id="kzMsg" role="status" aria-live="polite"></p><button type="button" id="kzGo" class="zwG"><i></i><span>' + (wel ? 'C’est parti !' : 'Construire ma zone') + '</span></button></div>';
 }
@@ -456,7 +477,7 @@ function zFine() {
   const sel = m => '<label class="kcf kzR" data-m="' + m + '"><span class="kzH">À moins de ' + (m / 60) + ' h<b class="kzN" id="kzN' + m + '"></b></span><select id="kz' + m + '"' + (m === 180 && !h3 ? ' disabled' : '') + '>' + ZRINGS[m].map(([v, t]) => '<option value="' + v + '"' + (zSel[m] === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
   return '<h3>Quelles communes ?</h3>' + sel(60) + sel(120) + sel(180) + '<button type="button" id="kzEd">Les choisir une par une sur la carte</button>'
     + '<h3>Des préfectures plus loin</h3>' + lockHtml('ch') + ZCH.map(([t, l]) => '<label class="kcf">' + l + '<select id="kzc' + t + '"' + (chOk ? '' : ' disabled') + '>' + ZCHV.map(([v, x]) => '<option value="' + v + '"' + ((zCh[t] || '-') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>').join('')
-    + '<h3>Dans quel ordre apprendre ?</h3>' + ordHtml()
+    + '<h3>Quelles communes d’abord ?</h3><button type="button" data-kcord="1">' + (window.KLorder && window.KLorder().path === 'ring' ? 'Les plus proches' : 'Les plus grandes') + '</button>'
     + (q && q.PZ && q.PZ.zone ? '<h3>Jouer une partie seulement</h3><button type="button" id="kzSub">' + (zc && zc.on ? nf(zc.n) + ' communes sur ' + nf(q.C.length) : 'Choisir une partie de ma zone') + '</button>' : '');
 }
 /* puts the sheet in one of its states: 'ask' or 'set' */
@@ -584,9 +605,9 @@ function zpDraw() {
   const w = cv.clientWidth, h = cv.parentNode.clientHeight, H = cv.clientHeight, dpr = Math.min(2.5, window.devicePixelRatio || 1), still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!w || !h) return;   // the picture goes on behind the sheet: H; h is what one sees above it
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
   if (!zpFr) zpFr = ['ile', 'france'].map(n => { const i = new Image(); i.onload = zpSoon; i.src = 'fr/' + n + '.webp'; return i; });
-  const g = cv.getContext('2d'), now = performance.now(), big = me && ([180, 120, 60].find(m => zpSel(m) !== '-' && me.iso[m]) || 0), rg = big ? me.iso[big] : null;
+  const g = cv.getContext('2d'), now = performance.now(), big = me && !me.game && ([180, 120, 60].find(m => zpSel(m) !== '-' && me.iso[m]) || 0), rg = big ? me.iso[big] : me && me.game ? me.own : null;
   // where to look: all of France, then around the commune, then the zone; the top of the map is under the title
-  const top = Math.min(74, h * .2), b = !me ? [126900, 87450, 138200, 97200] : rg ? zpBB(rg) : [me.X - 420, me.Y - 420, me.X + 420, me.Y + 420], m = me ? 1.12 : 1.02;
+  const top = Math.min(74, h * .2), b = !me ? [126900, 87450, 138200, 97200] : rg ? me.bb && me.bbO === rg ? me.bb : (me.bbO = rg, me.bb = zpBB(rg)) : me.game ? me.box : [me.X - 420, me.Y - 420, me.X + 420, me.Y + 420], m = me ? 1.12 : 1.02;
   const uw = Math.max((b[2] - b[0]) * m, (b[3] - b[1]) * m * w / Math.max(60, h - top - 26)), aim = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2 - (top - 26) / 2 * uw / w, uw];
   if (!zpV || still) zpV = { a: aim, b: aim, t: 0, v: aim };
   else if (aim.some((x, k) => Math.abs(x - zpV.b[k]) > uw * .002)) zpV = { a: zpV.v, b: aim, t: now, v: zpV.v };
@@ -611,13 +632,36 @@ function zpDraw() {
     g.save(); g.clip(out, 'evenodd'); g.lineJoin = 'round'; g.lineWidth = 4; for (const [y, c] of [[11, 'rgba(70,82,52,.30)'], [7, '#4d8a34'], [3.5, '#4d8a34']]) { const D = path(y); g.strokeStyle = g.fillStyle = c; g.stroke(D); g.fill(D, 'evenodd'); } g.restore();   // the edge of the home's island
     g.lineJoin = 'round'; g.strokeStyle = '#fffbe0'; g.lineWidth = 2.6; g.stroke(P); g.globalAlpha = 1;
   }
+  // the communes learned (green), then those that would come first, lit one by one (yellow)
+  const seq = me && (me.game || $('#kcW')) && u >= .8 ? zpSeq(me) : null;
+  if (seq) {
+    if (!me.seqAt) me.seqAt = now; const t = still ? 1e9 : now - me.seqAt, st = Math.min(40, 1500 / seq.length);
+    const dot = (p, r, c) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), r, 0, 7); g.fillStyle = c; g.fill(); g.stroke(); };
+    g.strokeStyle = '#fff'; g.lineWidth = 1.2; for (const p of me.done || []) dot(p, 3.4, '#2f7d24');
+    g.strokeStyle = '#7a4a00'; g.lineWidth = 1.4; seq.forEach((p, k) => { const f = Math.min(1, (t - k * st) / 220); if (f > 0) dot(p, (zOrd !== 'lvl' ? 4 : p[2] >= 50000 ? 7.5 : p[2] >= 20000 ? 5.8 : p[2] >= 10000 ? 4.6 : 3.6) * (f < .7 ? f / .7 * 1.35 : 1.35 - (f - .7) / .3 * .35), '#ffc21a'); });
+    if (t < seq.length * st + 260) more = true;
+  }
   if (me) {
     // the names of the biggest towns of the zone, then the commune with its pin, which falls into place
     const tw = [], hit = a => tw.some(o => a[0] < o[2] && a[2] > o[0] && a[1] < o[3] && a[3] > o[1]), px = X(me.X), py = Y(me.Y), name = me.name || '';
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const put = (t, x, y, f) => { g.font = f; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 4; g.strokeText(t, x, y); g.fillStyle = '#17323e'; g.fillText(t, x, y); };
-    g.font = "400 17px 'Lilita One',Nunito,sans-serif"; const nw = g.measureText(name).width / 2; tw.push([px - nw - 5, py + 4, px + nw + 5, py + 26], [px - 17, py - 42, px + 17, py + 4], [0, 0, w, top], [w / 2 - 80, h - 36, w / 2 + 80, h]);
-    if (me.top && rg && u >= 1) { g.font = '800 12.5px Nunito,sans-serif'; let n = 0; for (const [x, y, , c, t] of me.top) { if (n >= 12) break; if (c === me.code) continue; const ax = X(x), ay = Y(y), l = g.measureText(t).width / 2 + 5, bx = [ax - l, ay - 5, ax + l, ay + 21]; if (bx[0] < 4 || bx[2] > w - 4 || bx[3] > h - 4 || hit(bx) || !zpIn(x, y, rg)) continue; tw.push(bx); n++; g.beginPath(); g.arc(ax, ay, 3, 0, 7); g.fillStyle = '#17323e'; g.fill(); put(t, ax, ay + 13, g.font); } }
+    g.font = "400 17px 'Lilita One',Nunito,sans-serif"; const nw = g.measureText(name).width / 2; if (!me.nopin) tw.push([px - nw - 5, py + 4, px + nw + 5, py + 26], [px - 17, py - 42, px + 17, py + 4]); tw.push([0, 0, w, me.game ? 60 : top], [w / 2 - 80, h - 36, w / 2 + 80, h]);
+    // the window of the order, « les plus proches »: the towns one can start from are buttons, the one chosen has the pin
+    if (me.game && !me.nopin && u >= 1) {
+      me.chips = []; g.font = "400 14.5px 'Lilita One',Nunito,sans-serif";
+      for (const [x, y, , c, t] of me.top.slice().sort((a, b) => (b[3] === me.home) - (a[3] === me.home))) {   // home first, then the biggest
+        if (me.chips.length >= 7) break; if (c === me.code) continue; const l = g.measureText(t).width / 2 + 10, px = X(x), py = Y(y);
+        for (const [ox, oy] of [[0, 0], [0, 26], [0, -26], [-l - 8, 0], [l + 8, 0], [-l, 24], [l, 24]]) {   // a little aside when the place is taken
+          const ax = Math.max(l + 6, Math.min(w - l - 6, px + ox)), ay = py + oy, bx = [ax - l, ay - 15, ax + l, ay + 17];
+          if (Math.abs(ax - px) > l + 12 || bx[3] > h - 78 || hit([bx[0] - 4, bx[1] - 3, bx[2] + 4, bx[3] + 3])) continue; tw.push(bx); me.chips.push([...bx, c]);
+          if (ox || oy) { g.beginPath(); g.arc(px, py, 4, 0, 7); g.fillStyle = '#14637a'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke(); }
+          const p = (dy, col) => { g.beginPath(); g.roundRect(bx[0], bx[1] + dy, 2 * l, 28, 10); g.fillStyle = col; g.fill(); }; p(4, '#14637a'); p(0, '#fff'); g.fillStyle = '#14637a'; g.fillText(t, ax, ay); break;
+        }
+      }
+    }
+    else if (me.top && rg && u >= 1) { g.font = '800 12.5px Nunito,sans-serif'; let n = 0; for (const [x, y, , c, t] of me.top) { if (n >= 12) break; if (c === me.code && !me.nopin) continue; const ax = X(x), ay = Y(y), l = g.measureText(t).width / 2 + 5, bx = [ax - l, ay - 5, ax + l, ay + 21]; if (bx[0] < 4 || bx[2] > w - 4 || bx[3] > h - 4 || hit(bx) || !zpIn(x, y, rg)) continue; tw.push(bx); n++; g.beginPath(); g.arc(ax, ay, 3, 0, 7); g.fillStyle = '#17323e'; g.fill(); put(t, ax, ay + 13, g.font); } }
+    if (me.nopin) { if (more) zpSoon(); return; }
     if (!me.pin) me.pin = now; const f = still ? 1 : Math.min(1, Math.max(0, (now - me.pin - 550) / 420)), dy = (1 - Math.pow(f, 2)) * -160; if (f < 1) more = true;
     if (f > 0) { g.save(); g.translate(px, py + dy); g.scale(1.35, 1.35); const q = new Path2D('M0 0C-4 -7 -11 -12 -11 -18a11 11 0 1 1 22 0c0 6-7 11-11 18z'); g.lineWidth = 3.4; g.strokeStyle = '#fff'; g.stroke(q); g.fillStyle = '#ff4d5e'; g.fill(q); g.beginPath(); g.arc(0, -18, 4, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore(); }
     if (f >= 1) put(name, px, py + 15, "400 17px 'Lilita One',Nunito,sans-serif");
@@ -626,8 +670,7 @@ function zpDraw() {
 }
 let zpRaf = 0; const zpSoon = () => { if (!zpRaf) zpRaf = requestAnimationFrame(() => { zpRaf = 0; zpDraw(); }); };
 function zpWire(d) {
-  d.addEventListener('change', e => { const t = e.target, m = +(t.id || '').replace(/^kz/, ''); if (m === 60 || m === 120 || m === 180) { zSel[m] = t.value; zpCount(); } else if (/^kzc[pgs]$/.test(t.id || '')) zCh[t.id[3]] = t.value;
-    else if (t.name === 'kzOrd' && window.KLsetPath && window.KLsetPath(t.value)) toastKC('Ordre enregistré : ' + KWORD.find(o => o[0] === t.value)[1].toLowerCase() + '.'); });
+  d.addEventListener('change', e => { const t = e.target, m = +(t.id || '').replace(/^kz/, ''); if (m === 60 || m === 120 || m === 180) { zSel[m] = t.value; zpCount(); } else if (/^kzc[pgs]$/.test(t.id || '')) zCh[t.id[3]] = t.value; });
   d.addEventListener('input', zInput); d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); zEnter(e); } });
   const o = new ResizeObserver(() => zpSoon()); o.observe(d.querySelector('.zwM'));
   loadNames().catch(() => {});
@@ -635,6 +678,7 @@ function zpWire(d) {
 /* what the zone fields do, in the account window and in the welcome window */
 function zClick(b) {
   if (b.dataset.kzbuy) zBuy(b.dataset.kzbuy);
+  else if (b.dataset.ord) ordPick(b.dataset.ord);
   else if (b.id === 'kzGo') zBuild();
   else if (b.id === 'kzEd') zEditMap();
   else if (b.id === 'kzCh') { zShow('ask'); $('#kzQ').focus(); }
@@ -807,7 +851,7 @@ async function zRemote(d) {
 function build() {
   if ($('#kcD')) return;
   const d = document.createElement('dialog'); d.id = 'kcD';
-  d.innerHTML = '<form method="dialog" id="kcF" novalidate><h2>Mon compte</h2><div class="cd"><section id="kcAccS"></section>'
+  d.innerHTML = '<form method="dialog" id="kcF" novalidate><div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Mon compte</h2></div><div class="cd"><section id="kcAccS"></section>'
     + '<p class="sub" id="kcMsg" role="status" aria-live="polite"></p></div>'
     + '<div class="cd"><h3>Ma zone</h3><p class="sub" id="kcZsum"></p><div class="kcrow"><button type="button" id="kcZoneB">Changer</button></div></div>'
     + '<div class="cd"><h3>Sauvegarde</h3>'
@@ -816,7 +860,7 @@ function build() {
     + '<p class="sub" id="kcIM" role="status" aria-live="polite"></p><div class="kcrow"><label class="kcfile"><span>Depuis un fichier</span><input type="file" id="kcFile" accept=".txt,.json,text/plain,application/json"></label><button type="button" id="kcGo" class="go">Importer</button></div></div></div>'
     + '<div class="cd" id="kcInst" hidden><h3>Sur ton téléphone</h3><div class="kcrow"><button type="button" id="kcInstB" class="go">Installer Oukcé</button></div></div>'
     + '<p class="sub kcsrc">Oukcé · version ' + esc(window.KC_V || 'locale') + '. Communes : © IGN, Insee. Fond de carte : © IGN. Bourgs et temps de trajet : © les contributeurs d’OpenStreetMap (calcul OSRM). <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>'
-    + '<div class="act"><button class="go" value="x">Fermer</button></div></form>';
+    + '</form>';
   document.body.appendChild(d);
   d.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -857,9 +901,47 @@ function openAcc() {
 }
 /* ---------- the zone window: Réglages › Ma zone de jeu, Profil › Ma zone, the account window ---------- */
 const zSummary = () => { const z = zInfo(); return z ? (z.list ? 'Ma liste' : 'Autour ' + zDe(z.name)) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Autour de Brive-la-Gaillarde'; };
-function ordHtml() {
-  const q = window.__quiz, cur = (q && q.P && q.P.set && q.P.set.path) || 'lvl', ring = !!(window.KLringOk && window.KLringOk());
-  return '<fieldset class="kword"><legend>Ordre des nouvelles communes</legend>' + KWORD.filter(([v]) => v !== 'ring' || ring).map(([v, t, d]) => '<label class="kwo"><input type="radio" name="kzOrd" value="' + v + '"' + ((cur === v || (cur !== 'ring' && cur !== 'agg' && v === 'lvl')) ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>').join('') + '</fieldset>';
+/* changing the order later: the same two pictures, over the player's own zone. Green: what is learned already; yellow: what would come first.
+   With « les plus proches », a touch on another town starts from there. Nothing to load: the zone is the one in the game. */
+let ordAt = null;
+function ordSee() {
+  const me = ZP; if (!me || !me.game) return; const q = window.__quiz, near = zOrd === 'ring', c = q.C.find(c => c.c === (near ? ordAt : me.home));
+  if (me.code !== c.c || me.nopin === near) me.pin = 0;
+  me.code = c.c; me.name = c.n; me.X = c.x + me.ox; me.Y = c.y + me.oy; me.nopin = !near; me.seq = null; me.seqAt = 0;
+  const s = document.querySelector('#kcO [data-ord=ring] small'); if (s) s.textContent = near ? zDe(q.C.find(c => c.c === ordAt).n) : 'd’une ville au choix';
+  zpMs(near ? 'Touche une ville pour partir de là' : ''); zpSoon();
+}
+function openOrder() {
+  const q = window.__quiz; if (zBusy || $('#kcW') || $('#kcO') || !q || !q.C || !q.C.length || !window.KLorder) return;
+  for (const id of ['#kcZ', '#kcD', '#setD']) { const x = $(id); if (x && x.open) x.close(); }
+  const go = () => {
+    const o = window.KLorder(), G = q.G, L = G.live, ox = L.ox, oy = L.oy, row = c => [c.x + ox, c.y + oy, c.p, c.c, c.n], C = q.C, rings = [];
+    zOrd = o.path; ordAt = o.from;
+    for (const t of String(G.terr || '').split(/z/i)) {   // the outline, in steps (l, zone.js) or in places (L, zTerrUp)
+      const a = []; let x = 0, y = 0; for (const m of t.matchAll(/([MLl]) ?(-?[\d.]+)[ ,](-?[\d.]+)/g)) { if (m[1] === 'l') { x += +m[2]; y += +m[3]; } else { x = +m[2]; y = +m[3]; } a.push([x + ox, y + oy]); }
+      if (a.length > 2) rings.push(a);
+    }
+    const land = C.filter(c => !c.om), xs = land.map(c => c.x + ox), ys = land.map(c => c.y + oy), hubs = (G.hubs || []).map(h => C[h.i]).filter(c => c && !c.om), home = C.find(c => c.c === L.home) || C.find(c => c.c === o.from);
+    if (!hubs.includes(home)) hubs.push(home);
+    const d = document.createElement('dialog'); d.id = 'kcO'; d.className = 'zw'; d.setAttribute('aria-label', 'Quelles communes d’abord ?');
+    d.innerHTML = zScreen('<div class="zwH"><button type="button" id="kzX" aria-label="Fermer">' + ICX + '</button></div>'); document.body.appendChild(d);
+    $('#kzUi').innerHTML = ordCards(C.find(c => c.c === ordAt).n) + (o.learned ? '<p class="zwK">' + (o.learned > 1 ? 'Tu gardes tes ' + o.learned.toLocaleString('fr-FR') + ' communes apprises.' : 'Tu gardes ta commune apprise.') + '</p>' : '') + '<div class="zwB"><button type="button" id="ordGo" class="zwG"><span>C’est parti !</span></button></div>';
+    ZP = { game: 1, code: '', home: home.c, ox, oy, iso: {}, own: rings.length ? rings : null, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], blink: 0, top: hubs.map(row).sort((a, b) => b[2] - a[2]), hubs: hubs.map(row),
+      ids: (v, code) => window.KLorderIds(v, code).map(i => C[i]).filter(c => !c.om && !q.P.cards[c.c]).map(row), done: land.filter(c => q.P.cards[c.c]).map(row) };
+    new ResizeObserver(() => zpSoon()).observe(d.querySelector('.zwM'));
+    d.querySelector('.zwM').addEventListener('click', e => {
+      if (e.target.closest('button') || zOrd !== 'ring' || !zpV || !ZP) return;
+      const w = $('#kzMap').clientWidth, h = d.querySelector('.zwM').clientHeight, s = w / zpV.v[2], r = $('#kzMap').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 60; const chip = (ZP.chips || []).find(b => x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 7 && y < b[3] + 7);
+      if (chip) best = ZP.hubs.find(a => a[3] === chip[4]); else for (const a of ZP.hubs) { const m = Math.hypot((a[0] - zpV.v[0]) * s + w / 2 - x, (a[1] - zpV.v[1]) * s + h / 2 - y); if (m < bd) { bd = m; best = a; } }
+      if (best && best[3] !== ordAt) { ordAt = best[3]; ordSee(); }
+    });
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'kzX') d.close(); else if (b.dataset.ord) ordPick(b.dataset.ord);
+      else if (b.id === 'ordGo') { window.KLsetPath(zOrd, ordAt); d.close(); } });
+    d.addEventListener('close', () => { zpEnd(); d.remove(); });
+    d.showModal(); ordSee();
+  };
+  if ($('#kcZ')) setTimeout(go, 60); else go();   // the zone window clears its map as it closes
 }
 function openZone() {
   const s = document.getElementById('setD'); if (s && s.open) s.close(); const a = $('#kcD'); if (a && a.open) a.close();
@@ -878,7 +960,8 @@ function openZone() {
 }
 const ICX = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 document.addEventListener('click', e => { if (e.target.closest('#kcAcc,[data-kcacc]')) { e.preventDefault(); const s = document.getElementById('setD'); if (s && s.open) s.close(); openAcc(); }
-  else if (e.target.closest('#kcZoneS,[data-kczone]')) { e.preventDefault(); openZone(); } });
+  else if (e.target.closest('#kcZoneS,[data-kczone]')) { e.preventDefault(); openZone(); }
+  else if (e.target.closest('[data-kcord]')) { e.preventDefault(); openOrder(); } });
 setInterval(() => { const d = $('#kcD'); if (d && d.open) paint(); }, 2000);
 
 /* ---------- installing on the phone ---------- */
@@ -944,9 +1027,6 @@ function welNeeded() {
 function welClose() { const w = $('#kcW'); if (!w || zBusy) return; w.remove(); if (w.open) w.close(); zpEnd(); document.documentElement.classList.remove('kw'); }
 /* the wordmark (logo chosen on 22/12), as in the game's header */
 const LOGO = '<span class="lg" role="img" aria-label="Ouk’cé ?">Ouk<span class="lgA">’</span>cé<svg class="lgQ" viewBox="0 0 108 180" aria-hidden="true"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></svg></span>';
-const KWORD = [['lvl', 'Les plus grandes d’abord', 'Les villes, puis les bourgs, puis les villages : le plus utile en premier.'],
-  ['ring', 'En cercles autour de ta commune', 'Les communes les plus proches d’abord, puis de plus en plus loin, toutes tailles mêlées.'],
-  ['agg', 'Ville par ville', 'Une ville et les communes autour d’elle, puis la ville suivante.']];
 const PATH1 = 'kcPath1';
 let welT = 0;
 function welcome(now) {
@@ -955,11 +1035,11 @@ function welcome(now) {
   if (now !== true && S && !lost) { if (!pulled) welT = 0; if (!pulled || welT++ < 4) { setTimeout(welcome, 500); return; } }
   const w = document.createElement('dialog'); w.id = 'kcW'; w.className = 'zw'; w.setAttribute('aria-label', 'Bienvenue sur Oukcé');
   w.innerHTML = zScreen('<div class="zwL">' + LOGO + '</div>');
-  document.body.appendChild(w); zpWire(w); document.documentElement.classList.add('kw'); zSel = { ...ZDEF }; zCh = {};
+  document.body.appendChild(w); zpWire(w); document.documentElement.classList.add('kw'); zSel = { ...ZDEF }; zCh = {}; zOrd = 'lvl';
   w.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || zBusy) return;
     if (b.id === 'kwAcc') openAcc();
-    else if (b.id === 'kzGo') { ls.set(PATH1, 'lvl'); zBuild(true); }
+    else if (b.id === 'kzGo') { ls.set(PATH1, zOrd); zBuild(true); }
     else zClick(b);
   });
   w.addEventListener('cancel', e => e.preventDefault());
@@ -1028,24 +1108,12 @@ function nudgeWanted() {
   if (manches() < st.n) return false;
   return !(st.at && Date.now() - st.at < 20 * 3600e3);
 }
-const NUI = {
-  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M12 11v5m-2.2-2.2L12 11l2.2 2.8"/>',
-  dev: '<rect x="3" y="5" width="13" height="10" rx="1.6"/><path d="M1.5 18h16"/><rect x="17" y="8" width="5.5" height="11" rx="1.4"/>',
-  cup: '<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4m-4 3h8"/>',
-  pin: '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/>',
-};
-const nuIco = k => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NUI[k] + '</svg>';
 function openNudge() {
   let d = $('#kcNu');
   if (!d) {
     d = document.createElement('dialog'); d.id = 'kcNu'; d.setAttribute('aria-labelledby', 'kcNuT');
-    d.innerHTML = '<form method="dialog"><div class="nuH">' + LOGO + '</div><h2 id="kcNuT" tabindex="-1" autofocus>Garde ta progression</h2>'
-      + '<p class="sub" id="kcNuP"></p><ul class="nuL">'
-      + '<li>' + nuIco('cloud') + '<span><b>Sauvegardée en ligne</b><small>Rien ne se perd, même si tu changes de téléphone.</small></span></li>'
-      + '<li>' + nuIco('dev') + '<span><b>Sur tous tes appareils</b><small>Ton téléphone, ta tablette, ton ordinateur.</small></span></li>'
-      + '<li>' + nuIco('cup') + '<span><b>La ligue entre amis</b><small>Un classement chaque semaine, et ses récompenses.</small></span></li>'
-      + '<li>' + nuIco('pin') + '<span><b>Ta zone te suit</b><small>Retrouve tes communes partout.</small></span></li></ul>'
-      + '<p class="sub nuS">Juste ton adresse e-mail : pas de mot de passe, tu reçois un code.</p>'
+    d.innerHTML = '<form method="dialog"><div class="nuH" id="kcNuI"></div><h2 id="kcNuT" tabindex="-1" autofocus>Garde ta progression</h2>'
+      + '<p class="sub" id="kcNuP"></p>'
       + '<div class="act"><button class="go" value="go">Créer mon compte</button><button value="later">Plus tard</button></div></form>';
     document.body.appendChild(d);
     d.addEventListener('close', () => {
@@ -1054,7 +1122,8 @@ function openNudge() {
     });
   }
   const n = manches();
-  $('#kcNuP').textContent = 'Bravo, déjà ' + n + ' manches ! Pour l’instant, ta progression n’est gardée que sur cet appareil. Avec un compte :';
+  { const q = window.__quiz; $('#kcNuI').innerHTML = q && q.PZ && q.PZ.bagPic ? q.PZ.bagPic(112) : LOGO; }   // the trunk: what is kept safe
+  $('#kcNuP').textContent = n + ' manches jouées, gardées sur ce téléphone seulement. Avec un compte, tu les retrouves partout, et tu joues en ligue.';
   d.returnValue = ''; d.showModal();
 }
 function nudgeCheck() {

@@ -40,15 +40,6 @@ text.la.lap{font-weight:800}
 
 /* the live map goes on beyond the zone: no fade at the edges of its box (the territory map ended there) */
 #gE{display:none}
-:is(#kcW,#kcZ) .kword{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
-:is(#kcW,#kcZ) .kword legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:is(#kcW,#kcZ) label.kwo{display:flex;flex-wrap:nowrap;margin:0;min-height:0;font-weight:400;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--fill);cursor:pointer}
-:is(#kcW,#kcZ) .kwo:has(input:checked){border-color:var(--hi);background:var(--sel)}
-:is(#kcW,#kcZ) .kwo:focus-within{outline:2px solid var(--y);outline-offset:2px}
-:is(#kcW,#kcZ) .kwo input{margin:2px 0 0;width:20px;height:20px;accent-color:var(--y);flex:none}
-:is(#kcW,#kcZ) .kwo span{display:grid;gap:3px}
-:is(#kcW,#kcZ) .kwo b{font-size:16px}
-:is(#kcW,#kcZ) .kwo small{color:var(--mut);font-size:14px;line-height:1.35}
 
 /* options bought with coins (zone): a locked line, its selects dimmed */
 .kzlk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-radius:14px;background:var(--sel);border:1px solid var(--line);font-size:14px;line-height:1.35}
@@ -61,13 +52,8 @@ text.la.lap{font-weight:800}
 
 /* the invitation to create an account */
 #kcNu form{display:grid;gap:12px;text-align:left}
-#kcNu .nuH{font:700 26px var(--hd);text-align:center;margin-top:2px}
+#kcNu .nuH{display:grid;place-items:center;margin:4px 0 0}#kcNu .sub{text-align:center;font:700 16px/1.45 var(--bd)}
 #kcNu h2{text-align:center;margin:0}#kcNu h2:focus{outline:none}
-#kcNu .nuL{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-#kcNu .nuL li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--fill)}
-#kcNu .nuL svg{flex:none;color:var(--hi);margin-top:1px}
-#kcNu .nuL span{display:grid;gap:2px}#kcNu .nuL b{font-weight:800}#kcNu .nuL small{color:var(--mut);font-size:13.5px;line-height:1.35}
-#kcNu .nuS{text-align:center;font-size:13.5px}
 #kcNu .act{display:grid;grid-template-columns:1fr;justify-content:stretch;gap:8px}#kcNu .act button{width:100%}
 @media (prefers-reduced-motion:no-preference){#kcNu[open]{animation:nuIn .35s cubic-bezier(.2,1.2,.4,1) both}@keyframes nuIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}}
 
@@ -79,7 +65,7 @@ dialog.zw[open]{display:flex;flex-direction:column}dialog.zw::backdrop{backgroun
 .zwH{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
 #kzX{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:14px;background:var(--deep,#14637a);color:#fff;display:grid;place-items:center;box-shadow:none}
 .zwH h1{margin:0;font:400 28px/1 var(--hd);color:#fff;text-shadow:var(--ol)}
-.zwL{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font-size:46px;color:#fff}.zwL .lg{font-size:46px;color:#fff;text-shadow:0 4px 0 #14637a}
+.zwL{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font-size:46px;color:#fff}.zwL .lg{font-size:46px;color:#fff;text-shadow:var(--ol),0 5px 0 #14637a}
 .kzMs{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);margin:0!important;padding:6px 16px 8px;border-radius:18px;background:var(--deep,#14637a);color:#fff;font:400 16px/1.1 var(--hd);white-space:nowrap}.kzMs:empty{display:none}
 .zwS{position:relative;flex:0 1 auto;max-height:74dvh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:20px 16px 0;border-radius:26px 26px 0 0;background:#fff;color:#17323e;box-shadow:0 -5px 0 rgba(20,99,122,.35);width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;scrollbar-width:none}
 .zwS[data-st=ask]{min-height:min(330px,60dvh);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -112,3 +98,15 @@ dialog.zw .zwG{position:relative;overflow:hidden;width:100%;min-height:70px;padd
 
 /* the line « Ta zone est prête. La charger » is not shown during the half second before a ready zone loads by itself (kc.js) */
 html.kzgo #kcFullGo{display:none}
+/* which communes first (kc.js, ordCards): two pictures, the same at the first choice and later; the button on the home, the card of Parcours */
+.zwO{display:grid;gap:10px}:is(#kcW,#kcO) .zwO h3{margin:0;text-align:center;font:400 21px/1.1 var(--hd);color:#17323e}
+.zwO .zwC{grid-template-columns:1fr 1fr}.zwO .zwC svg{width:84px;height:84px;margin:-2px 0 4px}.zwO .zwC b{font-size:20px;line-height:1.05}.zwO .zwC small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kcO .zwK{margin:0;text-align:center;font:800 15px/1.3 var(--bd);color:#2f7d24}#kcO .zwO h3{font-size:26px}
+#kcO .zwM{cursor:pointer}
+#home .ordB{display:flex;align-items:center;gap:8px;align-self:flex-start;max-width:100%;min-height:44px;margin:0;padding:4px 12px 8px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 -4px 0 #b9dbe5;color:var(--deep);font:400 16px/1.1 var(--hd)}
+#home .ordB span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#home .ordB svg{flex:none}
+.ordC{display:flex;align-items:center;gap:12px;flex:none;margin:0 0 13px;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--deep);color:#17323e}
+.ordC div{flex:1;min-width:0;display:grid;gap:2px}.ordC span{font:800 14px/1.2 var(--bd);color:#4c6976}.ordC b{font:400 20px/1.15 var(--hd);overflow-wrap:anywhere}
+#home .ordC button{flex:none;min-height:44px;padding:2px 14px 7px;border:0;border-radius:14px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:#14637a;font:400 16px/1.1 var(--hd)}
+@media(max-height:640px){.zwO{gap:7px}.zwO .zwC svg{width:56px;height:56px}.zwO .zwC b{font-size:17px}:is(#kcW,#kcO) .zwO h3{font-size:18px}}
+@media(max-width:345px){.zwO .zwC b{font-size:17px}}

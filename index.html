@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6P4g9JDypn27TS7VIKo359kQGaCojdsqvrnwSGwlxo0=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-pxdQshjh16hslsDSWHZvIZl9K8LmfMcqxjopjtjXY6k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+J6lVCTdGzK8Cfb/MpNgjPxY7DU4So2KGvGr3D1KTM0=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-W1y1gzBUQCA/1ELFXaPSZ3gEJR2uxrfMTDv/KVZpmk0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='db69388323'</script>
+<script>window.KC_V='8ada31997f'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -783,7 +783,7 @@ dialog.sheetD{margin-bottom:0;width:100%;max-width:560px;border-radius:14px 14px
 .rr,button.rr{border:0;background:none;color:var(--mut)}button.rr.sure{border:0;background:var(--y);color:var(--on);border-radius:8px}
 .okb{background:var(--mt)}
 :is(#kcD,#kcW,#kcZ) .kcf input{border-radius:8px}.kzMap{border-radius:8px;box-shadow:none}
-:is(#kcW,#kcZ) label.kwo{border:1px solid var(--line);border-radius:8px;background:#fff}:is(#kcW,#kcZ) .kwo:has(input:checked){border:2px solid var(--blue);padding:11px 13px;background:#fff}:is(#kcW,#kcZ) .kwo input{accent-color:var(--blue)}
+
 #kcW .kwstep{font:700 14px var(--bd);letter-spacing:0;text-transform:none;color:var(--mut)}
 .kzlk{border-radius:8px;background:var(--fill);border:0}
 #kcNu .nuL li{background:none;padding:4px 0}#kcNu .nuH,#fb .lg{font-family:var(--lgf)}
@@ -926,7 +926,7 @@ button.chip{position:relative}button.chip::after{content:'';position:absolute;in
 dialog{border-radius:24px;font:700 15px/1.45 var(--bd)}dialog h2{font-size:27px;line-height:1.1}dialog legend{font:400 19px var(--hd)}#stTxt h3{font:400 20px var(--hd)}
 dialog.sheetD{border-radius:24px 24px 0 0}dialog button:not(.go):not(.cta):not(.ghost):not(.lk){font-weight:800}
 dialog select,.zl select,:is(#kcD,#kcW,#kcZ) select,:is(#kcD,#kcW,#kcZ) .kcf input,dialog input[type=text]{border:2px solid var(--line);border-radius:14px;font-weight:700;font-family:var(--bd)}
-:is(#kcW,#kcZ) label.kwo{border:2px solid var(--line);border-radius:16px}:is(#kcW,#kcZ) .kwo:has(input:checked){border:3px solid var(--y);background:#fff8e2;padding:11px 13px}.kzMap{border-radius:16px}
+.kzMap{border-radius:16px}
 /* last touches */
 #endD,#chest{background:var(--sea)}
 #gO path{fill:#fff;fill-opacity:.42;stroke:var(--deep);stroke-width:2.6}#gO .w{fill:#ff8f7d;stroke:#d93a24}
@@ -1104,7 +1104,7 @@ html,body,dialog{touch-action:pan-x pan-y}:where(input:not([type=checkbox],[type
 :is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:var(--sea);overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 :is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)[open]{display:block}
 :is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form{box-sizing:border-box;display:flex;flex-direction:column;gap:13px;min-height:100%;max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 0}
-:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form>h2{font:400 31px/1.1 var(--hd);color:#fff;text-shadow:0 3px 0 var(--deep);margin:0 0 2px;text-align:center}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form>h2{font:400 31px/1.1 var(--hd);color:#fff;text-shadow:0 3px 0 var(--deep);margin:0 0 2px;text-align:left}
 :is(#setD,#cfgD) fieldset,#kcD .cd,.stC,#pkD .pkl,#lgTxt,#bkD textarea{border:0;border-radius:22px;background:#fff;box-shadow:var(--lip);padding:14px 16px 16px;margin:0;min-width:0}
 :is(#setD,#cfgD) legend{float:left;width:100%;padding:0;margin:0 0 6px;font:400 22px/1.1 var(--hd);color:#17323e}:is(#setD,#cfgD) legend+*{clear:both}
 #setD label{font-weight:800;font-size:16.5px}#setD label:has(input[type=checkbox]){min-height:48px;border-top:2px solid #eaf3f6}#setD legend+label,#setD #qtOpts label:first-child,#setD legend+div>label:first-child{border-top:0}
@@ -1198,6 +1198,52 @@ input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:
 #endD .svS{margin:0}
 @media(prefers-reduced-motion:no-preference){:root[data-ani="1"] #endD .svS.k2>svg{animation:svPop .5s .9s cubic-bezier(.3,1.7,.5,1) both}}@keyframes svPop{from{transform:scale(.4)}}
 @media(max-width:345px){.svS b{font-size:18px}.svS small{font-size:13.5px}}
+
+/* ---------- 26/12, fourth pass: one look everywhere ---------- */
+/* the pictures of the modes (pics.js): the object itself, no coloured square around a line icon */
+.pic,.modes button:nth-child(n) .pic,.stq .pic{width:46px;height:46px;border-radius:0;background:none;box-shadow:none;padding:0}
+.hp .modes button,.modes button:last-child{gap:7px;padding:10px 12px 14px;min-height:104px!important}.hp .modes button:first-child{min-height:72px!important}
+.mini svg{display:inline-block!important;vertical-align:-3px;margin-left:7px}
+.hp[data-pg=modes] .ghost{min-height:62px;padding:4px 14px 10px 12px;gap:12px;font-size:18px;color:#17323e;justify-content:flex-start}.hp[data-pg=modes] .ghost>span{flex:1;text-align:left}
+.pkI{width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}.pkI svg{width:148px;height:148px}
+/* the windows open like the other pages: an arrow at the top left, always in sight; yellow is for what goes forward */
+.dh{position:sticky;top:0;z-index:4;display:flex;align-items:center;margin:0 -14px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;background:var(--sea)}
+:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form{padding-top:0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}:is(#setD,#stD,#kcD,#cfgD,#pkD,#lgD,#bkD)>form:has(>.act:last-child:not(:empty)){padding-bottom:0}
+dialog .dh>button{flex:none;display:grid;place-items:center;width:42px;height:42px;min-height:42px;padding:0;margin:0 10px 0 0;border:0;border-radius:14px;background:var(--deep);color:#fff;position:relative}.dh>button::after{content:"";position:absolute;inset:-5px}
+.dh svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.dh h2{min-width:0;margin:0;font:400 30px/1.1 var(--hd);color:#fff;text-shadow:0 3px 0 var(--deep)}
+@media(max-width:345px){.dh h2{font-size:26px}}
+/* near, far: three choices side by side, like everywhere */
+#cfgD .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#cfgD .tri[hidden]{display:none!important}#cfgD .tri legend{grid-column:1/-1}#cfgD .tri label{position:relative;display:block;margin:0}#cfgD .tri input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+#cfgD .tri span{display:grid;place-items:center;height:46px;border-radius:14px;padding-bottom:4px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:var(--deep);font:400 17px/1 var(--hd)}#cfgD .tri input:checked+span{background:var(--deep);box-shadow:none;color:#fff;padding:0}
+/* one gauge: the level, the statistics, the packets */
+.pfX .gg .pbar{height:28px!important;border-radius:14px;background:#d5e6ec;box-shadow:none}.pfX .gg .pbar i{border-radius:14px;box-shadow:inset 0 -6px 0 rgba(180,100,0,.28)}.pfX .gg>b{font-size:16px!important;text-shadow:none}
+.shp .gw .gg{margin-top:7px}.stq .gg{margin-top:5px}
+#pkD .pkl div{padding:0}#pkD .pkl>div{display:flex;align-items:center;gap:14px;padding:12px 0}#pkD .pkl>div>span{flex:1;min-width:0}#pkD .pkl div.gg{border:0;margin-top:7px}#pkD .pkl div.pbar{border:0}#pkD .pkl .sts{display:flex;gap:3px;margin-top:6px}#pkD .pkl>div>button{flex:none}
+/* the statistics: the big figure of the end of a manche */
+.stH{width:auto;margin:6px 0 4px;color:#fff;text-align:center}.stH>b{position:static;display:inline;font:400 84px/1 var(--hd);text-shadow:0 5px 0 var(--deep)}.stH>span{font:400 21px var(--hd);text-shadow:var(--ts);margin-left:8px}
+.stH.no{display:grid;gap:14px;margin:18px 0 22px}.stH.no p{margin:0;font:800 18px/1.35 var(--bd)}
+/* right, late, wrong: the colours of the answers */
+#endD .ebar{gap:0;background:none}#endD .ebar i{box-shadow:inset 0 -5px 0 rgba(20,50,60,.18)}#endD .ebar i.ok{background:#4fb52f}#endD .ebar i.mid{background:#ffc21a}#endD .ebar i.ko{background:#ff5a3c}#endD .ebar i+i{border-left:3px solid var(--sea)}
+/* a mission is one line to tap */
+.mis:has([data-go]){cursor:pointer}#scr .bgs .ml.lk{color:#17323e}.ml.lk svg{color:#6b8791}
+/* the badge of the month, the same on every page */
+#scr .bgs .mis>svg.med:first-child{height:66px}
+/* the routes: the gauge has the colours of the map */
+.lvs .lv .lb i{background:#c4e85c;box-shadow:inset 0 -5px 0 rgba(60,110,0,.2)}.lvs .lv .lb i.m{background:#4fb52f;box-shadow:inset 0 -5px 0 rgba(0,60,0,.22)}
+.lvs .week{height:112px;box-sizing:border-box;margin-bottom:14px}.week i{border-radius:5px;background:var(--y)}.week b{font:400 14px/1.3 var(--hd)}.week div{font:800 12px/1.4 var(--bd)}
+/* a part of the zone only: cards, one switch a line, the button always in sight */
+#scr #znF{gap:14px}#scr #znF>*{flex-shrink:0}#znF h3{margin:0 0 4px;font:400 22px/1.1 var(--hd);color:#17323e}#scr .zdeps{display:block;max-height:none;overflow:visible}
+#scr .zdeps label{display:flex;align-items:center;width:100%;min-height:46px;margin:0;padding:0;border:0;border-top:2px solid #eaf3f6;border-radius:0;background:none;font:800 16.5px/1.2 var(--bd);color:#17323e}#scr .zdeps label:first-of-type{border-top:0}#scr .zdeps small{margin-left:6px;color:var(--mut)}
+#scr .zls{display:grid;gap:14px}#scr .zl{display:grid;gap:6px;margin:0;font:800 16.5px/1.2 var(--bd);color:#17323e}#scr .zl select{width:100%;max-width:none;height:52px;padding:0 14px;border:0;border-radius:16px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:var(--deep);font:400 18px var(--hd)}
+#scr #znOk{position:sticky;bottom:0;z-index:2;width:100%;box-shadow:inset 0 -8px 0 var(--yd),inset 0 3px 0 #ffe27a,var(--lip);min-height:70px}#scr #znOk:disabled{filter:none;background:#c9d8de;color:#4c6976;box-shadow:inset 0 -8px 0 #a9bcc5}
+#pkD .pkl div.gg,#pkD .pkl div.pbar{display:block}
+#home .lvs .lv .lb i{background:#c4e85c;box-shadow:inset 0 -5px 0 rgba(60,110,0,.2)}#home .lvs .lv .lb i.m{background:#4fb52f;box-shadow:inset 0 -5px 0 rgba(0,60,0,.22)}
+.mini{white-space:nowrap}
+/* the same distance between the arrow and the title on every page */
+#scr>.scr-h:has(#scrX,#scrB,#scrP){gap:0}#scr #scrX,#scr #scrB,#scr #scrP,.hp-h button{margin:0 12px 0 0!important}.hp-h{gap:0}dialog .dh>button{margin-right:12px}
+#scr #znF{padding-bottom:12px}#scr #znOk{bottom:12px;box-shadow:inset 0 -8px 0 var(--yd),inset 0 3px 0 #ffe27a,var(--lip),0 26px 0 var(--sea)}
+#kcD .kcdanger{border:0;border-radius:16px;min-height:50px;padding:4px 16px 9px;background:#d93a24;box-shadow:inset 0 -5px 0 #a82514;color:#fff;font:400 17px/1.1 var(--hd)}
+@media(max-width:375px){#scr .bgs .ml{font-size:16.5px}#scr .bgs .ml.lk{gap:2px}#scr .bgs .ml.lk svg{width:12px;height:12px}}@media(max-width:345px){#scr .bgs .ml{font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -1222,7 +1268,7 @@ input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:
 <section id="scr" hidden></section>
 </div>
 <dialog id="setD"><form method="dialog">
-<h2>Réglages</h2>
+<div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Réglages</h2></div>
 <fieldset><legend>Ambiance</legend>
 <label><input type="checkbox" name="mus"> Musique</label>
 <label><input type="checkbox" name="snd"> Sons</label>
@@ -1243,26 +1289,25 @@ input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:
 <p class="sub" id="syncNote" style="margin:0"></p>
 <p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcZoneS">Ma zone de jeu</button><button type="button" id="kcAcc">Compte et sauvegarde</button><a class="sub" id="kcPriv" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
 <p class="sub" style="margin:0"><button type="button" id="resetP">Effacer mes communes apprises</button></p>
-<div class="act"><button class="go" value="ok">Fermer</button></div>
 </form></dialog>
-<dialog id="bkD"><form method="dialog"><h2>Sauvegarde de ma progression</h2>
+<dialog id="bkD"><form method="dialog"><div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Sauvegarde</h2></div>
 <p class="sub" id="bkTxt" style="margin:0">Ce code contient toute ta progression : communes, XP, pièces, tenues et réglages. Garde-le en lieu sûr, ou colle-le sur un autre appareil : Réglages › Compte et sauvegarde › Importer une progression.</p>
 <textarea id="bkCode" readonly rows="5" aria-label="Code de ta progression"></textarea><p class="sub" id="bkMsg" role="status" style="margin:0"></p>
-<div class="act"><button type="button" id="bkCopy">Copier le code</button><button class="go" value="x">Fermer</button></div></form></dialog>
+<div class="act"><button type="button" class="go" id="bkCopy">Copier le code</button></div></form></dialog>
 <dialog id="cfgD"><form method="dialog" id="cfgF">
-<h2>Mes communes</h2>
-<fieldset><legend>Territoire</legend>
-<label><input type="radio" name="ter" value="0" checked> Les deux</label><label><input type="radio" name="ter" value="1"> 1er territoire</label><label><input type="radio" name="ter" value="2"> 2nd territoire</label></fieldset>
+<div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Mes communes</h2></div>
+<fieldset class="tri"><legend>Distance</legend>
+<label><input type="radio" name="ter" value="0" checked><span>Toutes</span></label><label><input type="radio" name="ter" value="1"><span>Proches</span></label><label><input type="radio" name="ter" value="2"><span>Plus loin</span></label></fieldset>
 <fieldset><legend>Départements</legend><div id="depBox"></div></fieldset>
 <fieldset><legend>Communes</legend>
 <label>Population minimum <select name="pop"><option value="0">Toutes</option><option value="300">300 hab. et +</option><option value="500">500 hab. et +</option><option value="1000">1 000 hab. et +</option><option value="2000">2 000 hab. et +</option><option value="5000">5 000 hab. et +</option></select></label>
 <label><input type="checkbox" name="hint"> Indiquer le département dans la question</label>
 <div class="sub" id="poolN"></div></fieldset>
-<div class="act"><button value="cancel">Annuler</button><button class="go" value="go">Enregistrer</button></div>
+<div class="act"><button class="go" value="go">Enregistrer</button></div>
 </form></dialog>
-<dialog id="pkD"><form method="dialog"><h2 id="pkT"></h2><div class="pkl" id="pkL"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
-<dialog id="stD"><form method="dialog"><h2>Statistiques</h2><div id="stTxt"></div><div class="act"><button class="ghost" value="x">Fermer</button></div></form></dialog>
-<dialog id="lgD"><form method="dialog"><h2>Les couleurs de la carte</h2><div id="lgTxt"></div><div class="act"><button class="go" value="x">Fermer</button></div></form></dialog>
+<dialog id="pkD"><form method="dialog"><div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pkT"></h2></div><div class="pkl" id="pkL"></div></form></dialog>
+<dialog id="stD"><form method="dialog"><div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Statistiques</h2></div><div id="stTxt"></div></form></dialog>
+<dialog id="lgD"><form method="dialog"><div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Les couleurs de la carte</h2></div><div id="lgTxt"></div></form></dialog>
 <dialog id="endD"><form method="dialog"><h2 id="endT"></h2><div id="endTxt"></div><div class="act" id="endAct"></div><div id="chest" hidden></div></form></dialog>
 <script>
 {
@@ -1568,7 +1613,7 @@ function labels(){clearTimeout(ltim);if(!uiEls.length)uiEls=['#bar','#q','#zoom'
  const PINS=P.set.pins?activePlaces():[];if(w<base.w*.45)for(const g of PINS)cand.push({x:g.x,y:g.y,t:g.n,p:1e11,k:'lm',dot:1,nd:1});
  cand.sort((a,b)=>b.p-a.p);const placed=[],out=[],defs=[];let mk='',nsh=0;
  const shp=[],dots=[],ov=(b,q)=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1],hit=b=>placed.some(q=>ov(b,q));
- for(const e of app.dataset.view==='home'?[...uiEls,...document.querySelectorAll('#home .bchip,#home .pnav button')]:uiEls){if(e.hidden)continue;const u=e.getBoundingClientRect();if(u.width>2&&u.height>2)placed.push([u.left-r.left-3,u.top-r.top-3,u.right-r.left+3,u.bottom-r.top+3])}
+ for(const e of app.dataset.view==='home'?[...uiEls,...document.querySelectorAll('#home .bchip,#home .ordB,#home .pnav button')]:uiEls){if(e.hidden)continue;const u=e.getBoundingClientRect();if(u.width>2&&u.height>2)placed.push([u.left-r.left-3,u.top-r.top-3,u.right-r.left+3,u.bottom-r.top+3])}
  const pinB=[];for(const g of PINS){const px=(g.x-x0)/s,py=(g.y-y0)/s;pinB.push([px-6,py-6,px+6,py+6])}
  const sameT=new Map(),farSame=(t,px,py,d)=>{const a=sameT.get(t);if(a){for(const q of a)if(Math.abs(q[0]-px)<d&&Math.abs(q[1]-py)<d)return false;a.push([px,py])}else sameT.set(t,[[px,py]]);return true};
  for(let i=0;i<C.length;i++)if((marks.has(i)||(focus&&focus.has(i)))&&inV(C[i])){const px=(C[i].x-x0)/s,py=(C[i].y-y0)/s;dots.push([px-9,py-9,px+9,py+9])}
@@ -1836,7 +1881,7 @@ function route(it,out){const i=it.i,st=sess.st;
  }
  dirty()}
 function chooseType(i){const c=getCard(i);if(c.k<KMAX)return{ty:'find',scope:'free'};if(c.n<=0)return{ty:'find',scope:'zone'};if(c.n===1)return{ty:'find',scope:'free'};let r=Math.random();for(const[t,p]of[['write',.15],['phone',.2],['phoneRev',.1]])if(qtOn(t)){if(r<p)return{ty:t};r-=p}return{ty:'find',scope:'free'}}
-const aggOn=()=>P.set.path==='agg'&&HUBS.length>0,curHub=()=>Math.min(HUBS.length-1,Math.max(0,P.set.hub|0));
+const aggOn=()=>!(G&&G.live)&&P.set.path==='agg'&&HUBS.length>0,curHub=()=>Math.min(HUBS.length-1,Math.max(0,P.set.hub|0));
 const axeOn=()=>P.set.path==='axe'&&AXES.length>0,curAxe=()=>Math.min(AXES.length-1,Math.max(0,P.set.axe|0)),axLab=a=>(/^A/.test(a.n)?"l'":'la ')+a.n,axParts=a=>{const A=AXES[a],o=[];for(const side of A.cut?[A.ids.slice(0,A.cut),A.ids.slice(A.cut)]:[A.ids]){const k=Math.ceil(side.length/8);for(let j=0;j<k;j++)o.push(side.slice(Math.round(j*side.length/k),Math.round((j+1)*side.length/k)))}return o};
 /* where the new communes come from, in order: along the current axis then the next ones, or packet after packet */
 function sources(){if(typeof KLringSrc==='function'){const r=KLringSrc();if(r)return r}if(!axeOn())return pkOrder().map(k=>({ids:PK[k].ids,pk:k}));const o=[];for(let n=0;n<AXES.length;n++){const a=(curAxe()+n)%AXES.length;axParts(a).forEach(ids=>o.push({ids,ax:a}))}return o.concat(PK.map((p,k)=>({ids:p.ids,pk:k})).filter(q=>PK[q.pk].L>0))}
@@ -1946,10 +1991,10 @@ function renderHome(){const k=counts(),p=plan();
  if(axeOn()){let a=curAxe(),n=0;while(n<AXES.length&&AXES[a].ids.every(i=>getCard(i))){a=(a+1)%AXES.length;n++}if(n&&n<AXES.length){P.set.axe=a;P.set.ts=now();rem.dirtyM=true;saveLocal();flushSoon()}}
  const axe=axeOn(),axs=axe?AXES.map((a,n)=>{let l=0,m=0;for(const i of a.ids){const c=getCard(i);if(c){l++;if(c.S>=SOLID)m++}}const t=a.ids.length,cur=n===curAxe();
   return'<div class="lv'+(cur?' cur':'')+'"><div class="lt"><b>'+esc(a.n)+(cur?' · en cours':'')+'</b><span class="sub">'+l+' / '+t+'</span></div><div class="sub">'+esc(a.sub)+' · '+a.km+' km dans le territoire</div><div class="lb"><i style="width:'+(l/t*100)+'%"></i><i class="m" style="width:'+(m/t*100)+'%"></i></div><div class="row"><button data-apk="'+n+'">Voir les tronçons</button>'+(cur?'':'<button data-axe="'+n+'">Apprendre par ici</button>')+'</div></div>'}).join(''):'';
- const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div>':'';
+ const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=G&&G.live?KLordCard():HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div>':'';
  const pool=filtered().length,hint=pKnown&&!PERSO.places.length?'<div class="hintP"><span>Temps de trajet : ajoute tes lieux (maison, travail…) pour les voir sur chaque fiche.</span><button id="addPl">Ajouter un lieu</button></div>':'';
  homeEl.innerHTML='<div class="hp" data-pg="play">'+PZ.homeTop(k)+'</div><div class="hp" data-pg="modes">'
- +'<div class="mdh"><h2>Modes de jeu</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+'</button></div><div class="modes">'+[['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°','Quel département ?','À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+(ICO[ic]?ico(ic,22,'currentColor',2.4):ic)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
+ +'<div class="mdh"><h2>Modes</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+ico('sliders',17,'currentColor',2.8)+'</button></div><div class="modes">'+[['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°','Quel département ?','À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
  +PZ.modesFoot()+(G&&G.live?'':hint)+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(ring?KLringList():axe?axs:agg?hubs:lv)
  +'<h2>À réviser cette semaine</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
  +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques</button></div></div></div>';
@@ -1962,13 +2007,13 @@ homeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)ret
  if(b.dataset.apk)return openPackets(0,null,+b.dataset.apk);
  if(b.dataset.axe){P.set.axe=+b.dataset.axe;P.set.path='axe';P.set.ts=now();rem.dirtyM=true;dirty();return renderHome()}
  if(b.dataset.path||b.dataset.hub){if(b.dataset.hub)P.set.hub=+b.dataset.hub;P.set.path=b.dataset.hub?'agg':b.dataset.path;if(P.set.path==='axe'&&P.set.axe==null){const f=AXES.findIndex(a=>a.ids.some(i=>!getCard(i)));P.set.axe=Math.max(0,f)}if(P.set.path==='agg'&&!b.dataset.hub&&P.set.hub==null){const f=HUBS.findIndex(h=>h.pk.some(q=>PK[q].ids.some(i=>!getCard(i))));P.set.hub=Math.max(0,f)}P.set.ts=now();rem.dirtyM=true;dirty();renderHome()}});
-const QTI={find:['pin','#ff5a4d'],mcq:['?','#8a5cd6'],phone:['phone','#2f9d3f'],phoneRev:['phone','#2f9d3f'],write:['pencil','#1f87ad'],time:['clock','#e07a00'],dept:['n°','#ff5a4d'],duel:['users','#8a5cd6']};
+const QTI={find:'trouve',mcq:'qcm',phone:'tel',phoneRev:'tel',write:'ecris',time:'temps',dept:'dept',duel:'duel'};
 function openStats(){const d0=today(),agg={};for(const d in P.ty)if(+d>d0-30)for(const t in P.ty[d]){const a=agg[t]||(agg[t]=[0,0]),v=P.ty[d][t];a[0]+=v[0];a[1]+=v[1]}
  let tot=0,first=0;for(const d in P.days){tot+=P.days[d][0];first+=P.days[d][1]}const pct=tot?Math.round(first/tot*100):0;
  const types=QT.filter(([t])=>agg[t]&&agg[t][0]).map(([t,l])=>{const a=agg[t],pc=Math.round(a[1]/a[0]*100),q=QTI[t];
-  return'<div class="stq"><i class="pic" style="background:'+q[1]+'">'+(ICO[q[0]]?ico(q[0],20,'#fff',2.4):q[0])+'</i><div><b>'+esc(l)+'</b><div class="lb"><i class="m" style="width:'+pc+'%"></i></div></div><em>'+pc+' %</em></div>'}).join('');
+  return'<div class="stq"><i class="pic">'+modePic(q,46)+'</i><div><b>'+esc(l)+'</b>'+gaugeH(pc,100,'','',pc+' %')+'</div></div>'}).join('');
  const hard=C.map((c,i)=>[i,getCard(i)]).filter(a=>a[1]&&(a[1].lap>0||Rnow(a[0])<.8)).sort((a,b)=>b[1].lap-a[1].lap||Rnow(a[0])-Rnow(b[0])).slice(0,10);
- $('#stTxt').innerHTML='<div class="stH" role="img" aria-label="'+pct+' % de réussite, '+fmtN(tot)+' questions"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="'+pct+' 100"/></svg><b>'+pct+' %</b></div><div class="stN"><span><b>'+fmtN(tot)+'</b>'+(tot>1?'questions':'question')+'</span><span><b>'+fmtN(counts().learned)+'</b>communes</span>'+(P.best.c60?'<span><b>'+P.best.c60+'</b>en 60 s</span>':'')+'</div>'
+ $('#stTxt').innerHTML=''+(tot?'<div class="stH"><b>'+pct+'</b><span>% de réussite</span></div>':hard.length?'':'<div class="stH no"><p>Joue une manche, tes résultats s’affichent ici.</p><button type="button" class="go" id="stPlay">Jouer</button></div>')+'<div class="stN"><span><b>'+fmtN(tot)+'</b>'+(tot>1?'questions':'question')+'</span><span><b>'+fmtN(counts().learned)+'</b>communes</span>'+(P.best.c60?'<span><b>'+P.best.c60+'</b>en 60 s</span>':'')+'</div>'
   +(types?'<div class="stC">'+types+'</div>':'')
   +(hard.length?'<div class="stC"><h3>À retravailler</h3><div class="hard">'+hard.map(([i])=>'<button type="button" data-z="'+i+'">'+esc(nm(i))+'</button>').join('')+'</div><button type="button" class="go" id="stRev">Réviser</button></div>':'');
  $('#stD')._hard=hard.map(a=>a[0]);$('#stD').showModal();$('#stD').scrollTop=0}
@@ -1977,19 +2022,19 @@ const STD=['Pas encore vue','Ratée la dernière fois','À revoir aujourd’hui'
 function openLegend(){const n=[0,0,0],st=window.KLst||(i=>getCard(i)?getCard(i).k>=4?2:1:0);for(let i=0;i<C.length;i++)n[st(i)]++;
  $('#lgTxt').innerHTML='<div class="lgl lg3">'+['À apprendre','En cours','Acquises'].map((t,k)=>'<div><i class="c'+k+'"></i><b>'+t+'</b><span class="num">'+fmtN(n[k])+'</span></div>').join('')+'<div><i class="c3"></i><b>Pas dans ton jeu</b></div></div>';$('#lgD').showModal()}
 $('#legend').addEventListener('click',()=>{if(C.length)openLegend()});
-$('#stD').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){$('#stD').close();return startExplore(+b.dataset.z)}if(e.target.closest('#stRev')){const ids=$('#stD')._hard||[];$('#stD').close();if(ids.length)startSession({kind:'ahead',queue:shuffle(ids.slice()).map(i=>({i,ph:'rev',ty:'find',scope:'free',label:'Commune qui résiste'}))})}});
+$('#stD').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){$('#stD').close();return startExplore(+b.dataset.z)}if(e.target.closest('#stPlay')){$('#stD').close();PZ.prio=null;return PZ.play()}if(e.target.closest('#stRev')){const ids=$('#stD')._hard||[];$('#stD').close();if(ids.length)startSession({kind:'ahead',queue:shuffle(ids.slice()).map(i=>({i,ph:'rev',ty:'find',scope:'free',label:'Commune qui résiste'}))})}});
 const stars=ids=>{const all=ids.every(i=>getCard(i));return!all?0:ids.every(i=>getCard(i).S>=SOLID)?3:ids.every(i=>Rnow(i)>=.85)?2:1};
 function openPackets(L,h,ax){if(ax!=null){$('#pkT').textContent='Le long de '+axLab(AXES[ax]);$('#pkL').innerHTML=axParts(ax).map((ids,k)=>{const l=ids.filter(i=>getCard(i)).length,s=stars(ids);
   return'<div><span><b>'+esc(C[ids[0]].sn||C[ids[0]].n)+' → '+esc(C[ids[ids.length-1]].sn||C[ids[ids.length-1]].n)+'</b><br><span class="sub">'+l+' / '+ids.length+' apprises <span class="st">'+'★'.repeat(s)+'☆'.repeat(3-s)+'</span></span></span><button type="button" data-ak="'+ax+'_'+k+'">'+(l===ids.length?'Réviser':'Apprendre')+'</button></div>'}).join('');return $('#pkD').showModal()}
  $('#pkT').textContent=h!=null?'Autour '+de(HUBS[h].n):'Niveau '+L+' · '+LV[L][0];
  $('#pkL').innerHTML=PK.map((p,k)=>{if(h!=null?(p.L||p.h!==h):p.L!==L)return'';const l=p.ids.filter(i=>getCard(i)).length,all=l===p.ids.length,s=!all?0:p.ids.every(i=>getCard(i).S>=SOLID)?3:p.ids.every(i=>Rnow(i)>=.85)?2:1;
-  return'<div><span><b>'+esc(h!=null?cap(p.sub):'Autour '+de(p.n))+'</b><br><span class="sub">'+l+' / '+p.ids.length+' apprises <span class="st">'+'★'.repeat(s)+'☆'.repeat(3-s)+'</span></span></span><button type="button" data-k="'+k+'">'+(all?'Réviser':'Apprendre')+'</button></div>'}).join('');$('#pkD').showModal()}
+  return'<div><span><b>'+esc(h!=null?cap(p.sub):'Autour '+de(p.n))+'</b>'+gaugeH(l,p.ids.length)+(s?'<i class="sts" role="img" aria-label="'+s+' étoiles sur 3">'+[1,2,3].map(x=>starSvg(17,x<=s)).join('')+'</i>':'')+'</span><button type="button" data-k="'+k+'">'+(all?'Réviser':'Apprendre')+'</button></div>'}).join('');$('#pkD').showModal()}
 $('#pkL').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){$('#pkD').close();return startPacket(+b.dataset.k)}const a=e.target.closest('[data-ak]');if(a){const[x,k]=a.dataset.ak.split('_').map(Number);$('#pkD').close();startIds(axParts(x)[k],{ax:x})}});
 function startIds(ids,q,lab){lab=lab||'Révision du tronçon';const nw=ids.filter(i=>!getCard(i)),zone=!!(q.zone||q.ax!=null);if(nw.length){PZ.prio={ids,pk:q.pk,ax:q.ax,zone};const g=nw.slice(0,nw.length<=3?nw.length:nw.length===4?2:3);g.pk=q.pk;g.ax=q.ax;return PZ.play({grp:g})}
  const qq=shuffle(ids.slice()).map(i=>({i,ph:'rev',ty:'find',scope:'zone',label:lab}));for(const i of shuffle(ids.slice())){if(qq.length>=10)break;qq.push({i,ph:'bonus',ty:qtOn('mcq')?'mcq':'find',scope:'free',label:lab})}startSession({kind:'ahead',pzone:zone,queue:qq})}
 const F=$('#cfgF');
 function poolN(){const d=new FormData(F),t=+d.get('ter'),p=+d.get('pop'),ds=d.getAll('dep');$('#poolN').textContent=pl(C.filter(c=>(!t||c.t===t)&&ds.includes(c.d)&&c.p>=p).length,'commune')+' dans la sélection'}
-function openCfg(){const t2=new Set(C.map(c=>c.t)).size>1;F.querySelector('fieldset').hidden=!t2;if(!t2)cfg.ter=0;F.ter.value=cfg.ter;F.pop.value=cfg.pop;F.hint.checked=cfg.hint;F.querySelectorAll('[name=dep]').forEach(x=>x.checked=!cfg.deps||cfg.deps.includes(x.value));poolN();$('#cfgD').showModal()}
+function openCfg(){const t2=new Set(C.map(c=>c.t)).size>1;F.querySelector('fieldset').hidden=!t2;{const z=window.KC&&KC.state?KC.state().zone:null,l=z&&z.list;F.querySelector('legend').textContent=l?'Territoire':'Distance';F.querySelectorAll('.tri span').forEach((e,k)=>{e.textContent=(l?['Les deux','1er','2nd']:['Toutes','Proches','Plus loin'])[k]})}if(!t2)cfg.ter=0;F.ter.value=cfg.ter;F.pop.value=cfg.pop;F.hint.checked=cfg.hint;F.querySelectorAll('[name=dep]').forEach(x=>x.checked=!cfg.deps||cfg.deps.includes(x.value));poolN();$('#cfgD').showModal()}
 F.addEventListener('change',poolN);
 $('#cfgD').addEventListener('close',()=>{if($('#cfgD').returnValue!=='go')return;const d=new FormData(F),ds=d.getAll('dep');cfg={ter:+d.get('ter'),pop:+d.get('pop'),len:10,hint:!!d.get('hint'),deps:ds.length===DEPS.length?null:ds};try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}renderHome()});
 const SF=$('#setD form');
@@ -2180,7 +2225,7 @@ const xpBase=(ok,nt)=>!ok?0:nt<=0?10:nt===1?5:3;
 function label(c){const g=c.g,s=g>1?'s':'';switch(c.id){case'man':return'Finir '+g+' manche'+s;case'first':return g+' du premier coup';case'combo':return g+' bonnes d’affilée';
  case'perfect':return g===1?'Faire un 100\u00a0%':'Faire '+g+' fois 100\u00a0%';case'xp':return'Gagner '+g+' XP';case'frag':return'Revoir '+g+' commune'+s;
  case'pack':return'Finir un paquet';case'good':return'Consolider '+g+' commune'+s;case'mode':return String(MODES[c.a]||'').replace(' ?','\u00a0?');
- case'fiche':return'Ouvrir '+g+' fiches';case'zone':return'Jouer par agglo';case'rec60':return'Record du défi 60 s';
+ case'fiche':return'Ouvrir '+g+' fiches';case'zone':return'Autour d’une ville';case'rec60':return'Record du défi 60 s';
  case'ampm':return'Avant 9 h, après 18 h';case'friend':return'Ajouter un ami';default:return''}}
 return{RAR,RARN,PAL,FAM,FAMN,MODES,RARE,clock,fresh,fix,level,mult,key,sizes,goalOf,manche,options,draw,roll,reroll,canReroll,doable,mend,open,boost,progress,begin,tick,play,useRes,useBag,buyGel,buyItem,leagueEnd,xpBase,label,monthGoal,monKey,sevenFull};
 })();
@@ -2288,6 +2333,27 @@ function bagStage(rar) {
     + '</div>';
 }
 
+/* ----- the pictures of the game modes, drawn like the bags, the trophy and the tabs: flat colours, a darker lip at the foot, no outline, no frame.
+   One object for each mode, always the same: in the list, on the page of the mode and in the statistics. 58 x 58. ----- */
+const MPIC = {
+  trouve: '<ellipse cx="29" cy="46" rx="20" ry="8" fill="#3f7a2c"/><ellipse cx="29" cy="43" rx="20" ry="8" fill="#8ed04f"/><path d="M29 44C20 33 14 28 14 19a15 15 0 0 1 30 0c0 9-6 14-15 25z" fill="#c9301a"/><path d="M29 40C20 30 14 26 14 18a15 15 0 0 1 30 0c0 8-6 12-15 22z" fill="#ff5a3c"/><circle cx="29" cy="18" r="6" fill="#fff"/>',
+  tel: '<rect x="15" y="4" width="28" height="51" rx="7" fill="#0b3d4c"/><rect x="15" y="4" width="28" height="47" rx="7" fill="#17637a"/><rect x="19" y="10" width="20" height="32" rx="3" fill="#a9dcf5"/><circle cx="29" cy="46.500" r="2.300" fill="#a9dcf5"/><path d="M22 14h27a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H34l-7 7v-7h-5a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5z" fill="#e28a00"/><path d="M22 11h27a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H34l-7 7v-7h-5a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5z" fill="#ffc21a"/><path d="M24 18h23M24 24h14" stroke="#8a4b12" stroke-width="3" stroke-linecap="round"/>',
+  qcm: '<path d="M18 18c0-8 5-11 12-11s12 4 12 10-5 8-8 11c-3 2-4 4-4 7" fill="none" stroke="#e28a00" stroke-width="10" stroke-linecap="round" transform="translate(-1 3)"/><path d="M18 18c0-8 5-11 12-11s12 4 12 10-5 8-8 11c-3 2-4 4-4 7" fill="none" stroke="#ffc21a" stroke-width="10" stroke-linecap="round" transform="translate(-1 0)"/><circle cx="29" cy="50" r="6" fill="#c9301a"/><circle cx="29" cy="48" r="6" fill="#ff5a3c"/>',
+  ecris: '<path d="M6 52l3-14L40 7a5 5 0 0 1 7 0l4 4a5 5 0 0 1 0 7L20 49z" fill="#e28a00"/><path d="M9 38L36 11l11 11-27 27z" fill="#ffc21a"/><path d="M14.500 43.500l27-27 5.500 5.500-27 27z" fill="#e28a00"/><path d="M36 11l4-4a5 5 0 0 1 7 0l4 4a5 5 0 0 1 0 7l-4 4z" fill="#ff5a3c"/><path d="M33.500 13.500L36 11l11 11-2.500 2.500z" fill="#d5e6ec"/><path d="M6 52l3-14 11 11z" fill="#ffe3b8"/><path d="M6 52l1.300-6 4.700 4.700z" fill="#17323e"/>',
+  temps: '<rect x="8" y="42" width="10" height="11" rx="3" fill="#17323e"/><rect x="40" y="42" width="10" height="11" rx="3" fill="#17323e"/><path d="M12 24l4-11a6 6 0 0 1 6-4h14a6 6 0 0 1 6 4l4 11z" fill="#c9301a"/><path d="M16.500 24l3-8a3 3 0 0 1 3-2h13a3 3 0 0 1 3 2l3 8z" fill="#a9dcf5"/><rect x="4" y="22" width="50" height="26" rx="8" fill="#c9301a"/><rect x="4" y="22" width="50" height="21" rx="8" fill="#ff5a3c"/><circle cx="13" cy="32" r="4.500" fill="#ffe27a"/><circle cx="45" cy="32" r="4.500" fill="#ffe27a"/><rect x="22" y="30" width="14" height="5" rx="2.500" fill="#c9301a"/>',
+  dept: '<path d="M7 20c0-7 9-13 20-14s24 4 24 13c0 7 2 9 1 15-2 11-13 19-25 19S6 44 7 34z" fill="#3f7a2c"/><path d="M27 5C15 5 7 11 7 18s-2 9 0 15c2 9 11 16 20 16l3-20z" fill="#8ed04f"/><path d="M27 5c12-1 24 4 24 12 0 5 1 8 1 11l-22 1z" fill="#ffc21a"/><path d="M30 29l22-1c1 12-12 21-25 21z" fill="#ff8a4a"/><path d="M27 6l3 23-3 19M30 29l21-1" fill="none" stroke="#fffbe0" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"/>',
+  chrono: '<rect x="23" y="2" width="12" height="8" rx="3" fill="#e28a00"/><path d="M46 11l5 5" stroke="#e28a00" stroke-width="6" stroke-linecap="round"/><circle cx="29" cy="34" r="22" fill="#c9301a"/><circle cx="29" cy="31" r="22" fill="#ff5a3c"/><circle cx="29" cy="31" r="15.500" fill="#fff"/><path d="M29 31V15.500A15.500 15.500 0 0 1 44.500 31z" fill="#ffc21a"/><path d="M29 31V20" stroke="#17323e" stroke-width="4" stroke-linecap="round"/><circle cx="29" cy="31" r="3.500" fill="#17323e"/>',
+  remplis: '<path d="M4 14l16-6 18 6 16-6v38l-16 7-18-7-16 7z" fill="#3f7a2c"/><path d="M4 11l16-6v37L4 49z" fill="#8ed04f"/><path d="M20 5l18 6v37l-18-6z" fill="#b7e57f"/><path d="M38 11l16-6v37l-16 6z" fill="#8ed04f"/><circle cx="12" cy="23" r="4" fill="#fff"/><circle cx="28" cy="18" r="4" fill="#fff"/><circle cx="46" cy="21" r="4" fill="#fff"/><circle cx="13" cy="37" r="4" fill="#ff5a3c"/><circle cx="30" cy="33" r="4" fill="#ff5a3c"/><circle cx="46" cy="35" r="4" fill="#fff"/>',
+  explore: '<circle cx="29" cy="32" r="24" fill="#e28a00"/><circle cx="29" cy="28" r="24" fill="#ffc21a"/><circle cx="29" cy="28" r="18" fill="#fff"/><path d="M29 13v3M29 40v3M14 28h3M41 28h3" stroke="#a9c0ca" stroke-width="3" stroke-linecap="round"/><path d="M39 18L33.500 32.500 24.500 23.500z" fill="#ff5a3c"/><path d="M19 38l5.500-14.500 9 9z" fill="#17637a"/>',
+  parcours: '<ellipse cx="29" cy="51" rx="15" ry="5.500" fill="#3f7a2c"/><ellipse cx="29" cy="49" rx="15" ry="5.500" fill="#8ed04f"/><rect x="26" y="2" width="6" height="48" rx="3" fill="#8a4b12"/><path d="M20 9h25l9 7-9 7H20z" fill="#e28a00"/><path d="M20 6h25l9 7-9 7H20z" fill="#ffc21a"/><path d="M38 28H13l-9 7 9 7h25z" fill="#1d4bb0"/><path d="M38 25H13l-9 7 9 7h25z" fill="#3f86f7"/>',
+  duel: '<path d="M19 50C11 40 5 35 5 26a14 14 0 0 1 28 0c0 9-6 14-14 24z" fill="#1d4bb0"/><path d="M19 46C11 37 5 32 5 24a14 14 0 0 1 28 0c0 8-6 13-14 22z" fill="#3f86f7"/><circle cx="19" cy="24" r="5.500" fill="#fff"/><path d="M39 50c-8-10-14-15-14-24a14 14 0 0 1 28 0c0 9-6 14-14 24z" fill="#c9301a"/><path d="M39 46c-8-9-14-14-14-22a14 14 0 0 1 28 0c0 8-6 13-14 22z" fill="#ff5a3c"/><circle cx="39" cy="24" r="5.500" fill="#fff"/>',
+  // which communes first (kc.js, ordCards)
+  grandes: '<ellipse cx="29" cy="47" rx="27" ry="9.500" fill="#3f7a2c"/><ellipse cx="29" cy="43.500" rx="27" ry="9.500" fill="#8ed04f"/><rect x="6" y="24" width="13" height="21" rx="1.500" fill="#fff"/><path d="M14.1 24h3.4a1.500 1.500 0 0 1 1.500 1.500v19.5h-4.9z" fill="#d5e6ec"/><rect x="8.4" y="29" width="3.6" height="4.600" rx=".8" fill="#a9dcf5"/><rect x="20" y="3" width="18" height="43" rx="1.500" fill="#ffc21a"/><path d="M31.2 3h5.3a1.500 1.500 0 0 1 1.500 1.500v41.5h-6.8z" fill="#e28a00"/><rect x="22.4" y="8" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="22.4" y="18" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="22.4" y="28" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="26.96" y="8" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="26.96" y="18" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="26.96" y="28" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="39" y="16" width="13" height="29" rx="1.500" fill="#ff5a3c"/><path d="M47.1 16h3.4a1.500 1.500 0 0 1 1.500 1.500v27.5h-4.9z" fill="#c9301a"/><rect x="41.4" y="21" width="3.6" height="4.600" rx=".8" fill="#fff"/><rect x="41.4" y="31" width="3.6" height="4.600" rx=".8" fill="#fff"/>',
+  proches: '<ellipse cx="29" cy="42" rx="28" ry="14" fill="#3f7a2c"/><ellipse cx="29" cy="38.500" rx="28" ry="14" fill="#8ed04f"/><ellipse cx="29" cy="38.500" rx="20" ry="9.500" fill="#b7e57f"/><path d="M29 40C21 29 16 25 16 16a13 13 0 0 1 26 0c0 9-5 13-13 24z" fill="#c9301a"/><path d="M29 36.500C21 27 16 23 16 15a13 13 0 0 1 26 0c0 8-5 12-13 21.500z" fill="#ff5a3c"/><circle cx="29" cy="15" r="5.300" fill="#fff"/><g transform="translate(10 35.5) scale(1.12)"><path d="M-6 0h12v9H-6z" fill="#fff"/><path d="M0 0h6v9H0z" fill="#d5e6ec"/><path d="M-8 1L0-7l8 8z" fill="#ffc21a"/><path d="M0-7l8 8H0z" fill="#e28a00"/></g><g transform="translate(48 35.5) scale(1.12)"><path d="M-6 0h12v9H-6z" fill="#fff"/><path d="M0 0h6v9H0z" fill="#d5e6ec"/><path d="M-8 1L0-7l8 8z" fill="#ffc21a"/><path d="M0-7l8 8H0z" fill="#e28a00"/></g>',
+};
+const modePic = (k, sz) => '<svg aria-hidden="true" width="' + sz + '" height="' + sz + '" viewBox="0 0 58 58" style="display:block;flex:none">' + (MPIC[k] || MPIC.trouve) + '</svg>';
+window.OUKpic = modePic;   // for kc.js
+
 /* the wordmark (logo chosen on 22/12): « Ouk’cé » and a question mark whose dot is the pin */
 const OUKLOGO='<span class="lg" role="img" aria-label="Ouk’cé ?">Ouk<span class="lgA">’</span>cé<svg class="lgQ" viewBox="0 0 108 180" aria-hidden="true"><path d="M22 48 C22 24 38 16 54 16 C74 16 86 28 86 44 C86 60 74 67 64 74 C56 79 52 85 52 96" fill="none" stroke="#ffd43b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="52" cy="174" rx="17" ry="5" fill="#ff4d97"/><path fill="#ffd43b" fill-rule="evenodd" d="M52 172 C43 160 31 151 31 135 A21 21 0 1 1 73 135 C73 151 61 160 52 172 Z M44 135 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/><path fill="#000" fill-opacity="0.13" fill-rule="evenodd" d="M52 114 A21 21 0 0 1 73 135 C73 151 61 160 52 172 Z M52 127 a8 8 0 0 1 0 16 Z"/></svg></span>';
 /* ---------- Patelin: manches of ten questions, XP, chests, streak. The rules themselves are in PR, above. ---------- */
@@ -2328,7 +2394,6 @@ function avatarSvg(sz,a,label){a=a||{};const cl=(v,d)=>typeof v==='string'&&/^#[
  else if(hat==='canotier')p.push('<rect x="41" y="26" width="38" height="16" rx="3" fill="#f3e3b0"/><rect x="41" y="34" width="38" height="6" fill="#2b3a67"/><ellipse cx="60" cy="43" rx="32" ry="6" fill="#f3e3b0" stroke="#d9c27a" stroke-width="1.5"/>');
  else if(hat==='explorateur')p.push('<path d="M40 44c0-12 8-20 20-20s20 8 20 20z" fill="#c9a36a"/><ellipse cx="60" cy="45" rx="34" ry="7" fill="#b58a4c"/><path d="M40 40h40" stroke="#6b4a1f" stroke-width="4"/>');
  return'<svg '+(label?'role="img" aria-label="'+esc(label)+'"':'aria-hidden="true"')+' width="'+sz+'" height="'+sz+'" viewBox="0 0 120 120" style="display:block;flex:none"><defs><clipPath id="av'+i+'"><circle cx="60" cy="60" r="60"/></clipPath></defs><circle cx="60" cy="60" r="60" fill="'+cl(a.bg,'#2f6fc4')+'"/><g clip-path="url(#av'+i+')">'+p.join('')+'</g></svg>'}
-function badgeSvg(sz,got,txt){return'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" style="display:block;flex:none"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="'+(got?'#d8232a':'#e6ebf2')+'" stroke="'+(got?'#ffcc00':'#b9c4d3')+'" stroke-width="5" stroke-linejoin="round"/><g transform="translate(30 '+(txt?18:26)+') scale(1.65)" fill="none" stroke="'+(got?'#fff':'#7b889c')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icoIn('crown')+'</g>'+(txt?'<text x="50" y="78" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="900" font-size="15" fill="'+(got?'#fff':'#7b889c')+'">'+esc(txt)+'</text>':'')+'</svg>'}
 const barH=(pc,cls)=>'<div class="pbar '+(cls||'')+'"><i style="width:'+clamp(pc,0,100).toFixed(1)+'%"></i></div>';
 const gelsH=n=>'<span class="gels" role="img" aria-label="Gels de série : '+n+' sur 2">'+[1,2].map(k=>'<i class="'+(n>=k?'on':'')+'">'+ico('snow',14,'currentColor',2.4)+'</i>').join('')+'</span>';
 const boostTxt=()=>{const m=PR.mult(G1,now());if(m<=1)return'';const s=Math.max(0,Math.round((G1.bo.until-now())/1000));return'×'+fx(m)+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -2415,7 +2480,7 @@ function mkManche(o){o=o||{};const N=PZ.N(),one=PZ.first(),half=one?N:Math.ceil(
  /* « which of these two »: never right after the mistake. It comes after five other questions at least, or waits for a later manche. */
  if(!o.dry&&!q.some(it=>it.ty==='duel')&&nQ(q)>=5){const du=duelItems(1)[0];if(du){let n=0,at=q.length;for(let x=0;x<q.length;x++)if(isQ(q[x])&&++n===5){at=x+1;break}q.splice(at,0,du)}}
  if(o.dry)return{rev:revs.length,nw:grp?grp.length:0,grp,fill,carry:nQ(carry),n:Math.min(N,nQ(q)),focus};
- return{kind:'day',day:d,queue:q,learn:sv&&sv.learn||{},duels:sv&&sv.duels||0,pzone:aggOn()||axeOn()||!!(PZ.prio&&PZ.prio.zone)}}
+ return{kind:'day',day:d,queue:q,learn:sv&&sv.learn||{},duels:sv&&sv.duels||0,pzone:aggOn()||axeOn()||(typeof KLnear==='function'&&KLnear())||!!(PZ.prio&&PZ.prio.zone)}}
 PZ.play=o=>{PZ.roll();PZ.mend();startSession(mkManche(o))};
 
 /* ----- during a manche ----- */
@@ -2551,10 +2616,11 @@ PZ.hdr=()=>{const e=$('#pfBtn');if(!e)return;document.documentElement.dataset.an
  $('#chC').innerHTML=ico('coin',19,'#ffcc00',2.3)+'<b>'+fmtN(G1.coins)+'</b>';$('#chC').setAttribute('aria-label','Mes pièces : '+G1.coins+', pour la tenue de mon avatar')};
 const GO={mode:1,fiche:1,zone:1,rec60:1};
 /* a gauge, the same everywhere (missions, Sunday bag, badge, end of a manche): the count inside, green once full */
-const gaugeH=(p,g,cls,st)=>'<div class="gg"><div class="pbar'+(p>=g?' mt':'')+(cls||'')+'"><i style="width:'+clamp(p/g*100,0,100).toFixed(1)+'%'+(st||'')+'"></i></div><b>'+fmtN(Math.min(p,g))+' / '+fmtN(g)+'</b></div>';
+const gaugeH=(p,g,cls,st,txt)=>'<div class="gg"><div class="pbar'+(p>=g?' mt':'')+(cls||'')+'"><i style="width:'+clamp(p/g*100,0,100).toFixed(1)+'%'+(st||'')+'"></i></div><b>'+(txt||fmtN(Math.min(p,g))+' / '+fmtN(g))+'</b></div>';
+const starSvg=(sz,on)=>'<svg aria-hidden="true" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24"><path d="M12 2.500l3 6.100 6.700 1-4.900 4.700 1.200 6.700-6-3.200-6 3.200 1.200-6.700-4.900-4.700 6.700-1z" fill="'+(on?'#ffb000':'#d5e6ec')+'" stroke="'+(on?'#ffb000':'#d5e6ec')+'" stroke-width="2" stroke-linejoin="round"/></svg>';
 const okH='<span class="okb" role="img" aria-label="Terminé">'+ico('check',15,'#fff',3.4)+'</span>';
 const misH=(c,k,ctx,T)=>{const done=!!c.o,can=!done&&PR.canReroll(G1,T,ctx,k),lab=esc(PR.label(c));
- return'<div class="mis'+(done?' done':'')+'">'+chestSvg(60,c.r,done)+'<div class="mx"><div class="mt1">'+(!done&&GO[c.id]?'<button type="button" class="ml lk" data-go="'+(c.id==='mode'?c.a:c.id)+'">'+lab+ico('next',15,'currentColor',3)+'</button>':'<span class="ml">'+lab+'</span>')
+ return'<div class="mis'+(done?' done':'')+'">'+chestSvg(60,c.r,done)+'<div class="mx"><div class="mt1">'+(done?'<span class="ml">'+lab+'</span>':'<button type="button" class="ml lk" data-go="'+(c.id==='mode'?c.a:GO[c.id]?c.id:'play')+'">'+lab+ico('next',15,'currentColor',3)+'</button>')
   +(done?okH:can?'<button type="button" class="rr" data-rr="'+k+'" aria-label="Changer cette mission pour 20 pièces">'+ico('repeat',17)+'</button>':'')+'</div>'+gaugeH(done?c.g:c.p,c.g)+'</div></div>'};
 /* whatever the phone, a screen must fit: it is measured once drawn and, if it is too tall, the least useful details go, step by step */
 PZ.fitBox=(el,max)=>{if(!el)return 0;let k=0;for(;k<=max;k++){el.dataset.fit=k;if(el.scrollHeight<=el.clientHeight+1)break}if(k>max)el.dataset.fit=max;return+el.dataset.fit};
@@ -2570,13 +2636,13 @@ PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.le
  const b=S.st.brk,nts=S.notes||[],gel=nts.find(n=>n.t==='gel'),brk=nts.find(n=>n.t==='brk');let nt='';
  const fresh=!d.man;   // once a manche is finished today, what happened to the streak before is over
  if(PZ.brk())nt=PZ.saveH(b.n,Math.min(1,d.man));
- else if(gel&&fresh)nt=N('snow','#a9d4f5','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
+ else if(gel&&fresh&&!brk)nt=N('snow','#a9d4f5','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
  else if(zc.on&&zc.learned>=zc.n)nt=N('map','#ffcc00','Tu as vu toutes les communes de ta zone. Agrandis-la : Profil › Ma zone.');
  else if(brk&&fresh)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours est finie. On repart !');
  else if(PZ.gelTip())nt=N('snow','#a9d4f5','Protège ta série de '+S.st.n+' jours avec un gel.','nGel');
  /* one line of news, the button. No count of communes (it is in the profile), nothing about a booster that waits: it shows itself when the manche starts (PZ.boostGo) */
  return'<i id="hStat" hidden></i>'+boostChip()+(PZ.extNote?PZ.extNote():'')+nt
-  +'<div class="today"><button class="cta" id="start"><b>Jouer</b><span>'+cap1(bits.join(', '))+'</span></button></div>'};
+  +(typeof KLordB==='function'?KLordB():'')+'<div class="today"><button class="cta" id="start"><b>Jouer</b><span>'+cap1(bits.join(', '))+'</span></button></div>'};
 /* a streak worth keeping, no freeze, and the coins to buy one: said once a week, for a day, after the manche of the day */
 PZ.gelTip=()=>{const T=T0(),S=G1;if(!(S.day&&S.day.man&&S.st.n>=3&&S.gels<1&&S.coins>=100))return false;let j=0;try{j=+localStorage.getItem('oukGel')||0}catch(e){}
  if(j&&j!==T.J&&T.J-j<7)return false;if(j!==T.J)try{localStorage.setItem('oukGel',T.J)}catch(e){}return true};
@@ -2588,17 +2654,20 @@ PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.mend();PZ.tab='bags';LG.open='';cons
  PZ.scr('<div class="scr-h"><h2>Bagages</h2>'+PZ.coinH()+'</div><div class="scb bgs">'
   +(n?'<button type="button" class="cta sm" id="pend"><b>'+(n>1?'Ouvrir mes '+n+' bagages':'Ouvrir mon bagage')+'</b></button>':'')
   +'<section><h3>Aujourd’hui</h3>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</section>'
-  +'<section>'+soon+row(chestSvg(60,'argent'),'Bagage du dimanche',bar(S.wk.ch,12))+'</div>'+row(badgeSvg(60,mo.ok),'Badge '+deMois(T.mon),bar(mo.n,mo.g))+'</div></section></div>')};
+  +'<section>'+soon+row(chestSvg(60,'argent'),'Bagage du dimanche',bar(S.wk.ch,12))+'</div>'+row(monSvg(T.mon,!!mo.ok,mo.n/mo.g*100),'Badge '+deMois(T.mon),bar(mo.n,mo.g))+'</div></section></div>')};
 PZ.hst=k=>{const z=PZ.zc();return(z.on?z.learned:k.learned)+' / '+fmtN(z.n)};
 /* the pages of the home panel (play, modes, paths): one at a time, so that nothing needs scrolling */
-PZ.modesFoot=()=>'<button type="button" class="ghost" data-pgo="path">'+ico('map',20)+'Parcours et paquets'+ico('next',16)+'</button>';
+PZ.modesFoot=()=>'<button type="button" class="ghost" data-pgo="path">'+modePic('parcours',34)+'<span>Parcours</span>'+ico('next',16)+'</button>';
 PZ.pathHead=()=>'<div class="hp-h"><button type="button" data-pgo="modes" aria-label="Retour aux modes de jeu">'+ico('left',20)+'</button><h2>Parcours</h2></div>';
 PZ.pg=p=>{if(p)PZ.cur=p;const c=PZ.cur||'play';app.dataset.legacy=location.hash==='#nochest'?1:'';homeEl.dataset.pg=location.hash==='#nochest'?'all':c;app.dataset.hp=location.hash==='#nochest'?'':c;PZ.fit();
  homeEl.querySelectorAll('.pnav [data-nav]').forEach(b=>{if(b.dataset.nav===(c==='path'?'modes':c))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})};
-const homeTap=e=>{const b=e.target.closest('button');if(!b)return;const inD=PZ.tab==='bags'&&!$('#scr').hidden;if(inD&&b.dataset.go){PZ.scr('');renderHome()}
+/* the mission « autour d'une ville »: a manche on the nearest town with something left to learn. The order the player chose does not change. */
+PZ.town=()=>{const L=HUBS.flatMap(h=>h.pk.map(q=>[h,q])),x=L.find(a=>PK[a[1]].ids.some(i=>!getCard(i)&&inZone(i)))||L[0];if(!x)return PZ.pg('path');startIds(PK[x[1]].ids,{pk:x[1],zone:true},'Autour '+de(x[0].n))};
+const homeTap=e=>{const m=e.target.closest('.mis'),b=e.target.closest('button')||(m&&m.querySelector('[data-go]'));if(!b)return;   // the whole line of a mission is its button
+const inD=PZ.tab==='bags'&&!$('#scr').hidden;if(inD&&b.dataset.go){PZ.scr('');renderHome()}
  if(b.dataset.pgo)return PZ.pg(b.dataset.pgo);
  if(b.id==='pend')return PZ.openPend();if(b.id==='nGel')return PZ.slide('prof',()=>PZ.profile('serie'));
- if(b.dataset.go){const g=b.dataset.go;if(g==='chrono'||g==='rec60')return startChrono();if(g==='fiche')return startExplore();if(g==='zone'){PZ.pg('path');return toast('Choisis « Par agglo. », puis joue une manche.')}return PZ.pickMode(g)}
+ if(b.dataset.go){const g=b.dataset.go;if(g==='play'){PZ.prio=null;return PZ.play()}if(g==='chrono'||g==='rec60')return startChrono();if(g==='fiche')return startExplore();if(g==='zone')return PZ.town();return PZ.pickMode(g)}
  if(b.dataset.rr!=null){if(PZ.fresh())return;const k=+b.dataset.rr;if(G1.coins<20)return toast('Il faut 20 pièces pour changer une mission.');
   if(!(b._ok>performance.now())){b._ok=performance.now()+4000;b.classList.add('sure');b.innerHTML=ico('coin',16)+'<b>20</b>';return toast('Touche encore pour changer cette mission (20 pièces).')}
   if(PR.reroll(G1,T0(),PZ.ctx(),Math.random,k)){saveG();renderHome();PZ.hdr();if(inD)PZ.bags();toast('Nouvelle mission.')}else toast('Pas d’autre mission possible aujourd’hui.')}};
@@ -2612,6 +2681,7 @@ PZ.table=()=>{if(!$('#scr').hidden){LG.open='';PZ.tab='play';PZ.scr('')}app.data
 PZ.scr=h=>{const e=$('#scr');e.hidden=!h;e.innerHTML=h?h+PZ.nav(PZ.tab):'';/* the tabs stay at the foot of every screen */$('main').inert=!!h;$('#hdr').inert=!!h;if(h){e.scrollTop=0;const x=$('#scrX');if(x&&!coarse)x.focus({preventScroll:true});PZ.fit()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scr').hidden&&!document.querySelector('dialog[open]')){LG.open='';PZ.scr('');renderHome()}});
 /* the coins one has, at the top of every screen where some can be spent */
+PZ.bagPic=sz=>chestSvg(sz,'legendaire');
 PZ.coinH=()=>'<span class="chip" role="img" aria-label="Pièces : '+G1.coins+'">'+ico('coin',19)+'<b>'+fmtN(G1.coins)+'</b></span>';
 const priceH=n=>'<span class="prc'+(G1.coins<n?' no':'')+'">'+ico('coin',20)+'<b>'+fmtN(n)+'</b></span>';
 /* the drawings of the profile: the big flame (put out when the day has not been played), a cube of ice, the medals */
@@ -2621,7 +2691,7 @@ const palSvg=(n,got)=>'<svg class="med'+(got?'':' no')+'" aria-hidden="true" vie
 const monSvg=(k,got,pc)=>'<svg class="med mon'+(got?'':' no')+'" aria-hidden="true" viewBox="0 0 100 112"><path class="m0" d="M50 12 92 35v48l-42 23L8 83V35z"/><path class="m1" d="M50 4 92 27v48L50 98 8 75V27z"/><path class="m2" d="M50 16 81 33v36L50 86 19 69V33z"/>'+(got?'':'<path class="m4" pathLength="100" stroke-dasharray="'+clamp(pc,0,100).toFixed(0)+' 100" d="M50 10 86.500 30v42L50 92 13.500 72V30z"/>')+'<g transform="translate(29 20) scale(1.75)" class="m5">'+icoIn('crown')+'</g><text x="50" y="76" text-anchor="middle">'+moisDe(k).slice(0,/^(juin|juil)/.test(moisDe(k))?4:3).toUpperCase()+'</text></svg>';
 PZ.ptab='moi';
 PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T0(),S=G1,lv=PR.level(S.xp),k=counts(),m=PR.mult(S,T.ms),t=PZ.ptab,zc=PZ.zc();let body='';
- if(t==='moi')body='<div class="pfH"><button type="button" class="pfav" id="pfWear" aria-label="Changer de tenue">'+avatarSvg(132,S.av,'Mon avatar')+'<span class="pfL">'+lv.n+'</span><span class="pfT">'+ico('shirt',20)+'</span></button><form id="nmF"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Mon pseudo" value="'+esc(S.name)+'"></form><div class="pfX" role="img" aria-label="Niveau '+lv.n+' : '+fmtN(lv.got)+' XP sur '+fmtN(lv.need)+'">'+barH(lv.got/lv.need*100,'xp')+'<b>'+fmtN(lv.got)+' / '+fmtN(lv.need)+' XP</b></div></div>'
+ if(t==='moi')body='<div class="pfH"><button type="button" class="pfav" id="pfWear" aria-label="Changer de tenue">'+avatarSvg(132,S.av,'Mon avatar')+'<span class="pfL">'+lv.n+'</span><span class="pfT">'+ico('shirt',20)+'</span></button><form id="nmF"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Mon pseudo" value="'+esc(S.name)+'"></form><div class="pfX" role="img" aria-label="Niveau '+lv.n+' : '+fmtN(lv.got)+' XP sur '+fmtN(lv.need)+'">'+gaugeH(lv.got,lv.need,'','',fmtN(lv.got)+' / '+fmtN(lv.need)+' XP')+'</div></div>'
   +'<div class="tls"><div>'+ico('bolt',30,'#ffb000')+'<b>'+fmtN(S.xp)+'</b><span>XP</span></div><div>'+fireSvg(28,!S.st.n)+'<b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours':'jour')+'</span></div><div>'+ico('check',30,'#3f9d2f',3.4)+'<b>'+fmtN(k.learned)+'</b><span>'+(k.learned>1?'apprises':'apprise')+'</span></div></div>'
   +(PZ.zoneCard?PZ.zoneCard(k):'<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(zc.on?fmtN(zc.n)+' communes choisies sur '+fmtN(C.length)+', dont '+zc.learned+' déjà vues.':fmtN(C.length)+' communes (toutes), dont '+k.learned+' déjà vues.')+'</span></div><button type="button" id="pfZone">Modifier</button></div>')
   +'<div class="row pfb"><button type="button" class="ghost" id="pfStats">'+ico('chart',18)+'Statistiques</button><button type="button" class="ghost" id="pfSet">'+ico('sliders',18)+'Réglages</button></div>';
@@ -2633,7 +2703,7 @@ PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T
   body='<div class="srH" role="img" aria-label="Série : '+pl(S.st.n,'jour')+', record '+S.st.best+'">'+fireSvg(84,!S.st.n||!pd)+'<p><span><b>'+S.st.n+'</b> '+(S.st.n>1?'jours':'jour')+'</span>'+(S.st.best>S.st.n?'<small>Record '+S.st.best+'</small>':'')+'</p></div>'
    +'<div class="pcard wkd" role="img" aria-label="Cette semaine">'+wk+'</div>'
    +'<div class="pcard shp"><span class="ics" role="img" aria-label="Gels : '+S.gels+' sur 2">'+iceSvg(58,S.gels>0)+iceSvg(58,S.gels>1)+'</span><div><b>Gels</b><span class="psub">Sauvent ta série</span></div>'+(S.gels>=2?'<span class="okb big" role="img" aria-label="Réserve pleine">'+ico('check',22,'#fff',3.4)+'</span>':'<button type="button" class="buy" id="buyGel" aria-label="Acheter un gel, 100 pièces">'+priceH(100)+'</button>')+'</div>'
-   +'<div class="pcard shp">'+chestSvg(66,'argent')+'<div class="gw"><b>Bagage du dimanche</b><div class="mb">'+barH(S.wk.ch/12*100)+'<span>'+Math.min(12,S.wk.ch)+' / 12</span></div></div></div>'
+   +'<div class="pcard shp">'+chestSvg(66,'argent')+'<div class="gw"><b>Bagage du dimanche</b>'+gaugeH(S.wk.ch,12)+'</div></div>'
    +bo.join('')}
  else{const months=Object.keys(S.mo).filter(x=>S.mo[x].ok).sort().slice(-6),cur=S.mo[T.mon],nx=PR.PAL.filter(p=>!S.pal.includes(p)).slice(0,Math.max(3,6-S.pal.length)),M=(h,l,no)=>'<div class="'+(no?'no':'')+'">'+h+'<span>'+l+'</span></div>';
   body='<div class="pcard mds"><h3>Mois</h3><div>'+months.map(x=>M(monSvg(x,true),cap1(moisDe(x)))).join('')+(cur&&!cur.ok?M(monSvg(T.mon,false,cur.n/cur.g*100),cur.n+' / '+cur.g,1):'')+'</div></div>'
@@ -2802,8 +2872,8 @@ const MODEN={trouve:'Trouve la commune',tel:'Au téléphone',qcm:'Quelle commune
 /* the communes being learned: every commune already met, whatever its state (fragile, to review, en cours, bon, solide) */
 const learning=()=>C.map((c,i)=>i).filter(i=>getCard(i));
 PZ.pickMode=mode=>{PZ.tab='modes';if(!MODEN[mode]||location.hash==='#nochest')return startExam(mode);if(mode==='temps'&&!activePlaces().length)return startExam(mode);
- const lrn=learning(),sel=filtered(),whole=sel.length===C.length,rec=P.best['r_'+mode]|0,xp=MODEX[mode]?Math.round(10*(XPT[MODEX[mode]]||1)):0,pic=homeEl.querySelector('.modes [data-mode="'+mode+'"] .pic');
- PZ.scr('<div class="scr-h"><button type="button" id="scrX" aria-label="Retour">'+ico('left',22)+'</button><h2>'+esc(MODEN[mode])+'</h2></div><div class="scb pkm"><div class="pkH"><span class="pkI" style="background:'+(pic?getComputedStyle(pic).backgroundColor:'#2489ab')+'">'+(pic?pic.innerHTML:'')+'</span><p>'+MODET[mode]+'</p>'+(xp?'<span class="pkX">'+ico('bolt',20,'#ffb000')+'+'+xp+' XP</span>':'')+'</div>'
+ const lrn=learning(),sel=filtered(),whole=sel.length===C.length,rec=P.best['r_'+mode]|0,xp=MODEX[mode]?Math.round(10*(XPT[MODEX[mode]]||1)):0;
+ PZ.scr('<div class="scr-h"><button type="button" id="scrX" aria-label="Retour">'+ico('left',22)+'</button><h2>'+esc(MODEN[mode])+'</h2></div><div class="scb pkm"><div class="pkH"><span class="pkI">'+modePic(mode,148)+'</span><p>'+MODET[mode]+'</p>'+(xp?'<span class="pkX">'+ico('bolt',20,'#ffb000')+'+'+xp+' XP</span>':'')+'</div>'
   +(lrn.length?'<button type="button" class="cta" data-pm="lrn" data-m="'+mode+'"><b>Mes communes</b><span>'+pl(lrn.length,'apprise')+'</span></button>':'')
   +'<button type="button" class="'+(lrn.length?'pkA':'cta')+'" data-pm="all" data-m="'+mode+'"'+(sel.length?'':' disabled')+'><b>'+(whole?'Toute ma zone':'Ma sélection')+'</b><span>'+pl(sel.length,'commune')+(rec&&whole?' · record '+rec+' %':'')+'</span></button></div>');LG.open=''};
 PZ.startMode=(mode,pm,rec)=>{startExam(mode,pm==='lrn'?learning():undefined);if(sess&&sess.kind==='exam'&&sess.mode===mode){sess.pm=pm;sess.rec=rec?1:0}};
@@ -2843,7 +2913,7 @@ PZ.league=keep=>{PZ.tab='league';PZ.roll();const y=keep&&$('#scr .lgl')?$('#scr 
  PZ.scr('<div class="scr-h lgH"><h2>Ligue</h2>'+(mine&&mine.bo&&mul>1?'<span class="lgT bo">'+ico('bolt',18)+'×'+fx(mul)+'</span>':'')+'<span class="lgT">'+ico('clock',18,'currentColor',2.8)+(left>0?pl(left,'jour'):'Dernier jour')+'</span></div>'
   +'<div class="pod'+(keep?'':' in')+'">'+step(2)+step(1)+step(3)+'</div>'
   +(list?'<div class="pcard lgl">'+list+'</div>':'')
-  +(LG.ro?'<p class="lgM">Ton score n’a pas pu être envoyé. Réessaie plus tard.</p>'
+  +(LG.ro?'<p class="lgM">Ton score n’est pas parti.</p><button type="button" class="cta lgI" id="lgRe">Réessayer</button>'
    :!rem.db?'<p class="lgM">Un compte, et tu affrontes tes amis.</p><button type="button" class="cta lgI" data-kcacc>Créer mon compte</button>'
    :!G1.name?'<form id="nmF" class="lgn"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Ton pseudo"><button class="go">OK</button></form><p class="lgM">Tous le voient : n’y mets pas ton vrai nom.</p>'
    :'<p class="lgM">'+esc(PZ.lgLine(rows,k))+'</p><button type="button" class="cta lgI" data-kcshare>Inviter un ami</button>'));
@@ -2852,25 +2922,24 @@ PZ.pubProfile=(id,keep)=>{PZ.tab='league';const r=LG.rows.get(id);if(!r)return P
  PZ.scr('<div class="scr-h"><button type="button" id="scrB" aria-label="Retour à la ligue">'+ico('left',22)+'</button><h2>'+esc(nameOf({...r,id}))+'</h2></div>'
   +'<div class="scb"><div class="pfH"><span class="pfav" role="img" aria-label="Niveau '+r.lv+'">'+avatarSvg(132,r.av)+'<span class="pfL">'+r.lv+'</span></span></div>'
   +'<div class="tls"><div>'+ico('bolt',30,'#ffb000')+'<b>'+fmtN(r.xp)+'</b><span>XP</span></div><div>'+fireSvg(28,!r.st)+'<b>'+r.st+'</b><span>'+(r.st>1?'jours':'jour')+'</span></div><div>'+ico('trophy',30,'#ffb000',2.6)+'<b>'+r.best+'</b><span>record</span></div></div>'
-  +(r.pal||r.bd?'<div class="pcard mds"><div>'+(r.pal?'<div>'+palSvg(r.pal,true)+'<span>'+r.pal+' jours</span></div>':'')+(r.bd?'<div>'+badgeSvg(78,true)+'<span>'+pl(r.bd,'badge')+'</span></div>':'')+'</div></div>':'')
+  +(r.pal||r.bd?'<div class="pcard mds"><div>'+(r.pal?'<div>'+palSvg(r.pal,true)+'<span>'+r.pal+' jours</span></div>':'')+(r.bd?'<div>'+monSvg(T0().mon,true)+'<span>'+pl(r.bd,'badge')+'</span></div>':'')+'</div></div>':'')
   +(r.zone?'<div class="pcard zc"><svg class="znI" aria-hidden="true" width="46" height="46" viewBox="0 0 58 58">'+NAVP.play+'</svg><div><b>'+fmtN(r.zone)+' communes</b><span class="psub">dans sa zone</span></div></div>':'')+'</div>');
  LG.open=id};
-$('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scrB')return PZ.league();if('me'in b.dataset)return PZ.profile();if(b.matches('.lgr,.pd')&&b.dataset.p)return PZ.pubProfile(b.dataset.p);if(b.id==='pfWear')return PZ.wardrobe();if(b.id==='pfLg')return PZ.league();if(b.id==='pfZone')return PZ.zone();if(b.id==='scrP')return PZ.profile()});
+$('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='scrB')return PZ.league();if(b.id==='lgRe'){b.disabled=true;LG.ro=false;LG.last='';LG.next=JSON.stringify(PZ.pub());rem.dirtyL=true;return PZ.lgFlush().then(()=>{if(LG.ro)toast('Toujours pas de réseau. Ton score est gardé.');else PZ.league(1)})}if('me'in b.dataset)return PZ.profile();if(b.matches('.lgr,.pd')&&b.dataset.p)return PZ.pubProfile(b.dataset.p);if(b.id==='pfWear')return PZ.wardrobe();if(b.id==='pfLg')return PZ.league();if(b.id==='pfZone')return PZ.zone();if(b.id==='scrP')return PZ.profile()});
 
 /* ----- choosing the zone ----- */
 const ZPOP=[0,300,500,1000,2000,5000],ZT=[0,30,45,60,90,120];
 const zEst=n=>{const d=Math.round(n/5.2);return d<14?pl(Math.max(1,d),'jour'):d<60?pl(Math.round(d/7),'semaine'):Math.round(d/30)+' mois'};
 PZ.zone=()=>{PZ.tab='prof';const z=G1.zone||{deps:null,pop:0,tmax:0},ap=activePlaces()[0],cnt={};C.forEach(c=>{cnt[c.d]=(cnt[c.d]||0)+1});
  PZ.scr('<div class="scr-h"><button type="button" id="scrP" aria-label="Retour au profil">'+ico('left',22)+'</button><h2>Ma zone de jeu</h2></div>'
-  +'<form id="znF" class="scb"><p class="psub">Les communes que tu apprends. Ta progression est gardée si tu changes de zone.</p>'
-  +'<div class="zdeps">'+DEPS.map(d=>'<label><input type="checkbox" name="dep" value="'+esc(d)+'"'+(!z.deps||z.deps.includes(d)?' checked':'')+'><span>'+esc(d)+' <small>'+cnt[d]+'</small></span></label>').join('')+'</div>'
-  +'<label class="zl"><span>Population minimum</span><select name="pop">'+ZPOP.map(v=>'<option value="'+v+'"'+(z.pop===v?' selected':'')+'>'+(v?fmtN(v)+' habitants et plus':'Toutes les communes')+'</option>').join('')+'</select></label>'
-  +(ap?'<label class="zl"><span>Trajet depuis « '+esc(ap.n)+' »</span><select name="tmax">'+ZT.map(v=>'<option value="'+v+'"'+(z.tmax===v?' selected':'')+'>'+(v?'à moins de '+fmtT(v)+(ap.approx?' environ':''):'Sans limite')+'</option>').join('')+'</select></label>':'<p class="psub">Pour limiter par temps de trajet, ajoute d’abord un lieu (maison, travail…) dans les réglages.</p>')
-  +'<p class="pnote hi" id="znP" role="status"></p><button class="cta sm" id="znOk"><b>Enregistrer ma zone</b></button><button type="button" class="ghost" id="znAll">Revenir à toutes les communes</button></form>');
+  +'<form id="znF" class="scb"><div class="pcard zdeps"><h3>Départements</h3>'+DEPS.map(d=>'<label><input type="checkbox" name="dep" value="'+esc(d)+'"'+(!z.deps||z.deps.includes(d)?' checked':'')+'><span>'+esc(d)+' <small>'+cnt[d]+'</small></span></label>').join('')+'</div>'
+  +'<div class="pcard zls"><label class="zl"><span>Population minimum</span><select name="pop">'+ZPOP.map(v=>'<option value="'+v+'"'+(z.pop===v?' selected':'')+'>'+(v?fmtN(v)+' habitants et plus':'Toutes les communes')+'</option>').join('')+'</select></label>'
+  +(ap?'<label class="zl"><span>Trajet depuis « '+esc(ap.n)+' »</span><select name="tmax">'+ZT.map(v=>'<option value="'+v+'"'+(z.tmax===v?' selected':'')+'>'+(v?'à moins de '+fmtT(v)+(ap.approx?' environ':''):'Sans limite')+'</option>').join('')+'</select></label>':'')+'</div>'
+  +(G1.zone?'<button type="button" class="ghost" id="znAll">Revenir à toutes les communes</button>':'')+'<button class="cta" id="znOk"><b>Enregistrer</b><span id="znP" role="status"></span></button></form>');
  LG.open='';PZ.zprev()};
 PZ.zread=()=>{const f=$('#znF');if(!f)return null;const d=new FormData(f),ds=d.getAll('dep');return{deps:ds.length===DEPS.length?null:ds,pop:+d.get('pop')||0,tmax:+d.get('tmax')||0}};
 PZ.zprev=()=>{const z=PZ.zread(),e=$('#znP');if(!z||!e)return 0;const s=PZ.zoneOf(z),n=s?s.size:C.length;
- e.innerHTML=ico('map',20,'#ffd43b')+'<span>'+(n<10?'Zone trop petite : '+pl(n,'commune')+'. Il en faut au moins 10.':'<b>'+fmtN(n)+' communes</b>, environ '+zEst(n)+' à 2 manches par jour.'+(n<150?' Petite zone : tu en auras vite fait le tour.':''))+'</span>';$('#znOk').disabled=n<10;PZ.fit();return n};
+ e.textContent=n<10?pl(n,'commune')+' : il en faut au moins 10':fmtN(n)+' communes, environ '+zEst(n);$('#znOk').disabled=n<10;PZ.fit();return n};
 $('#scr').addEventListener('change',e=>{if(e.target.closest('#znF'))PZ.zprev()});
 $('#scr').addEventListener('submit',e=>{if(e.target.id!=='znF')return;e.preventDefault();const z=PZ.zread();if(PZ.zprev()<10)return;G1.zone=z.deps||z.pop||z.tmax?z:null;G1.ts=now();ZC.key='';saveG();toast(G1.zone?'Zone enregistrée : '+fmtN(PZ.zc().n)+' communes.':'Zone : toutes les communes.');PZ.profile()});
 $('#scr').addEventListener('click',e=>{if(e.target.closest('#znAll')){G1.zone=null;G1.ts=now();ZC.key='';saveG();toast('Zone : toutes les communes.');PZ.profile()}});
@@ -3319,18 +3388,34 @@ function KLqDraw(k,d){if(!KLqOn()||!KLD)return;c2.lineJoin='round';const sel=KLq
  if(KLq.pick)KLisles(KLq.pick,k,d,['#a6db5c','#6fbf45','#c4e47a','#8bcf50']);if(sel)KLisles([sel],k,d);
  if(KLq.all)for(const[w,col]of[[5,'#6fa04a'],[2.2,'#fffbe0']]){c2.strokeStyle=col;c2.lineWidth=w/k*d;for(const t of KLD)if(!t.om)c2.stroke(t.p)}
  for(const[code,fill]of[[KLq.ok,'rgba(63,157,47,.62)'],[KLq.ko,'rgba(222,58,42,.62)']]){const t=code&&KLdepT(code);if(!t)continue;c2.fillStyle=fill;c2.fill(t.p,'evenodd');c2.strokeStyle='#fffbe0';c2.lineWidth=4/k*d;c2.stroke(t.p)}}
-/* the order « Par cercles »: the communes nearest home first, by bands of ten minutes of road, the most populous first in each band */
-const KLringOk=()=>!!(KLhome&&Array.isArray(KLhome.t)&&KLhome.t.length===C.length);
-const KLringOn=()=>P&&P.set&&P.set.path==='ring'&&KLringOk();
-function KLringSrc(){if(!KLringOn())return null;const t=KLhome.t,ids=C.map((c,i)=>i).sort((a,b)=>Math.floor(t[a]/10)-Math.floor(t[b]/10)||C[b].p-C[a].p),o=[];
+/* the order of the new communes: « les plus grandes » (P.set.path 'lvl': the packets by size) or « les plus proches » ('ring') of a town of the
+   zone (P.set.from, its code), else of home. 'agg' and P.set.hub, the « Par agglo. » of before, are read as « les plus proches » of that town
+   and never rewritten here: a setting written at the opening would win over a newer one still in the account. */
+const KLnear=()=>!!(P&&P.set&&C.length&&(P.set.path==='ring'||P.set.path==='agg'));
+const KLhomeI=()=>{const i=G.live?IDX[G.live.home]:null;return i!=null?i:C.reduce((b,c,k)=>c.p>C[b].p?k:b,0)};
+const KLfrom=()=>{if(P.set.path==='agg'){const h=P.set.hub!=null&&HUBS[curHub()];return h?h.i:KLhomeI()}const i=P.set.from?IDX[P.set.from]:null;return i!=null?i:KLhomeI()};
+const KLtimes=f=>!!(f===KLhomeI()&&KLhome&&Array.isArray(KLhome.t)&&KLhome.t.length===C.length);   // from home the drive times are known; from elsewhere, the distance
+/* the bands around the town f: ten minutes of road each, or eight kilometres; overseas last. The most populous first in each band */
+const KLband=f=>{const t=KLtimes(f)?KLhome.t:null,o=C[f];return i=>t?Math.floor(t[i]/10):C[i].om&&!o.om?999:Math.floor(kmB(C[i],o)/8)};
+const KLnearIds=f=>{const b=C.map((c,i)=>i).map(KLband(f));return b.map((x,i)=>i).sort((i,j)=>(j===f)-(i===f)||b[i]-b[j]||C[j].p-C[i].p)};
+function KLringSrc(){if(!KLnear())return null;const ids=KLnearIds(KLfrom()),o=[];
  for(let k=0;k<ids.length;k+=6){const g=ids.slice(k,k+6);o.push({ids:g,pk:C[g[0]].k})}return o}
-function KLringList(){if(!KLringOk())return'';const t=KLhome.t,B=new Map();
- for(let i=0;i<C.length;i++){const b=t[i]>=9999?999:t[i]>=180?180:Math.floor(t[i]/15)*15;if(!B.has(b))B.set(b,{t:0,l:0,m:0});const x=B.get(b);x.t++;const c=getCard(i);if(c){x.l++;if(c.S>=SOLID)x.m++}}
- const keys=[...B.keys()].sort((a,b)=>a-b),cur=keys.find(b=>B.get(b).l<B.get(b).t);
- return keys.map(b=>{const x=B.get(b),hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:''),lab=b===999?'Outre-mer':b===180?'Plus de 3 h':b===0?'Moins de 15 min':'De '+hm(b)+' à '+hm(b+15),on=b===cur;
+const KLringOn=()=>KLnear(),KLringOk=()=>C.length>0;
+/* the page Parcours, « les plus proches »: how far one has got, circle by circle */
+function KLringList(){const f=KLfrom(),t=KLtimes(f)?KLhome.t:null,B=new Map();
+ for(let i=0;i<C.length;i++){const d=t?t[i]:C[i].om&&!C[f].om?9999:kmB(C[i],C[f]),b=d>=9999?999:t?(d>=180?180:Math.floor(d/15)*15):Math.floor(d/10)*10;if(!B.has(b))B.set(b,{t:0,l:0,m:0});const x=B.get(b);x.t++;const c=getCard(i);if(c){x.l++;if(c.S>=SOLID)x.m++}}
+ const keys=[...B.keys()].sort((a,b)=>a-b),cur=keys.find(b=>B.get(b).l<B.get(b).t),hm=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:'');
+ return keys.map(b=>{const x=B.get(b),lab=b===999?'Outre-mer':t?b===180?'Plus de 3 h':b===0?'Moins de 15 min':'De '+hm(b)+' à '+hm(b+15):b===0?'Moins de 10 km':'De '+b+' à '+(b+10)+' km',on=b===cur;
   return'<div class="lv'+(on?' cur':'')+'"><div class="lt"><b>'+lab+(on?' · en cours':'')+'</b><span class="sub">'+x.l+' / '+x.t+'</span></div><div class="lb"><i style="width:'+(x.l/x.t*100)+'%"></i><i class="m" style="width:'+(x.m/x.t*100)+'%"></i></div></div>'}).join('')}
-/* the order chosen in the welcome window, set once the game has the player's progress */
 window.KLringSrcT=()=>KLringSrc()||[];   // for the tests
+/* what the window of the order (kc.js, openOrder) needs: the choice, and the communes in the order a choice would bring them */
+window.KLorder=()=>{const f=KLfrom();return{path:KLnear()?'ring':'lvl',from:C[KLnear()?f:KLhomeI()].c,learned:C.reduce((n,c)=>n+(P.cards[c.c]?1:0),0)}};
+window.KLorderIds=(path,code)=>path==='ring'?KLnearIds(IDX[code]!=null?IDX[code]:KLhomeI()):PK.filter(p=>p.L>0).flatMap(p=>p.ids);
+/* the same words on the home, on the page Parcours and in the window */
+const KLde=()=>de(C[KLfrom()].n).replace(/'/g,'’'),KLordT=()=>KLnear()?'Les plus proches '+KLde():'Les plus grandes';
+const KLordCard=()=>'<div class="ordC">'+modePic(KLnear()?'proches':'grandes',50)+'<div><span>D’abord</span><b>'+esc(KLordT())+'</b></div><button type="button" data-kcord="1">Changer</button></div>';
+/* on the home, once the first communes are learned and as long as some are left */
+const KLordB=()=>{const n=C.reduce((n,c)=>n+(P.cards[c.c]?1:0),0);return!n||n>=C.length?'':'<button type="button" class="ordB" data-kcord="1">'+modePic('parcours',26)+'<span>D’abord : '+(KLnear()?'près '+esc(KLde()):'les plus grandes')+'</span>'+ico('next',15)+'</button>'};
 /* the home panel: the full zone in the making (kc.js, KC.full()), above the other notes */
 PZ.extNote=()=>{const b=window.KC&&window.KC.full?window.KC.full():null;if(!b)return'';const id=b.st==='ready'?'kcFullGo':b.st==='set'?'kcFullSet':'';
  return id?'<button type="button" class="pnote hi" id="'+id+'">'+ico('map',18,'#ffcc00')+'<span>'+esc(b.t)+'</span>'+ico('next',16)+'</button>':'<p class="pnote" id="kcFull">'+ico('map',18)+'<span>'+esc(b.t)+'</span></p>'};
@@ -3338,7 +3423,13 @@ window.KLrenderHome=()=>{try{if(app.dataset.view==='home'&&$('#scr').hidden&&C.l
 /* Profil › Ma zone: the zone of the account (kc.js), not only the game's own filter */
 PZ.zoneCard=k=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null,zc=PZ.zc();
  return '<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" transform="translate(0 6)" fill="#2f7d24"/><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" fill="#9ad65c" stroke="#fff" stroke-width="3.500"/><path d="M33 36c-3-6-9-9-9-15a9 9 0 0 1 18 0c0 6-6 9-9 15z" fill="#ff4d5e" stroke="#fff" stroke-width="2.400"/><circle cx="33" cy="21" r="3.200" fill="#fff"/></svg><div><b>'+(z?esc(z.name):'Ma zone')+'</b><span class="psub">'+fmtN(zc.on?zc.n:C.length)+' communes</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'};
-window.KLsetPath=v=>{if(!P||!P.set||!['lvl','ring','agg'].includes(v))return false;if(v==='ring'&&!KLringOk())v='lvl';P.set.path=v;P.set.ts=now();rem.dirtyM=true;dirty();try{if(app.dataset.view==='home')renderHome()}catch(e){}return true};
+/* sets the order. Nothing learned moves, nor the lessons begun; only a group that waited, not yet discovered, gives way to the new order */
+window.KLsetPath=(v,from)=>{if(!P||!P.set||!C.length||!['lvl','ring','agg'].includes(v))return false;if(v==='agg')v='ring';
+ const was=window.KLorder(),h=C[KLhomeI()].c;from=v==='ring'&&from&&from!==h&&IDX[from]!=null?from:null;
+ P.set.path=v;P.set.from=from;delete P.set.hub;P.set.ts=now();rem.dirtyM=true;dirty();
+ const is=window.KLorder();if((was.path!==is.path||was.from!==is.from)&&!(sess&&sess.kind==='day'))try{const s=JSON.parse(localStorage.getItem(LSS)||'null');if(s&&Array.isArray(s.queue)){
+  const gone=new Set(s.queue.filter(q=>q&&q.ty==='disc').flatMap(q=>q.grp||[]));if(gone.size){s.queue=s.queue.filter(q=>q&&q.ty!=='disc'&&!((q.ph==='new'||q.ph==='known')&&gone.has(q.i)));localStorage.setItem(LSS,JSON.stringify(s))}}}catch(e){}
+ PZ.prio=null;try{if(app.dataset.view==='home'){renderHome();paint()}}catch(e){}return true};
 /* the overseas départements of the zone, each in its box at sea: a frame, its name, its outline (its communes are drawn by the game on top) */
 function KLinsets(k,ox,oy,d){const I=G.live.insets;if(!I||!I.length)return;
  for(const i of I){c2.setTransform(k,0,0,k,ox,oy);const p=new Path2D();p.roundRect?p.roundRect(i.x,i.y,i.w,i.h,40):p.rect(i.x,i.y,i.w,i.h);
