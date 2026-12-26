@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eOfhid0cHjoKRCN+1agh/MInF6JEjl/1BbWBkWmiIBI=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-W1y1gzBUQCA/1ELFXaPSZ3gEJR2uxrfMTDv/KVZpmk0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AIX9Kyv4IV9tXa8cQUm7jaDnex+6Epb6KtEsFAuKGfk=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-quMfFgfNDQwp6+bSUJLdX3GkG9W2QGkCNQ2eCB7Asnc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='24d3c59815'</script>
+<script>window.KC_V='a72cc69d38'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1607,7 +1607,7 @@ function labels(){clearTimeout(ltim);if(!uiEls.length)uiEls=['#bar','#q','#zoom'
  if(refs){const minA=w>base.w*1.3?20000:w>base.w*.5?5000:2000;ANCH.forEach((a,j)=>{if((w>base.w*2.6?a.p>=130000||a.k===3:w>base.w*1.6?a.p>=60000||a.k>=2:a.p>=minA||a.k>=2||(a.k&&w<=base.w*1.3))&&inV(a)&&!forcedA.has(j)&&!(KLqOn()&&KLq.hide&&KLq.hide.has(a.n)))cand.push({x:a.x,y:a.y,t:a.n,p:a.k?Math.max(a.p,a.k*15000):a.p,k:a.k>=2?'la lap':'la',dot:1})})}
  const L=showAll||nameAll?9:mast?2:refs?refL:0;
  if(L>1&&!plan)for(let i=0;i<C.length;i++){const c=C[i];if(c.L<L&&(w<base.w*2.6||c.p>40000)&&inV(c)&&!forced.has(i)&&!hideLab.has(i)&&(mast?vis(i):lvlVis(i)))cand.push({x:c.x,y:c.y,t:c.sn||c.n,p:c.p,k:'lr',dot:1,nd:mast?1:0})}
- if(!plan&&!noDn&&w>base.w*.4&&w<base.w*1.9)for(const d of G.dl)if(inV(d))cand.push({x:d.x,y:d.y,t:d.n.toUpperCase(),p:w>base.w*1.4?6e4:2500,k:'dn'});
+ if(!plan&&!noDn&&w>base.w*.4&&w<base.w*1.9)for(const d of KLdl(w))if(inV(d))cand.push({x:d.x,y:d.y,t:d.n.toUpperCase(),p:w>base.w*1.4?6e4:2500,k:'dn'});
  if(!plan)for(const ly of LAYERS)if(ly.on)for(const l of ly.labels)if(s<l.z&&inV(l)&&w<base.w*2.6)cand.push({x:l.x,y:l.y,t:l.t,p:l.p,k:l.k,a:l.a||0,d:l.d,sm:1});
  if(hideLab.size&&hideLab.size<=60){const hk=new Set([...hideLab].flatMap(i=>C[i]?nameTok(C[i].n):[]));if(hk.size)for(let n=cand.length-1;n>=0;n--)if(cand[n].k==='lk'&&nameTok(cand[n].t).some(t=>hk.has(t)))cand.splice(n,1)}
  const PINS=P.set.pins?activePlaces():[];if(w<base.w*.45)for(const g of PINS)cand.push({x:g.x,y:g.y,t:g.n,p:1e11,k:'lm',dot:1,nd:1});
@@ -1805,13 +1805,13 @@ function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)
  setSheet('<div class="opts two">'+list.map(o=>'<button data-o="'+o+'">'+fmtT(o)+'</button>').join('')+'</div>');
  go(boxOf([i],[{x:p.x,y:p.y}]),.3);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=+b.dataset.o===t;done({ok,first:ok,wrong:[],grade:ok?3:1,right:fmtT(t)+' depuis '+p.n})})}
-function exDept(it,done){const i=it.i,c=C[i];let over=false;const dist={};for(const d of C){if(d.d===c.d)continue;const k=(d.x-c.x)**2+(d.y-c.y)**2;if(!(dist[d.d]<=k))dist[d.d]=k}
- const opts=[c.d,...Object.keys(dist).sort((a,b)=>dist[a]-dist[b]).slice(0,3)].sort((a,b)=>a.localeCompare(b,'fr'));
+function exDept(it,done){const i=it.i,c=C[i];let over=false;const dist={};for(const d of C){if(d.d===c.d||KLcty(d)!==KLcty(c))continue;const k=(d.x-c.x)**2+(d.y-c.y)**2;if(!(dist[d.d]<=k))dist[d.d]=k}
+ const opts=[c.d,...KLnearD(c,Object.keys(dist).sort((a,b)=>dist[a]-dist[b]).slice(0,3))].sort((a,b)=>a.localeCompare(b,'fr'));
  setup(i,{noDn:true});
- setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Dans quel département ?</div>');
+ setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Dans '+KLun(c)+' ?</div>');
  setSheet('<div class="opts two">'+opts.map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>');
  go(base,.04);H={};
- sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=b.dataset.o===c.d;done({ok,first:ok,wrong:[],grade:ok?3:1,right:'c\'est '+(EN_DEP[c.d]||'dans '+c.d)})})}
+ sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=b.dataset.o===c.d;done({ok,first:ok,wrong:[],grade:ok?3:1,right:'c\'est '+(EN_DEP[c.d]||'dans '+(KLcty(c)?KLle(c.d):c.d))})})}
 const ASK={find:exFind,mcq:exMcq,write:exWrite,phone:exPhone,phoneRev:exPhoneRev,duel:exDuel,disc:exDiscover,fiche:exFiche,time:exTime,dept:exDept};
 
 /* ---------- sounds, vibration, small animations ---------- */
@@ -1920,7 +1920,7 @@ function filtered(){return C.map((c,i)=>i).filter(i=>{const c=C[i];return(!cfg.t
 function startExam(mode,list){const pool=list&&list.length?list.slice():filtered();if(!pool.length)return toast('Aucune commune dans la sélection.');
  if(mode==='explore')return startExplore();if(mode==='remplis')return startFill(pool);
  if(mode==='chrono')return startChrono();if(mode==='temps'&&!activePlaces().length)return toast('Ajoute d’abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
- startSession({kind:'exam',mode,pmode:{tel:'tel',temps:'temps',dept:'dept',ecris:'ecris'}[mode]||null,pool:pool.length,box:bx,queue:ids.map(i=>({i,ph:'exam',ty:ty||(Math.random()<.65?'phone':'phoneRev'),scope:'free',box:bx,dep:cfg.hint,label:{trouve:'Trouve la commune',qcm:'Quelle commune ?',ecris:'Écris le nom',tel:'Au téléphone',temps:'Temps de trajet',dept:'Quel département ?'}[mode]}))})}
+ startSession({kind:'exam',mode,pmode:{tel:'tel',temps:'temps',dept:'dept',ecris:'ecris'}[mode]||null,pool:pool.length,box:bx,queue:ids.map(i=>({i,ph:'exam',ty:ty||(Math.random()<.65?'phone':'phoneRev'),scope:'free',box:bx,dep:cfg.hint,label:{trouve:'Trouve la commune',qcm:'Quelle commune ?',ecris:'Écris le nom',tel:'Au téléphone',temps:'Temps de trajet',dept:KLqd()}[mode]}))})}
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
 /* Fewer than twelve communes learned: the défi is played on the towns a neighbour knows, big and close to home (the suburb of a much bigger town is left out,
    two towns never stand closer than 6 km), with the communes already learned. Before, it asked any town of over 5,000 people of the whole zone: 172 of them in the zone it was tried on. */
@@ -1994,7 +1994,7 @@ function renderHome(){const k=counts(),p=plan();
  const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=G&&G.live?KLordCard():HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div>':'';
  const pool=filtered().length,hint=pKnown&&!PERSO.places.length?'<div class="hintP"><span>Temps de trajet : ajoute tes lieux (maison, travail…) pour les voir sur chaque fiche.</span><button id="addPl">Ajouter un lieu</button></div>':'';
  homeEl.innerHTML='<div class="hp" data-pg="play">'+PZ.homeTop(k)+'</div><div class="hp" data-pg="modes">'
- +'<div class="mdh"><h2>Modes</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+ico('sliders',17,'currentColor',2.8)+'</button></div><div class="modes">'+[['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°','Quel département ?','À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
+ +'<div class="mdh"><h2>Modes</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+ico('sliders',17,'currentColor',2.8)+'</button></div><div class="modes">'+[['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°',KLqd(),'À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
  +PZ.modesFoot()+(G&&G.live?'':hint)+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(ring?KLringList():axe?axs:agg?hubs:lv)
  +'<h2>À réviser cette semaine</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
  +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques</button></div></div></div>';
@@ -2069,7 +2069,7 @@ const PAL=[7,25,50,75,100,125,150,175,200,225,250,275,300,325,365];
 const FAM={man:'reg',first:'hab',combo:'hab',perfect:'hab',xp:'hab',frag:'mem',pack:'mem',good:'mem',mode:'dec',fiche:'dec',zone:'dec',rec60:'def',ampm:'mom',friend:'soc'};
 const FAMN={reg:'Régularité',hab:'Habileté',mem:'Mémoire',dec:'Découverte',def:'Défi',mom:'Moment',soc:'Entre amis'};
 const WGT={man:1,first:1,combo:1,perfect:.8,xp:1,frag:1.2,pack:1,good:1,mode:1,fiche:.4,zone:.5,rec60:.6,ampm:.6,friend:1};
-const MODES={tel:'Au téléphone',temps:'Temps de trajet',dept:'Quel département ?',ecris:'Écris le nom',chrono:'Défi 60 secondes'};
+const MODES={tel:'Au téléphone',temps:'Temps de trajet',get dept(){return KLqd()},ecris:'Écris le nom',chrono:'Défi 60 secondes'};
 const RARE=['couronne','hautforme','canotier','explorateur'];
 const DAYMS=864e5,clampN=(x,a,b)=>Math.min(b,Math.max(a,x)),p2=n=>String(n).padStart(2,'0');
 const monKey=J=>{const d=new Date(J*DAYMS);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)};
@@ -2866,7 +2866,7 @@ $('#scr').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)PZ.wardrobe(b.dataset.wt)});
 
 /* ----- every mode first asks which communes: the whole territory (it counts for the mode's record) or the ones being learned (training) ----- */
-const MODEN={trouve:'Trouve la commune',tel:'Au téléphone',qcm:'Quelle commune ?',ecris:'Écris le nom',temps:'Temps de trajet',dept:'Quel département ?',remplis:'Remplis la carte'},
+const MODEN={trouve:'Trouve la commune',tel:'Au téléphone',qcm:'Quelle commune ?',ecris:'Écris le nom',temps:'Temps de trajet',get dept(){return KLqd()},remplis:'Remplis la carte'},
  MODET={trouve:'Un nom, tu touches l’endroit sur la carte.',tel:'Tu situes une commune par rapport à une autre.',qcm:'Une commune est entourée, tu choisis son nom.',ecris:'Une commune est entourée, tu écris son nom.',temps:'Tu estimes le temps de trajet.',dept:'Tu donnes le département.',remplis:'Tu écris tous les noms que tu connais : la carte se remplit.'},
  MODEX={trouve:'find',tel:'phone',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'};
 /* the communes being learned: every commune already met, whatever its state (fragile, to review, en cours, bon, solide) */
@@ -3058,17 +3058,37 @@ const KLdepOf=c=>c.startsWith('97')?c.slice(0,3):c.slice(0,2);
 /* the départements of all France (france/build_deps.py): their colour and border beyond the zone, their name where the zone has none;
    the overseas ones only in their box (G.live.insets) */
 /*W<*/
+/* the neighbouring countries (france/voisins/): their cantons and provinces are in the same files as the départements, with p2 the country and codes that begin
+   with a letter (« LG » = canton of Luxembourg). A commune's country: '' for France */
+const KLcty=c=>{const x=(c.dn||c.c||'')[0];return x>='A'?x:''};
+let KLREL=null;   // the relief of the neighbours, where the IGN's stops (fr/rel): the pictures there are
 let KLD=null;
-async function KLdeps(g){try{const r=await fetch('fr/deps1.json');if(!r.ok)return;const j=await r.json(),L=g.live,q=j.q||4,m=1e6,ins=new Map((L.insets||[]).map(i=>[i.d,i])),omN=new Set((L.insets||[]).map(i=>i.n)),dl=g.dl=(g.dl||[]).filter(x=>!omN.has(x.n)),have=new Set(dl.map(d=>d.n));
+async function KLdeps(g){if(!KLVEC)try{const r=await fetch('fr/vec/index.json');KLVEC=new Set(r.ok?await r.json():[])}catch(e){KLVEC=null}
+ if(!KLREL)try{const r=await fetch('fr/rel/index.json');KLREL=new Set(r.ok?await r.json():[])}catch(e){KLREL=null}
+ try{const r=await fetch('fr/deps1.json');if(!r.ok)return;const j=await r.json(),L=g.live,q=j.q||4,m=1e6,ins=new Map((L.insets||[]).map(i=>[i.d,i])),omN=new Set((L.insets||[]).map(i=>i.n)),own=new Set((g.communes||[]).map(KLcty)),dl=g.dl=(g.dl||[]).filter(x=>!omN.has(x.n)),have=new Set(dl.map(d=>d.n));
  KLD=[];for(const o of j.d){const om=o.d.length===3,i=ins.get(o.d);if(om&&!i)continue;
   const f=om?(x=>x*i.s+i.tx):(x=>x-L.ox),h=om?(y=>y*i.s+i.ty):(y=>y-L.oy);
   if(!om&&(o.b[2]-L.ox<-m||o.b[0]-L.ox>L.ext+m||o.b[3]-L.oy<-m||o.b[1]-L.oy>L.ext+m))continue;
   const p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const at=(x,y)=>{const X=f(x/q),Y=h(y/q);if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;return[X,Y]};
   for(const e of o.s){let x=e[0],y=e[1];p.moveTo(...at(x,y));for(let k=2;k<e.length;k+=2){x+=e[k];y+=e[k+1];p.lineTo(...at(x,y))}p.closePath()}
-  KLD.push({d:o.d,n:o.n,k:o.k,p,om,bx:{x:x0,y:y0,w:x1-x0,h:y1-y0},cx:f(o.x),cy:h(o.y)});if(!have.has(o.n)&&!om){dl.push({n:o.n,x:Math.round(f(o.x)),y:Math.round(h(o.y))});have.add(o.n)}}
+  KLD.push({d:o.d,n:o.n,k:o.k,p,om,bx:{x:x0,y:y0,w:x1-x0,h:y1-y0},cx:f(o.x),cy:h(o.y),p2:o.p2});if(!have.has(o.n)&&!om&&(!o.p2||own.has(o.d[0]))){dl.push({n:o.n,x:Math.round(f(o.x)),y:Math.round(h(o.y))});have.add(o.n)}}
  // the zone's own tints take the national colours, so a département keeps its colour across the edge of the zone
  const col=new Map(j.d.map(o=>[o.d,o.k]));for(const t of L.dt||[])if(col.has(t.d))t.k=col.get(t.d)}catch(e){KLD=null}}
+/* what a picture needs beyond the IGN's own: up, the roads and woods of the level above where the IGN has none closer (level 13, over the border);
+   rel, our relief */
+function KLmore(z,i,j){const o={},L=G.live;if(z>12&&KLD){const T=256*Math.pow(2,10-z),x=i*T-L.ox,y=j*T-L.oy;if(KLD.some(d=>d.p2&&d.bx.x<x+T&&d.bx.x+d.bx.w>x&&d.bx.y<y+T&&d.bx.y+d.bx.h>y))o.up=[z-1,i>>1,j>>1,i&1,j&1]}
+ if(KLREL){const u=z>12;const k=(u?[z-1,i>>1,j>>1]:[z,i,j]);if(KLREL.has(k.join('/')))o.rel={u:'fr/rel/'+k.join('_')+'.webp',a:u?[(i&1)*128,(j&1)*128,128]:[0,0,256]}}
+ return o}
 /*W>*/
+/* the names of the départements and cantons on the map: a dozen cantons hold in one département, so from afar their country is named instead */
+// « dans quelle province ? », « le canton de Mersch », « la province du Hainaut »
+const KLun=c=>({L:'quel canton',B:'quelle province'})[KLcty(c)]||'quel département',KLle=n=>(n.startsWith('Canton')?'le ':'la ')+n[0].toLowerCase()+n.slice(1);
+const KLqd=()=>'Quel'+KLun({c:G&&G.live&&G.live.home||''}).slice(4)+'\u00a0?';   // the name of the mode, by where the player lives
+const KLPN={LU:'Luxembourg',BE:'Belgique'};let KLct=null;
+function KLdl(w){if(!KLD||!G.live)return G.dl||[];if(!KLct||KLct.of!==KLD){const m={};const own=new Set((G.communes||[]).map(KLcty));for(const d of KLD)if(d.p2&&!(d.p2==='BE'&&own.has('B')))(m[d.p2]=m[d.p2]||[]).push(d);   // a Belgian province is as wide as a département: it keeps its name from afar
+ 
+  KLct={of:KLD,n:new Set(KLD.filter(d=>m[d.p2]).map(d=>d.n)),l:Object.entries(m).map(([k,v])=>{const f=g=>v.reduce((s,d)=>s+g(d),0)/v.length;return{n:KLPN[k]||k,x:f(d=>d.cx),y:f(d=>d.cy)}})}}
+ const near=w*(G.kmu||.1)<90;return near?G.dl:[...G.dl.filter(d=>!KLct.n.has(d.n)),...KLct.l]}
 /* prefectures (k 2, regional 3) and sub-prefectures (k 1) of all France, shown as landmarks around the zone (never those of the zone: they are questions) */
 async function KLchefs(g){try{const r=await fetch('fr/chefs1.json');if(!r.ok)return;const L=g.live,m=1e6,own=new Map(g.communes.map(c=>[c.c,c])),A=g.anchors||(g.anchors=[]);
  const CH=await r.json();KLCH=CH;for(const[c,n,p,X,Y,st]of[...CH,['75056','Paris',2103778,132782.3,90188.5,3]]){   // Paris is not in the file: a landmark only
@@ -3097,7 +3117,9 @@ function KLovLoad(){if(KLovI)return;const im=new Image();im.onload=()=>{KLovI=im
 const KLT=new Map();let KLtr=null,KLdt=null,KLzo=null,KLz=8,KLwant=new Set(),KLqT=0;
 /*W<*/
 const KLshUrl=(z,x,y)=>'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW&STYLE=estompage_grayscale&TILEMATRIXSET=PM_0_15&TILEMATRIX='+z+'&TILEROW='+y+'&TILECOL='+x+'&FORMAT=image/png';
-const KLvUrl=(z,x,y)=>'https://data.geopf.fr/tms/1.0.0/PLAN.IGN/'+z+'/'+x+'/'+y+'.pbf';
+/* in the north and east of Belgium the IGN's tiles are empty from level 10 on: ours instead (fr/vec, france/voisins/build_tuiles.py) */
+let KLVEC=null;
+const KLvUrl=(z,x,y)=>KLVEC&&KLVEC.has(z+'/'+x+'/'+y)?'fr/vec/'+z+'_'+x+'_'+y+'.pbf':'https://data.geopf.fr/tms/1.0.0/PLAN.IGN/'+z+'/'+x+'/'+y+'.pbf';
 /* widths in tile pixels (render.py: CSS px x 2), by zoom: roads [fill, casing], rivers by width class */
 const KLRW={mw:{5:[.7,.45],6:[.95,.55],7:[1.4,.75],8:[1.9,.9],9:[2.3,1],10:[2.7,1.1],11:[3.3,1.2],12:[4,1.3],13:[4.8,1.4]},main1:{7:[.7,.4],8:[1.1,.6],9:[1.5,.7],10:[2,.8],11:[2.6,.9],12:[3.2,1],13:[3.9,1.1]},
  main2:{8:[.55,0],9:[1,.55],10:[1.7,.7],11:[2.3,.8],12:[2.9,.9],13:[3.5,1]},sec:{10:[1,.55],11:[1.7,.65],12:[2.3,.75],13:[2.9,.85]},min:{11:[.8,.45],12:[1.4,.55],13:[2,.65]},loc:{13:[1.05,.45]}};
@@ -3108,7 +3130,7 @@ function KLroadClass(s){if(!s)return null;const ramp=s.startsWith('BRET_');
   :s.startsWith('LOCALE')||s==='BRET_LOCALE'?'min':s==='NON_CLASSEE'?'loc':null;return c&&(ramp?c+'*':c)}
 /* a Mapbox vector tile, read just enough: for each layer we use, one Path2D per class, in tile pixels (0..256) */
 const KLTD=new TextDecoder();
-function KLmvt(buf){const b=new Uint8Array(buf),G_={};let p=0;
+function KLmvt(buf,up){const b=new Uint8Array(buf),G_={};let p=0;
  const vi=()=>{let r=0,m=1,c;do{c=b[p++];r+=(c&127)*m;m*=128}while(c&128);return r};
  const skip=w=>{if(w===0)vi();else if(w===1)p+=8;else if(w===2)p+=vi();else if(w===5)p+=4};
  const str=()=>{const l=vi(),s=KLTD.decode(b.subarray(p,p+l));p+=l;return s};
@@ -3120,7 +3142,7 @@ function KLmvt(buf){const b=new Uint8Array(buf),G_={};let p=0;
    if(f===1&&w===2)name=str();else if(f===2&&w===2){const l=vi();feats.push(p,p+l);p+=l}else if(f===3&&w===2)keys.push(str());
    else if(f===4&&w===2){const ve=vi()+p;let v=null;while(p<ve){const t3=vi();if((t3>>3)===1&&(t3&7)===2)v=str();else skip(t3&7)}vals.push(v);p=ve}
    else if(f===5&&w===0)ext=vi();else skip(w)}
-  p=end;if(!want[name])continue;const ks=keys.indexOf('symbo'),sc=256/ext;
+  p=end;if(!want[name])continue;const ks=keys.indexOf('symbo'),sc=256/ext*(up?2:1),ux=up?up[0]*256:0,uy=up?up[1]*256:0;
   for(let n=0;n<feats.length;n+=2){p=feats[n];const fe=feats[n+1];let sym=null,g0=0,g1=0;
    while(p<fe){const t4=vi(),f=t4>>3,w=t4&7;
     if(f===2&&w===2){const te=vi()+p;while(p<te){const k=vi(),v=vi();if(k===ks)sym=vals[v]}}
@@ -3131,34 +3153,37 @@ function KLmvt(buf){const b=new Uint8Array(buf),G_={};let p=0;
    else{const c=KLroadClass(sym);if(c)key='r:'+c}
    if(!key)continue;const P=path(key);let x=0,y=0;p=g0;
    while(p<g1){const c=vi(),id=c&7,cnt=c>>3;if(id===7){P.closePath();continue}
-    for(let m=0;m<cnt;m++){const dx=vi(),dy=vi();x+=(dx>>>1)^-(dx&1);y+=(dy>>>1)^-(dy&1);if(id===1)P.moveTo(x*sc,y*sc);else P.lineTo(x*sc,y*sc)}}
+    for(let m=0;m<cnt;m++){const dx=vi(),dy=vi();x+=(dx>>>1)^-(dx&1);y+=(dy>>>1)^-(dy&1);if(id===1)P.moveTo(x*sc-ux,y*sc-uy);else P.lineTo(x*sc-ux,y*sc-uy)}}
    p=fe}
   p=end}
  return G_}
 /* one picture: made again each time one of its sources arrives */
 function KLcompose(t){const L=G.live;if(!t.cv){if(typeof document==='undefined')t.cv=new OffscreenCanvas(256,256);else{t.cv=document.createElement('canvas');t.cv.width=t.cv.height=256}}
- const c=t.cv.getContext('2d'),T=256*Math.pow(2,10-t.z),s=256/T,gx=t.i*T-L.ox,gy=t.j*T-L.oy,z=Math.min(13,Math.max(5,t.z)),V_=t.vec;
+ const c=t.cv.getContext('2d'),T=256*Math.pow(2,10-t.z),s=256/T,gx=t.i*T-L.ox,gy=t.j*T-L.oy,z=Math.min(13,Math.max(5,t.z));
  const inT=b=>b&&b.x<gx+T&&b.x+b.w>gx&&b.y<gy+T&&b.y+b.h>gy,tile=()=>c.setTransform(1,0,0,1,0,0),map=()=>c.setTransform(s,0,0,s,-gx*s,-gy*s);
  tile();c.globalAlpha=1;c.setLineDash([]);c.fillStyle=KLOUT;c.fillRect(0,0,256,256);c.lineCap=c.lineJoin='round';
+ // the lines of the IGN, then beyond the border those of the level above when it has none here (t.up)
+ const each=f=>{if(t.vec)f(t.vec);if(t.up&&KLD){const a=new Path2D();for(const d of KLD)if(d.p2&&inT(d.bx))a.addPath(d.p);c.save();map();c.clip(a);tile();f(t.up);c.restore()}};
  // the départements, each in its colour (all of France, so they show beyond the zone too)
  const land=new Path2D(),nb=KLNB.filter(o=>inT(o.bx));map();c.fillStyle=c.strokeStyle='#dfe3c4';c.lineWidth=14;for(const o of nb){c.fill(o.p);c.stroke(o.p)}
  for(const o of nb)land.addPath(o.p);if(KLD)for(const d of KLD)if(!d.om&&inT(d.bx))land.addPath(d.p);
  c.save();if(KLD)c.clip(land);
  if(KLD)for(const d of KLD){if(!d.om&&inT(d.bx)){c.fillStyle=KLTINT[d.k%6];c.fill(d.p,'evenodd')}}
  else for(const d of KLdt){c.fillStyle=KLTINT[d.k%6];c.fill(d.p,'evenodd')}
- tile();if(V_){if(V_.veg){c.fillStyle='rgba(30,120,50,.3)';c.fill(V_.veg,'evenodd')}if(V_.bati&&z>=9){c.fillStyle='rgba(120,90,60,.22)';c.fill(V_.bati,'evenodd')}}
+ tile();each(V_=>{if(V_.veg){c.fillStyle='rgba(30,120,50,.3)';c.fill(V_.veg,'evenodd')}if(V_.bati&&z>=9){c.fillStyle='rgba(120,90,60,.22)';c.fill(V_.bati,'evenodd')}});
  // the relief: the IGN hillshade, softened a little and multiplied, so the colours keep their hue (render.py)
  if(t.sh&&t.sh.ok){try{c.globalCompositeOperation='multiply';c.filter='blur(0.7px)';c.globalAlpha=.55;c.drawImage(t.sh.im,0,0,256,256)}catch(e){}c.globalAlpha=1;c.filter='none';c.globalCompositeOperation='source-over'}
- if(V_){if(V_.water){c.fillStyle=KLWATER;c.fill(V_.water,'evenodd')}c.strokeStyle=KLRIV;
+ if(t.rel&&t.rel.im){try{const[a,b,w]=t.rel.a;c.globalCompositeOperation='multiply';c.filter='blur(0.7px)';c.globalAlpha=.55;c.drawImage(t.rel.im,a,b,w,w,0,0,256,256)}catch(e){}c.globalAlpha=1;c.filter='none';c.globalCompositeOperation='source-over'}
+ each(V_=>{if(V_.water){c.fillStyle=KLWATER;c.fill(V_.water,'evenodd')}c.strokeStyle=KLRIV;
   if(V_.rivt&&z>=13){c.lineWidth=1.6;c.setLineDash([6,4]);c.stroke(V_.rivt);c.setLineDash([])}
-  for(const k of[2,1,0]){const w=KLRIVW[k][z],P=V_['riv'+k];if(w&&P){c.lineWidth=2*w;c.stroke(P)}}}
+  for(const k of[2,1,0]){const w=KLRIVW[k][z],P=V_['riv'+k];if(w&&P){c.lineWidth=2*w;c.stroke(P)}}});
  // the borders of the départements, dashed, under the roads
  map();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2/s;c.setLineDash([7/s,5/s]);
  if(KLD){for(const d of KLD)if(!d.om&&inT(d.bx))c.stroke(d.p)}else for(const d of KLdt)c.stroke(d.p);
  c.setLineDash([]);tile();
- if(V_)for(const k of['loc','min','sec','main2','main1','mw']){const st=KLRW[k][z];if(!st)continue;const[w,cas]=st,[fill,edge]=KLRCOL[k];
+ each(V_=>{for(const k of['loc','min','sec','main2','main1','mw']){const st=KLRW[k][z];if(!st)continue;const[w,cas]=st,[fill,edge]=KLRCOL[k];
   for(const ramp of[true,false]){const P=V_['r:'+k+(ramp?'*':'')];if(!P)continue;const ww=w*(ramp?.6:1);
-   if(cas){c.strokeStyle=edge;c.lineWidth=2*(ww+cas);c.stroke(P)}c.strokeStyle=cas?fill:edge;c.lineWidth=2*ww;c.stroke(P)}}
+   if(cas){c.strokeStyle=edge;c.lineWidth=2*(ww+cas);c.stroke(P)}c.strokeStyle=cas?fill:edge;c.lineWidth=2*ww;c.stroke(P)}}});
  // outside the zone, a veil: the towns around keep their place, the island stands out
  if(KLtr){map();const o=new Path2D();o.rect(gx-9,gy-9,T+18,T+18);o.addPath(KLtr);c.fillStyle='rgba(247,243,228,.72)';c.fill(o,'evenodd')}
  c.restore();
@@ -3169,7 +3194,7 @@ function KLcompose(t){const L=G.live;if(!t.cv){if(typeof document==='undefined')
 const KLMAX=(navigator.deviceMemory||4)>=4?320:160;let KLW=null,KLwOff=typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||!window.caches||location.hash==='#nowork';
 const KLzG=()=>({live:{ox:G.live.ox,oy:G.live.oy,ext:G.live.ext,insets:G.live.insets,dt:G.live.dt},terr:G.terr});
 /* a name for the zone's pictures: another shape, another set (1: the drawing's own version, to raise when it changes) */
-const KLkeyZ=()=>{const t='1|'+JSON.stringify(KLzG());let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return a.toString(36)+b.toString(36)};
+const KLkeyZ=()=>{const t='2|'+JSON.stringify(KLzG());let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31^c)>>>0}return a.toString(36)+b.toString(36)};
 function KLwork(){if(KLwOff||KLW)return KLW;try{KLW=new Worker('tuiles.js')}catch(e){KLwOff=true;return null}
  const w=KLW,out=()=>{if(KLW!==w)return;KLW=null;KLwOff=true;try{w.terminate()}catch(e){}KLT.clear();KLload()};KLW.onerror=out;const dog=setInterval(()=>{if(document.visibilityState==='visible'&&KLT.size){clearInterval(dog);out()}},15000);   // not a word in 15 s: the page paints
  KLW.onmessage=e=>{clearInterval(dog);const m=e.data;if(m.t==='pic'){const t=KLT.get(m.k);if(!t||!m.bmp){if(m.bmp)m.bmp.close();return}
@@ -3200,6 +3225,8 @@ function KLload(){if(!V.ok)return;const z=zFor(),now=performance.now();KLz=z;KLw
   for(const[i,j]of ij){const key=zz+'/'+i+'/'+j;KLwant.add(key);let t=KLT.get(key);if(t){t.u=now;continue}
    t={z:zz,i,j,u:now,ok:false,full:false,dirty:true,vec:null,vs:0,ss:0,sh:{im:new Image(),ok:false}};KLT.set(key,t);
    if(wk){t.dirty=false;t.sh.im=null;ask.push([zz,i,j]);continue}
+   const mo=KLmore(zz,i,j);if(mo.up)fetch(KLvUrl(...mo.up.slice(0,3))).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{if(KLT.get(key)===t){t.up=KLmvt(b,mo.up.slice(3));t.dirty=true;KLqueue()}},()=>{});
+   if(mo.rel){const m=new Image();m.onload=()=>{if(KLT.get(key)===t){t.rel={im:m,a:mo.rel.a};t.dirty=true;KLqueue()}};m.src=mo.rel.u}
    const im=t.sh.im;im.crossOrigin='anonymous';im.decoding='async';
    let tries=0;   // a picture that did not come is asked again once, a vector tile four times, further and further apart
    im.onload=()=>{t.sh.ok=true;t.ss=1;t.dirty=true;KLqueue()};im.onerror=()=>{if(!tries++&&KLT.get(key)===t){setTimeout(()=>{if(KLT.get(key)===t)im.src=KLshUrl(zz,i,j)+'&r=1'},3000);return}t.ss=-1;t.dirty=true;KLqueue()};im.src=KLshUrl(zz,i,j);
@@ -3327,12 +3354,14 @@ function KLeditDraw(k,d){if(!KLE)return;const r=rect(),m=300/1,x0=V.cx-r.width*V
 window.KLdq=(i,l)=>KLdq(i,l);
 /* for the tests: a point inside a département (its own when right, a neighbour's when wrong) */
 window.KLtest={in:(x,y)=>KLin(x,y),at:(x,y)=>communeAt(x,y),dep(code,wrong){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),t=KLdepT(code);
- const u=wrong?KLD.filter(v=>v.d!==code&&!v.om).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy))[0]:t;
+ const u=wrong?KLD.filter(v=>v.d!==code&&!v.om&&!v.p2).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy))[0]:t;
  for(let k=0;k<400;k++){const x=u.bx.x+Math.random()*u.bx.w,y=u.bx.y+Math.random()*u.bx.h;if(ctx.isPointInPath(u.p,x,y,'evenodd')&&!KLD.some(v=>v!==u&&!v.om&&ctx.isPointInPath(v.p,x,y,'evenodd')))return[x,y]}return[u.cx,u.cy]}};window.KLedit={start:KLeditStart,state:()=>KLE&&{add:[...KLE.add],del:[...KLE.del],out:KLE.out.length}};
 /* questions on the départements, for the prefectures and sub-prefectures:
    touch its département on the map, the number of its département, touch the prefecture of a département, the prefecture of a
    département among 4 names (the map on the département). KLq: the département lit and the names hidden while its question is on */
 let KLq=null;
+/* the names offered in « Dans quel département ? »: those of the zone, then the nearest of the same country when the zone has too few */
+function KLnearD(c,l){if(l.length<3&&KLD&&!c.om){const t=KLD.find(d=>d.n===c.d);if(t)for(const d of KLD.filter(d=>!d.om&&(d.p2||'')===(t.p2||'')&&d!==t&&!l.includes(d.n)).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).slice(0,3-l.length))l.push(d.n)}return l}
 const KLqOn=()=>KLq&&KLq.H===H;
 const KLdepT=code=>KLD&&KLD.find(t=>t.d===code);
 function KLpick(t){let r=Math.random()*t.reduce((a,b)=>a+b[1],0);for(const[n,w]of t)if((r-=w)<0)return n;return t[0][0]}
@@ -3352,15 +3381,15 @@ function KLexTap(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t||c.om)return 
  go({x:t.cx+Math.cos(a)*o-W/2,y:t.cy+Math.sin(a)*o-W/2,w:W,h:W},0);
  const end=(ok,ko)=>{if(over)return;over=true;KLq={H,ok:c.dn,ko,all:1};drawSoon();done({ok,first:ok,wrong:[],grade:ok?3:1,right:KLright(c)})};
  H={tapAt(mx,my){if(over)return;const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d'));
-  const h=KLD.find(u=>!u.om&&ctx.isPointInPath(u.p,mx,my,'evenodd'));if(!h){toast('Touche un département.');return}end(h.d===c.dn,h.d===c.dn?null:h.d)}};
+  const h=KLD.find(u=>!u.om&&!u.p2&&ctx.isPointInPath(u.p,mx,my,'evenodd'));if(!h){toast('Touche un département.');return}end(h.d===c.dn,h.d===c.dn?null:h.d)}};
  KLq={H,all:1};$('#idk').onclick=()=>end(false,null)}
 /* « Dans quel département ? »: the names below, and the same départements lit on the map, which can be touched too */
 function KLexDept(it,done){exDept(it,done);const c=C[it.i],by=n=>KLD&&KLD.find(t=>t.n===n&&!t.om),bs=[...sheet.querySelectorAll('[data-o]')],T=bs.map(b=>by(b.dataset.o));if(!KLD||c.om||T.length<2||T.some(t=>!t))return;
  const x0=Math.min(...T.map(t=>t.bx.x)),y0=Math.min(...T.map(t=>t.bx.y)),x1=Math.max(...T.map(t=>t.bx.x+t.bx.w)),y1=Math.max(...T.map(t=>t.bx.y+t.bx.h));go({x:x0,y:y0,w:x1-x0,h:y1-y0},.05);
- H={tapAt(mx,my){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),k=T.findIndex(t=>ctx.isPointInPath(t.p,mx,my,'evenodd'));if(k<0)return toast('Touche un des départements en vert.');if(bs[k].isConnected)bs[k].click()}};
+ H={tapAt(mx,my){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),k=T.findIndex(t=>ctx.isPointInPath(t.p,mx,my,'evenodd'));if(k<0)return toast('Touche un des '+({L:'cantons',B:'provinces'}[KLcty(c)]||'départements')+' en vert.');if(bs[k].isConnected)bs[k].click()}};
  KLq={H,pick:T}}
 function KLexNum(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t)return exDept(it,done);let over=false;
- const near=c.om?shuffle(['971','972','973','974','976'].filter(d=>d!==c.dn)):KLD.filter(u=>u.d!==c.dn&&!u.om).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).map(u=>u.d);
+ const near=c.om?shuffle(['971','972','973','974','976'].filter(d=>d!==c.dn)):KLD.filter(u=>u.d!==c.dn&&!u.om&&!u.p2).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).map(u=>u.d);
  const opts=[...new Set([c.dn,...shuffle(near.slice(0,5)).slice(0,3)])].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
  setup(i,{noDn:true});
  setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Numéro de son département ?</div>');
@@ -3386,7 +3415,7 @@ function KLisles(T,k,d,tint){const r=rect(),m=300,px=d/k,out=new Path2D();out.re
  T.forEach((t,j)=>{if(tint){c2.fillStyle=tint[j%tint.length];c2.fill(t.p,'evenodd')}});c2.strokeStyle='#fffbe0';c2.lineWidth=3.6*px;for(const t of T)c2.stroke(t.p)}
 function KLqDraw(k,d){if(!KLqOn()||!KLD)return;c2.lineJoin='round';const sel=KLq.sel&&KLdepT(KLq.sel);
  if(KLq.pick)KLisles(KLq.pick,k,d,['#a6db5c','#6fbf45','#c4e47a','#8bcf50']);if(sel)KLisles([sel],k,d);
- if(KLq.all)for(const[w,col]of[[5,'#6fa04a'],[2.2,'#fffbe0']]){c2.strokeStyle=col;c2.lineWidth=w/k*d;for(const t of KLD)if(!t.om)c2.stroke(t.p)}
+ if(KLq.all)for(const[w,col]of[[5,'#6fa04a'],[2.2,'#fffbe0']]){c2.strokeStyle=col;c2.lineWidth=w/k*d;for(const t of KLD)if(!t.om&&!t.p2)c2.stroke(t.p)}
  for(const[code,fill]of[[KLq.ok,'rgba(63,157,47,.62)'],[KLq.ko,'rgba(222,58,42,.62)']]){const t=code&&KLdepT(code);if(!t)continue;c2.fillStyle=fill;c2.fill(t.p,'evenodd');c2.strokeStyle='#fffbe0';c2.lineWidth=4/k*d;c2.stroke(t.p)}}
 /* the order of the new communes: « les plus grandes » (P.set.path 'lvl': the packets by size) or « les plus proches » ('ring') of a town of the
    zone (P.set.from, its code), else of home. 'agg' and P.set.hub, the « Par agglo. » of before, are read as « les plus proches » of that town

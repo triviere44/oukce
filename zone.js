@@ -51,13 +51,15 @@ function outline(ringLists, ox, oy) {
    Holes smaller than 60 km² (a commune just beyond the limit, a lake) go. ringLists in 1/Q world units; KM km per unit */
 function terrOf(ringLists, ox, oy, KM) {
   const o = outline(ringLists, ox, oy).rings; if (!o.length) return '';
+  return pathOf(landOf(o, KM), ox, oy);
+}
+function landOf(o, KM) {   // the outer rings, and the big holes
   const area = r => { let s = 0; for (let k = 0; k < r.length; k++) { const a = r[k], b = r[(k + 1) % r.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); }, u = (KM / Q) ** 2;
-  const keep = o.filter((r, k) => {
+  return o.filter((r, k) => {
     let depth = 0; const [x, y] = r[0];
     for (let j = 0; j < o.length; j++) if (j !== k && inPoly(x, y, [o[j]])) depth++;
     return depth % 2 === 0 || area(r) * u > 60;   // an outer ring, or a big hole
   });
-  return pathOf(keep, ox, oy);
 }
 /* for a zone made before the territory existed: the drive times already known, the department files */
 async function territory(o) {
@@ -141,13 +143,15 @@ async function build(opts) {
   const hlon = hx / W * 360 - 180, hlat = Math.atan(Math.sinh(Math.PI * (1 - 2 * hy / W))) * 180 / Math.PI;
   // drive times from home: kept per commune of departure (on the phone, and shared between players when signed in),
   // else computed from 18 IGN zones up to 3 h, once
+  // a neighbouring country has its own ids (index.json, p2). ab: the zone goes over the border; else it keeps to the country of home
+  const cty = new Map(opts.index.deps.map(d => [d.d, d.p2 || ''])), here = cty.get(hd.d) || '', side = d => opts.ab || (cty.get(d) || '') === here;
   const KM = kmPerUnit(hy), pad = 40 / KM, known = new Set(opts.index.deps.map(d => d.d));
   let T = null;
   if (opts.quick) {
     // a first zone in a few seconds, to play while the drive times are computed: home and its biggest neighbours in a straight line
     // (minutes estimated at 1.3 per km, never kept nor shared)
     const R = opts.quick.km || 35, n = opts.quick.n || 24, r = R / KM, b = [hx - r, hy - r, hx + r, hy + r];
-    const deps0 = opts.index.deps.filter(d => d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1]).map(d => d.d);
+    const deps0 = opts.index.deps.filter(d => side(d.d) && d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1]).map(d => d.d);
     if (!deps0.includes(hd.d)) deps0.push(hd.d);
     const m = {}, pops = [];
     for (const d of deps0) { const dd = await getDep(d); for (const q of dd.c) { const km = Math.hypot(q[3] - hx, q[4] - hy) * KM; if (km <= R && q[0] !== opts.home) { m[q[0]] = Math.max(1, Math.min(180, Math.round(km * 1.3))); pops.push(q[2]); } } }
@@ -155,19 +159,24 @@ async function build(opts) {
     T = { v: 1, max: 180, deps: deps0, m }; rings = [[180, pops.length ? pops[Math.min(n, pops.length) - 1] : 0]];
     opts = { ...opts, chefTiers: null, add: [], del: [] };
   }
-  else try { T = opts.getTimes ? await opts.getTimes(opts.home) : null; } catch (e) { T = null; }
+  else if (!here) try { T = opts.getTimes ? await opts.getTimes(opts.home) : null; } catch (e) { T = null; }
   // drive times to 2 h (what the usual zones need, so that the times shared between players serve them), 3 h only for a 3 h ring:
   // 12 IGN zones instead of 18, and the slowest ones left out
   const need = Math.min(180, Math.max(120, Math.ceil(maxMin / 10) * 10));
   const valid = t => t && t.v === 1 && (t.max || 180) >= need && Array.isArray(t.deps) && t.deps.length && t.deps.every(d => known.has(d)) && t.m && typeof t.m === 'object' &&
     Object.values(t.m).every(v => typeof v === 'number' && v >= 1 && v <= 180);
+  // from a neighbouring country, every time is ready made (fr/tl, france/voisins/build_trajets.py): the IGN knows no road there
+  if (here && !opts.quick) {
+    say('trajets', 0); const X = opts.loadCross ? await opts.loadCross(opts.home, need) : null; if (!X) throw new Error('trajets');
+    T = { v: 1, max: 180, deps: X.deps, m: { ...X.m, [opts.home]: 1 } }; say('trajets', 1);
+  }
   if (!valid(T)) {
     say('trajets', 0);
     const HT = await homeTimes(hlon, hlat, opts.fetchIso, need, (a, b) => say('trajets', a / b));
     // a department is needed when the longest drive zone touches the box of its towns
     const touches = b => HT.far.some(r => r.some(([x, y]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) ||
       [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]].some(([x, y]) => inPoly(x, y, HT.far));
-    const deps0 = opts.index.deps.filter(d => d.box[0] < HT.box[2] && d.box[2] > HT.box[0] && d.box[1] < HT.box[3] && d.box[3] > HT.box[1] && touches(d.box)).map(d => d.d);
+    const deps0 = opts.index.deps.filter(d => !d.p2 && d.box[0] < HT.box[2] && d.box[2] > HT.box[0] && d.box[1] < HT.box[3] && d.box[3] > HT.box[1] && touches(d.box)).map(d => d.d);
     if (!deps0.includes(hd.d)) deps0.push(hd.d);
     const m = {}; let nd0 = 0;
     for (const d of deps0) { const dd = await getDep(d); for (const r of dd.c) { const v = HT.minutes(r[3], r[4]); if (v != null) m[r[0]] = v; } say('communes', ++nd0 / deps0.length); }
@@ -175,18 +184,22 @@ async function build(opts) {
     T = { v: 1, max: need, deps: deps0, m };
     if (opts.putTimes) try { await opts.putTimes(opts.home, T); } catch (e) {}
   }
-  const want = T.deps.slice();
+  // from France, the communes over the border: their times come ready made too, and never go into what is kept or shared
+  if (!here && opts.ab && !opts.quick && opts.loadCross) { const X = await opts.loadCross(opts.home, need); if (X) T = { ...T, deps: [...T.deps, ...X.deps.filter(d => !T.deps.includes(d))], m: { ...T.m, ...X.m } }; }
+  const want = T.deps.filter(side);
   if (listed) {   // the departments of the list, and those around it for the landmarks; never written with the drive times
     const L = new Set([...listed.keys()].map(depOf)), B = opts.index.deps.filter(d => L.has(d.d)).map(d => d.box);
     if (!B.length) throw new Error('zone trop petite');
     const b = [Math.min(...B.map(q => q[0])), Math.min(...B.map(q => q[1])), Math.max(...B.map(q => q[2])), Math.max(...B.map(q => q[3]))];
-    const near = opts.index.deps.filter(d => d.d.length === 2 && (L.has(d.d) || d.d === hd.d || (d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1]))).map(d => d.d);
+    const near = opts.index.deps.filter(d => d.d.length === 2 && (L.has(d.d) || side(d.d)) && (L.has(d.d) || d.d === hd.d || (d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1]))).map(d => d.d);
     want.length = 0; want.push(...near);
   }
   let nd = 0; for (const d of want) { await getDep(d); say('communes', ++nd / want.length); }
   const all = []; // every commune of the loaded departments
   for (const d of want) for (const r of deps[d].c) all.push({ c: r[0], n: r[1], p: r[2], X: r[3], Y: r[4], st: r[5], nbc: r[7], d: deps[d].n, dc: d, m: T.m[r[0]] == null ? null : T.m[r[0]] });
   const byCode = new Map(all.map(a => [a.c, a]));
+  // the French files do not know the communes over the border: the neighbours are written on the other side only, so they are said again on this one
+  for (const a of all) if (cty.get(a.dc)) for (const k of a.nbc) { const b = byCode.get(k); if (b && !b.nbc.includes(a.c)) b.nbc = [...b.nbc, a.c]; }
   // prefectures and sub-prefectures, by drive time from home or all of France (the overseas ones only then)
   const extra = new Set(), tiers = opts.chefTiers || {};
   if (Object.keys(tiers).length && opts.loadChefs) {
@@ -266,7 +279,7 @@ async function build(opts) {
     const L = c.L, mi = L === 1 ? Math.max(10000, .25 * c.p) : L === 2 ? 5000 : L === 3 ? 2000 : 1000, mo = L === 1 ? mi : L === 2 ? 5000 : 2000;
     const A = bigTowns.filter(([j, d]) => j !== i && d.p >= mi).map(([j, d]) => [sh(d), d.x, d.y, d.p, j]).concat(out.map((a, j) => [a.n, a.x, a.y, a.p, -(j + 1)]).filter(a => a[3] >= mo));
     const D = A.map(([n, x, y, p, r]) => [Math.hypot(x - c.x, y - c.y) * KM, n, x, y, p, r]).sort((a, b) => a[0] - b[0]);
-    if (!D.length) { c.pos = 'dans ' + c.d; c.pr = []; return; }
+    if (!D.length) { c.pos = 'dans ' + (/^Canton/.test(c.d) ? 'le c' + c.d.slice(1) : c.d); c.pr = []; return; }
     const nbset = new Set(c.nb), adj = D.filter(a => (a[5] >= 0 && nbset.has(a[5])) || a[0] <= 3.5), big = adj.filter(a => a[4] >= 2000);
     let best = null; const near = D.filter(a => a[0] <= 30).slice(0, 8);
     for (let u = 0; u < near.length; u++) for (let v = u + 1; v < near.length; v++) {
@@ -360,13 +373,15 @@ async function build(opts) {
   const bx = Math.floor(Math.min(...C.map(c => c.x))), by = Math.floor(Math.min(...C.map(c => c.y)));
   const G = { communes: C, packets, hubs: HUBS, anchors: out.map(a => ({ n: a.n, p: a.p, x: a.x, y: a.y })), dl, axes: [], tiles: {},
     box: [bx, by, Math.ceil(Math.max(...C.map(c => c.x))) - bx, Math.ceil(Math.max(...C.map(c => c.y))) - by], kmu: +KM.toFixed(5), out: zo.d, terr,
-    live: { ox, oy, ext, dt, home: opts.home, rings, deps: want, insets: insets.map(i => ({ d: i.d, n: i.n, x: +(i.x - ox).toFixed(1), y: +(i.y - oy).toFixed(1), w: 1000, h: 1000, s: i.s, tx: +(i.tx - ox).toFixed(2), ty: +(i.ty - oy).toFixed(2) })) } };
+    live: { ox, oy, ext, dt, home: opts.home, rings, deps: want, ...(opts.ab ? { ab: 1 } : {}), insets: insets.map(i => ({ d: i.d, n: i.n, x: +(i.x - ox).toFixed(1), y: +(i.y - oy).toFixed(1), w: 1000, h: 1000, s: i.s, tx: +(i.tx - ox).toFixed(2), ty: +(i.ty - oy).toFixed(2) })) } };
   const home = { id: 'dom', n: 'Domicile', x: +(hx - ox).toFixed(1), y: +(hy - oy).toFixed(1), on: 1, t: TT, est: Z.map((z, i) => opts.quick || (z.m == null && z.tm == null) ? i : -1).filter(i => i >= 0), tk: C[0].c + '-' + C[N - 1].c + '-' + N };
   return { G, shapes, home };
 }
 
 const codesOf = s => s.match(/.{5}/g) || [];
 const shapePath = (enc, ox, oy) => pathOf(ringsAbs(enc), ox, oy); // a commune's outline in map units (the map editor)
-const KZ = { build, homeTimes, cluster, outline, px, kmPerUnit, depOf, shapePath, terrOf, territory, ringsAbs, codesOf };
+/* the island of a set of communes, as rings in world units */
+const island = (ringLists, KM) => landOf(outline(ringLists, 0, 0).rings, KM).map(r => r.map(([x, y]) => [x / Q, y / Q]));
+const KZ = { build, island, homeTimes, cluster, outline, px, kmPerUnit, depOf, shapePath, terrOf, territory, ringsAbs, codesOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = KZ; else root.KZ = KZ;
 })(typeof window !== 'undefined' ? window : globalThis);

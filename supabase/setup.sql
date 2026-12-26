@@ -341,7 +341,7 @@ $$;
 create or replace function public.kc_communes_load() returns text
 language plpgsql set search_path = '' as $$
 declare
-  empreinte constant text := 'ba845dc4e0c056ed9d6ec5e76e4166d1';
+  empreinte constant text := 'ac716d1420c155d2f886fa2932a27c26';
   txt text;
   n int;
   avait boolean := exists (select 1 from pg_catalog.pg_extension where extname = 'http');

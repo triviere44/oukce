@@ -405,7 +405,8 @@ const zInfo = () => ls.get('kcZone'), zSess = () => window.KLsessK ? window.KLse
 /* « autour d’Angers, du Havre, des Sables-d’Olonne » */
 const zDe = n => /^Les? /.test(n) ? (n[2] === 's' ? 'des ' : 'du ') + n.replace(/^Les? /, '') : (/^[aeiouyàâéèêëîïôöûüœæ]/i.test(n) ? 'd’' : 'de ') + n;
 const normN = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-'’]/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
-async function loadNames() { if (!names) { const r = await fetch('fr/noms.json'); if (!r.ok) throw new Error('noms'); names = (await r.json()).map(a => [...a, normN(a[1])]); } return names; }
+async function loadNames() { if (!names) { const r = await fetch('fr/noms.json'); if (!r.ok) throw new Error('noms'); names = (await r.json()).map(a => [...a.slice(0, 5), normN(a[1]), a[5] ? normN(a[5]) : '', a[5] || '']);   // 5: the name to look for, 6 and 7: the other name (Kortrijk for Courtrai)
+  } return names; }
 /* options bought with the game's coins (kept in the game state, own[]): more than 2 h of road, the prefectures and sub-prefectures further.
    A zone already built with one keeps it. */
 const ZLOCK = { h3: ['zone3h', 3000, 'Plus de 2 h de route'], ch: ['zoneCh', 5000, 'Les préfectures et sous-préfectures plus loin'] };
@@ -468,6 +469,7 @@ function zAsk(wel) {
 function zSet(wel) {
   const name = zPick ? zPick[1] : (zInfo() || {}).name || '';
   return '<button type="button" id="kzCh" class="zwT">' + PINI + '<b>Autour ' + esc(zDe(name)) + '</b><span>Changer</span></button>'
+    + '<button type="button" id="kzAb" class="zwX" aria-pressed="true" hidden><i></i><span></span></button>'
     + (wel ? ordCards(name) : '<div class="zwC" role="group" aria-label="Taille de la zone">' + ZSIZE.map(([k, t, d]) => '<button type="button" data-kzs="' + k + '">' + isle(+k) + '<b>' + t + '</b><small>' + d + '</small><em id="kzS' + k + '"></em></button>').join('') + '</div><div id="kzLk"></div>'
       + '<button type="button" id="kzAll" class="zwA" aria-expanded="' + zAll + '">Réglages fins</button><div id="kzMore"' + (zAll ? '' : ' hidden') + '>' + zFine() + '</div>')
     + '<div class="zwB"><p class="sub" id="kzMsg" role="status" aria-live="polite"></p><button type="button" id="kzGo" class="zwG"><i></i><span>' + (wel ? 'C’est parti !' : 'Construire ma zone') + '</span></button></div>';
@@ -483,7 +485,7 @@ function zFine() {
 /* puts the sheet in one of its states: 'ask' or 'set' */
 function zShow(st) {
   const u = $('#kzUi'); if (!u) return; const wel = !!$('#kcW'); u.dataset.st = st; u.innerHTML = st === 'ask' ? zAsk(wel) : zSet(wel); u.scrollTop = 0;
-  if (st === 'set') zpCount();
+  if (st === 'set') { zpCount(); zpAbShow(); }
 }
 function zpShowSize() { for (const b of document.querySelectorAll('[data-kzs]')) { const z = ZSIZE.find(a => a[0] === b.dataset.kzs), lk = z[0] === '3' && !zHas('h3'); b.classList.toggle('lk', lk); b.setAttribute('aria-pressed', String(!lk && zSame(z[3], { ...zSel, 180: zpSel(180) }))); } }
 const zScreen = head => '<div class="zwM"><canvas id="kzMap" aria-hidden="true"></canvas>' + head + '<p class="kzMs" id="kzMs" role="status" aria-live="polite"></p></div><div class="zwS" id="kzUi"></div>';
@@ -491,6 +493,46 @@ const zScreen = head => '<div class="zwM"><canvas id="kzMap" aria-hidden="true">
    drive-time zone of the size chosen (kept on the phone); the counts come from the department files, as when the zone is built. ---------- */
 const ZPW = 262144, ZPF = [61 * 2048, 42 * 2048, 7 * 2048, 6 * 2048];   // ZPF: what fr/ile.webp and fr/france.webp cover
 let ZP = null;
+/* over the border: the IGN's drive times stop there, so ours are ready made (fr/tl, france/voisins/build_trajets.py), from the neighbouring
+   countries to everywhere, and from the French départements near them to the neighbours. zAb: the zone goes over the border.
+   A zone made before this existed has no `ab`: it stays French, whatever is built again from it, until the player asks. */
+let zAb = true, zIxP = null;
+const zIx = () => zIxP || (zIxP = fetch('fr/index.json').then(r => r.json()).catch(e => { zIxP = null; throw e; }));
+const zDepOf = c => c.startsWith('97') ? c.slice(0, 3) : c.slice(0, 2);
+/* {deps, m: {commune: minutes}} up to `max` minutes; null when the commune has no neighbour within 3 h */
+async function zCross(home, max) {
+  const ix = await zIx(), e = ix.deps.find(d => d.d === zDepOf(home)); if (!e || !e.tl) return null;
+  const r = await fetch('fr/tl/' + e.d + '.json'); if (!r.ok) throw new Error('trajets');
+  const j = await r.json(), s = j.o[home]; if (!s) return null;
+  const deps = [], m = {}; let at = 0;
+  for (const [d, n] of j.t) {
+    const p = s.slice(at, at + n); at += n; const v = [...p].map(c => (c.charCodeAt(0) - 48) * j.s); if (!v.some(t => t && t <= max)) continue;
+    const l = (await zDep(d)).c.map(r => r[0]).sort(); if (l.length !== n) continue;   // the communes changed since the times were made
+    deps.push(d); l.forEach((c, k) => { if (v[k] && v[k] <= max) m[c] = Math.max(1, v[k] - 2); });
+  }
+  return deps.length ? { deps, m } : null;
+}
+/* the island and the communes of a zone that touches the border: the outline of its communes, as the game will draw it. raw: the IGN's zones (none from
+   a neighbouring country) */
+async function zpMix(me) {
+  const ix = await zIx(), M = [60, 120, 180].filter(m => me.cc ? m < 180 || (zHas('h3') && zpSel(180) !== '-') : me.raw[m]), x = me.x, on = d => zAb || (d.p2 || '') === me.cc; if (!M.length) return;
+  const big = me.cc ? null : me.raw[M[M.length - 1]], b = big && zpBB(big);
+  const deps = ix.deps.filter(d => d.d.length === 2 && on(d) && ((x && x.deps.includes(d.d)) || (b && !d.p2 && d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1])));
+  const J = await Promise.all(deps.map(d => zDep(d.d).then(j => [d, j]))); if (ZP !== me) return;
+  const L = { 60: [], 120: [], 180: [] }, all = []; me.band = new Map();
+  for (const [d, j] of J) for (const r of j.c) {
+    const t = d.p2 || me.cc ? (x ? x.m[r[0]] : null) : null, bd = r[0] === me.code ? 60 : d.p2 || me.cc ? (t == null ? 0 : M.find(m => t <= m) || 0) : M.find(m => zpIn(r[3], r[4], me.raw[m])) || 0; if (!bd) continue;
+    all.push([r[3], r[4], r[2], r[0], r[1]]); me.band.set(r[0], bd); const s = window.KZ.ringsAbs(j.s[r[0]]); for (const m of M) if (bd <= m) L[m].push(s);
+  }
+  const km = window.KZ.kmPerUnit(me.Y); me.iso = {}; for (const m of M) me.iso[m] = window.KZ.island(L[m], km);
+  me.pts = me.all = all; me.top = all.slice().sort((p, q) => q[2] - p[2]).slice(0, 400); me.seq = null; zpCount(); zpSoon();
+}
+/* « Avec le Luxembourg »: only where the border is within two hours */
+function zpAbShow() {
+  const e = $('#kzAb'); if (!e) return; const me = ZP, n = me && me.nb; e.hidden = !n; if (!n) return;
+  e.setAttribute('aria-pressed', String(zAb)); e.querySelector('span').textContent = 'Avec ' + n;
+}
+function zAbFlip() { zAb = !zAb; const me = ZP; zpAbShow(); if (me && me.mix) zpMix(me).catch(() => {}); }
 const zpLL = (X, Y) => [X / ZPW * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / ZPW))) * 180 / Math.PI];
 const zpXY = (lon, lat) => { const la = Math.max(-85, Math.min(85, lat)) * Math.PI / 180; return [(lon + 180) / 360 * ZPW, (1 - Math.asinh(Math.tan(la)) / Math.PI) / 2 * ZPW]; };
 /* The IGN gives one address 5 requests a second (data.gouv.fr, « API Géoplateforme - Calcul d'isochrone/isodistance ») and refuses the rest for a
@@ -540,13 +582,29 @@ async function zpStart(code) {
   if (!code) { ZP = null; zpDraw(); return; }
   if (ZP && ZP.code === code) { zpDraw(); zpCount(); return; }
   const me = ZP = { code, iso: {}, pts: null, tiles: new Map(), blink: 0, bm: 0 };
-  zpMs(''); zpCount();
-  const dep = code.startsWith('97') ? code.slice(0, 3) : code.slice(0, 2); let row = null;
+  zpMs(''); zpCount(); zpAbShow(); { const z = zInfo(); me.kept = z && z.home === code && !z.prov; zAb = me.kept ? !!z.ab : true; }
+  const dep = zDepOf(code); let row = null;
   try { row = (await zDep(dep)).c.find(r => r[0] === code); } catch (e) {}
   if (ZP !== me) return;
   if (!row) { zpMs(''); return; }
   me.name = row[1]; me.X = row[3]; me.Y = row[4]; zpDraw();
   let bad = 0;
+  // near a border, or beyond it
+  try {
+    const ix = await zIx(), p2 = d => (ix.deps.find(q => q.d === d) || {}).p2 || ''; me.cc = p2(dep); me.x = await zCross(code, 180); if (ZP !== me) return;
+    const near = me.x && me.x.deps.filter(d => p2(d) !== me.cc && Object.keys(me.x.m).some(c => zDepOf(c) === d && me.x.m[c] <= 120)), PN = { L: 'le Luxembourg', B: 'la Belgique', '': 'la France' };
+    if (near && near.length) { const w = [...new Set(near.map(d => PN[p2(d)[0] || '']))]; me.nb = w.length > 1 ? w.slice(0, -1).join(', ') + ' et ' + w[w.length - 1] : w[0]; }
+    // under an hour, the other country is part of everyday life: it comes with the zone; under two, it is only offered; beyond, nothing is said of it
+    if (!me.kept) zAb = !!near && near.some(d => Object.keys(me.x.m).some(c => zDepOf(c) === d && me.x.m[c] <= 60));
+    me.mix = !!(me.cc || me.nb); zpAbShow();
+  } catch (e) { if (ZP !== me) return; if (/^[A-Z]/.test(code)) { zpMs('Pas de réseau : les temps de trajet viendront plus tard.'); return; } }
+  if (me.mix) {
+    me.raw = {};
+    if (!me.cc) await Promise.all([60, 120].map(m => zpIso(code, me.X, me.Y, m).then(r => { me.raw[m] = r; }, () => { bad = 1; })));
+    if (ZP !== me) return; if (!bad) try { await zpMix(me); } catch (e) { bad = 1; }
+    if (ZP !== me) return; if (bad) zpMs('Pas de réseau : les temps de trajet viendront plus tard.');
+    me.ok3 = 1; zp3(me); return;
+  }
   await Promise.all([60, 120].map(m => zpIso(code, me.X, me.Y, m).then(r => { if (ZP === me) { me.iso[m] = r; zpDraw(); } }, () => { bad = 1; })));
   if (ZP !== me) return;
   zpMs(bad ? 'Pas de réseau : les temps de trajet viendront plus tard.' : '');
@@ -557,13 +615,14 @@ async function zpStart(code) {
 function zp3(me) {
   if (!me.ok3 || me.q3 || me.iso[180] || !zHas('h3') || zpSel(180) === '-') return;
   me.q3 = setTimeout(() => { me.q3 = 0; if (ZP !== me || !$('#kzMap') || zpSel(180) === '-') return;
-    me.q3 = 1; zpIso(me.code, me.X, me.Y, 180).then(r => { me.q3 = 0; if (ZP === me) { me.iso[180] = r; zpDraw(); zpPts(me); } }, () => { me.q3 = 0; }); }, 900);
+    if (me.mix && me.cc) { zpMix(me).catch(() => {}); return; }
+    me.q3 = 1; zpIso(me.code, me.X, me.Y, 180).then(r => { me.q3 = 0; if (ZP === me) { if (me.mix) { me.raw[180] = r; zpMix(me).catch(() => {}); return; } me.iso[180] = r; zpDraw(); zpPts(me); } }, () => { me.q3 = 0; }); }, 900);
 }
 // the communes in the bands: the department files that the biggest band touches
 async function zpPts(me) {
   const big = me.iso[180] && zHas('h3') ? me.iso[180] : me.iso[120] || me.iso[60]; if (!big) return;
   const b = zpBB(big), ix = await (await fetch('fr/index.json')).json(), pts = [], seen = me.seenD || (me.seenD = new Set());
-  const deps = ix.deps.filter(d => d.d.length === 2 && d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1] && !seen.has(d.d)).map(d => d.d);
+  const deps = ix.deps.filter(d => d.d.length === 2 && !d.p2 && d.box[0] < b[2] && d.box[2] > b[0] && d.box[1] < b[3] && d.box[3] > b[1] && !seen.has(d.d)).map(d => d.d);
   const all = me.all || (me.all = []);
   await Promise.all(deps.map(d => zDep(d).then(j => { seen.add(d); for (const r of j.c) if (r[3] >= b[0] && r[3] <= b[2] && r[4] >= b[1] && r[4] <= b[3]) all.push([r[3], r[4], r[2], r[0], r[1]]); }, () => {})));
   if (ZP !== me) return;
@@ -681,6 +740,7 @@ function zClick(b) {
   else if (b.dataset.ord) ordPick(b.dataset.ord);
   else if (b.id === 'kzGo') zBuild();
   else if (b.id === 'kzEd') zEditMap();
+  else if (b.id === 'kzAb') zAbFlip();
   else if (b.id === 'kzCh') { zShow('ask'); $('#kzQ').focus(); }
   else if (b.id === 'kzBk') zShow('set');
   else if (b.id === 'kzAll') { zAll = !zAll; b.setAttribute('aria-expanded', String(zAll)); $('#kzMore').hidden = !zAll; if (zAll) $('#kzMore').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -697,13 +757,13 @@ function zList() {
   if (q.length < 2 || !names) { L.innerHTML = ''; return; }
   // the name itself, then those that begin so, then those that hold it; a postcode works too
   const num = /^\d+$/.test(q), H = [[], [], []];
-  for (const a of names) { const k = num ? (a[4] && a[4].startsWith(q) ? 1 : -1) : a[5] === q && !H[0].length ? 0 : a[5].startsWith(q) ? 1 : q.length > 3 && a[5].includes(q) ? 2 : -1; if (k >= 0 && H[k].length < 6) H[k].push(a); }
+  for (const a of names) { const k = num ? (a[4] && a[4].startsWith(q) ? 1 : -1) : (a[5] === q || a[6] === q) && !H[0].length ? 0 : a[5].startsWith(q) || (a[6] && a[6].startsWith(q)) ? 1 : q.length > 3 && a[5].includes(q) ? 2 : -1; if (k >= 0 && H[k].length < 6) H[k].push(a); }
   const hits = H[0].concat(H[1]).sort((a, b) => b[3] - a[3]), x = H[0][0]; hits.length = Math.min(6, hits.length); if (x && !hits.includes(x)) hits[hits.length - 1] = x; hits.push(...H[2].slice(0, 6 - hits.length));
-  L.innerHTML = hits.map(a => '<button type="button" data-kz="' + a[0] + '">' + '<b>' + esc(a[1]) + '</b> <small>' + esc(a[2]) + '</small></button>').join('') || '<p class="sub">Aucune commune de ce nom.</p>';
+  L.innerHTML = hits.map(a => '<button type="button" data-kz="' + a[0] + '">' + '<b>' + esc(a[1]) + '</b> <small>' + (a[7] ? esc(a[7]) + ' · ' : '') + esc(a[2]) + '</small></button>').join('') || '<p class="sub">Aucune commune de ce nom.</p>';
 }
 /* the recipe of a zone (its commune, its settings, the communes added or removed by hand): what the account keeps */
-const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], ...(z.list ? { list: z.list } : {}), at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
-const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort(), ...(r.list ? r.list : [])]);
+const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], ...(z.list ? { list: z.list } : {}), ...(z.ab ? { ab: 1 } : {}), at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
+const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort(), ...(r.list ? r.list : []), ...(r.ab ? ['ab'] : [])]);
 const zRings = sel => [60, 120, 180].filter(m => sel[m] != null && sel[m] !== '-').map(m => [m, +sel[m]]);
 /* builds a zone from a recipe, keeps it on this device (and in the account), and reloads the game on it */
 /* mode: none, the zone is kept and the page reloads; 'quick', the first zone of a new player (a few seconds, kept, reload);
@@ -738,7 +798,7 @@ async function zTerrUp() {
 }
 async function zRun(rec, msg, mode) {
   const index = await (await fetch('fr/index.json')).json();
-  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], list: rec.list || null, quick: mode === 'quick' ? { km: 35, n: 24 } : null,
+  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], list: rec.list || null, ab: !!rec.ab, loadCross: zCross, quick: mode === 'quick' ? { km: 35, n: 24 } : null,
     getTimes: zTimes,
     putTimes: async (o, t) => {
       try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
@@ -753,7 +813,7 @@ async function zRun(rec, msg, mode) {
     onStep: (what, f) => msg((what === 'trajets' ? 'Calcul des temps de trajet… ' : what === 'chefs' ? 'Trajets vers les préfectures… ' : 'Chargement des communes… ') + Math.round(f * 100) + ' %') });
   const n = res.G.communes.length;
   if (n > 4000) throw new Error('trop');
-  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], ...(rec.list ? { list: rec.list } : {}), at: rec.at || Date.now() };
+  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], ...(rec.list ? { list: rec.list } : {}), ...(rec.ab ? { ab: 1 } : {}), at: rec.at || Date.now() };
   const c = await caches.open('kc-zone'), body = () => new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } });
   if (mode === 'bg') {
     const cur = zInfo(); if (!cur || cur.at !== z.at || cur.home !== z.home) return 0;   // the zone changed meanwhile
@@ -796,7 +856,7 @@ async function zBuild(quick) {
   const sel = {}; for (const m of [60, 120, 180]) sel[m] = zpSel(m);
   const ch = {}; if (zHas('ch')) for (const t of ['p', 'g', 's']) if (zCh[t] && zCh[t] !== '-') ch[t] = zCh[t];
   const cur = zInfo(), same = cur && !cur.list && cur.home === zPick[0];
-  const rec = { home: zPick[0], name: zPick[1], sel, ch: Object.keys(ch).length ? ch : null, add: same ? (zEdit ? zEdit.add : cur.add || []) : [], del: same ? (zEdit ? zEdit.del : cur.del || []) : [], at: Date.now() };
+  const rec = { home: zPick[0], name: zPick[1], sel, ch: Object.keys(ch).length ? ch : null, add: same ? (zEdit ? zEdit.add : cur.add || []) : [], del: same ? (zEdit ? zEdit.del : cur.del || []) : [], ...(zAb && ZP && ZP.code === zPick[0] && ZP.mix !== false ? { ab: 1 } : {}), at: Date.now() };
   zBusy = true; $('#kzGo').disabled = true; document.body.classList.add('zbusy');
   const B = $('#kzGo'), lab = B.textContent, say = (t, bad) => { zmsg(bad ? t : '', bad); if (bad) return; const f = /(\d+) %/.exec(t), c = /communes/.test(t) && f; B.querySelector('i').style.width = (c ? 60 + f[1] * .4 : f ? f[1] * .6 : /prête|parti/.test(t) ? 100 : 4) + '%'; B.querySelector('span').textContent = /prête|parti/.test(t) ? 'Prêt !' : 'Ton île se dessine…'; };
   say('');
@@ -820,7 +880,7 @@ function zEditMap() {
   for (const id of ['#kcD', '#kcZ']) { const d = $(id); if (d && d.open) d.close(); }
   window.KLedit.start({ home: b.home, add: b.add || [], del: b.del || [], onOk: async (add, del, say) => {
     if (zBusy) return; zBusy = true; say('Construction de ta zone…');
-    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, list: b.list, at: Date.now() }, say); }
+    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, list: b.list, ab: b.ab, at: Date.now() }, say); }
     catch (e) {
       zBusy = false;
       throw new Error(e.message === 'trop' ? 'Cette zone compte trop de communes : retires-en quelques-unes.' : e.message === 'zone trop petite' ? 'Il faut garder au moins 10 communes.'
@@ -859,7 +919,7 @@ function build() {
     + '<div id="kcImp" hidden><textarea id="kcCode" rows="4" placeholder="Colle ici le code (il commence par KC1.)" aria-label="Code d’une progression"></textarea>'
     + '<p class="sub" id="kcIM" role="status" aria-live="polite"></p><div class="kcrow"><label class="kcfile"><span>Depuis un fichier</span><input type="file" id="kcFile" accept=".txt,.json,text/plain,application/json"></label><button type="button" id="kcGo" class="go">Importer</button></div></div></div>'
     + '<div class="cd" id="kcInst" hidden><h3>Sur ton téléphone</h3><div class="kcrow"><button type="button" id="kcInstB" class="go">Installer Oukcé</button></div></div>'
-    + '<p class="sub kcsrc">Oukcé · version ' + esc(window.KC_V || 'locale') + '. Communes : © IGN, Insee. Fond de carte : © IGN. Bourgs et temps de trajet : © les contributeurs d’OpenStreetMap (calcul OSRM). <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>'
+    + '<p class="sub kcsrc">Oukcé · version ' + esc(window.KC_V || 'locale') + '. Communes : © IGN, Insee ; Belgique et Luxembourg : © les contributeurs d’OpenStreetMap, Registre national belge, Statec. Fond de carte : © IGN. Bourgs et temps de trajet : © les contributeurs d’OpenStreetMap (calcul OSRM). <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>'
     + '</form>';
   document.body.appendChild(d);
   d.addEventListener('click', e => {
@@ -1069,7 +1129,7 @@ async function zFull(k) {
   const run = t => zbgSet({ st: 'run', t: 'Ta zone se prépare' + (t && /\d+\s*%/.test(t) ? '\u00a0: ' + t.match(/\d+\s*%/)[0] : '…') });
   run('');
   try {
-    const n = await zRun({ home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], at: z.at }, run, 'bg');
+    const n = await zRun({ home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], ab: z.ab, at: z.at }, run, 'bg');
     zbgSet(n ? { st: 'ready', n, t: 'Ta zone est prête. La charger' } : null);
   } catch (e) {
     if (e.message === 'trop' || e.message === 'zone trop petite')
