@@ -8,7 +8,8 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rvE5+JjO+CEdlibV00W6U7e9WV1ZLOeSAZV8zhxLloo=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-Vj5hCwsfjETjZUcaa9y55SpBP5XQ2ogdZR0pZLRrhfQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XqX6ip3Y5usAlasmnC9Wj1850RWvFTjwLmmTzzlm7UA=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-xV8gc406SphP/CvuM5ftuFH4YN+UH+lBuKuoGXD2qq0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -16,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='e06a1f8eed'</script>
+<script>window.KC_V='8e5e54fce2'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -2021,7 +2022,17 @@ function fix(o){const S=fresh();if(!o||typeof o!=='object')return S;
  if(o.day&&typeof o.day==='object'&&Array.isArray(o.day.ch)&&o.day.ch.length===3)S.day=o.day;
  if(o.wk&&typeof o.wk==='object')S.wk=o.wk;for(const k of['eb','no'])if(o[k]&&typeof o[k]==='object'&&o[k].J>0)S[k]={J:+o[k].J,o:o[k].o?1:0};if(o.lw&&typeof o.lw==='object'&&o.lw.id>0)S.lw={id:+o.lw.id,xp:+o.lw.xp||0};
  if(o.zone&&typeof o.zone==='object')S.zone={deps:Array.isArray(o.zone.deps)?o.zone.deps.filter(x=>typeof x==='string').slice(0,30):null,pop:Math.max(0,+o.zone.pop||0),tmax:Math.max(0,+o.zone.tmax||0)};if(o.bo&&o.bo.until>0&&o.bo.mul>1)S.bo={mul:+o.bo.mul,until:+o.bo.until};if(o.bn&&o.bn.min>0)S.bn=o.bn;
- S.xp=Math.max(0,Math.round(S.xp));S.coins=Math.max(0,Math.round(S.coins));S.gels=clampN(Math.round(S.gels),0,2);S.R=clampN(S.R,.5,12);return S}
+ sound(S);S.xp=clampN(Math.round(S.xp),0,1e9);S.coins=clampN(Math.round(S.coins),0,1e9);S.gels=clampN(Math.round(S.gels),0,2);S.R=clampN(S.R,.5,12);return S}
+/* the inside of a saved state, for a code damaged or made to trap: what is not of the right kind goes, the rest stays (test: kelcoin/test/t_piege.py) */
+function sound(S){const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<1e15,ob=v=>!!v&&typeof v==='object'&&!Array.isArray(v),nums=(o,ks)=>{for(const k of ks)if(o[k]!=null&&!n(o[k]))delete o[k];return o};
+ for(const k in S.d)if(!/^\d+$/.test(k)||!Array.isArray(S.d[k])||!S.d[k].every(v=>v==null||n(v)))delete S.d[k];
+ for(const k in S.mo){nums(S.mo[k],['g','n','ok']);if(!(S.mo[k].g>0)||S.mo[k].n==null)delete S.mo[k]}
+ for(const k in S.modes)if(!n(S.modes[k]))delete S.modes[k];
+ S.res=S.res.filter(b=>ob(b)&&n(b.mul)&&b.mul>1&&b.mul<=3&&n(b.min)&&b.min>0);S.pend=S.pend.filter(b=>ob(b)&&typeof b.r==='string'&&Object.hasOwn(RARN,b.r)&&(b.n==null||n(b.n))&&(b.w==null||typeof b.w==='string'));
+ S.pal=S.pal.filter(n);S.own=S.own.filter(x=>typeof x==='string');S.notes=S.notes.filter(x=>ob(x)&&typeof x.t==='string'&&(x.n==null||n(x.n)));
+ for(const k of['n','best','last','pl'])if(!n(S.st[k]))S.st[k]=0;if(S.st.brk&&!(ob(S.st.brk)&&n(S.st.brk.J)&&n(S.st.brk.n)))S.st.brk=null;if(typeof S.st.cu!=='string')S.st.cu='';
+ if(S.wk&&!['id','ch','xp'].every(k=>n(S.wk[k])))S.wk=null;if(S.bn&&!(n(S.bn.mul)&&n(S.bn.min)&&n(S.bn.J)))S.bn=null;if(S.bo&&!(n(S.bo.until)&&S.bo.mul<=3))S.bo=null;
+ if(S.day){const D=nums(S.day,['J','E','back','N','rr','man','m9','am','e18','eve']);if(D.J==null||!S.wk||!S.mo[monKey(D.J)]||!D.ch.every(c=>ob(c)&&typeof c.id==='string'&&Object.hasOwn(FAM,c.id)&&typeof c.r==='string'&&Object.hasOwn(RARN,c.r)&&n(c.g)&&n(c.p)&&n(c.m)&&(c.id==='mode'?typeof c.a==='string'&&Object.hasOwn(MODES,c.a):c.a==null)&&(c.id!=='frag'||Array.isArray(c.ids)&&Array.isArray(c.dn))))S.day=null}}
 /* level n is reached at 50(n-1)(n+2) XP: going from n to n+1 asks 200 + 100(n-1) */
 function level(xp){let n=1;while(xp>=50*n*(n+3))n++;return{n,got:xp-50*(n-1)*(n+2),need:200+100*(n-1)}}
 const mult=(S,ms)=>S.bo&&S.bo.until>ms?S.bo.mul:1;

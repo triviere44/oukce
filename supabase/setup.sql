@@ -213,6 +213,7 @@ create table if not exists public.points (
 );
 alter table public.points enable row level security;
 revoke all on public.points from public, anon, authenticated;
+alter table public.points add column if not exists boostees integer not null default 0;   -- réponses payées aujourd'hui avec un booster
 
 -- Le jour de jeu (il tourne à 4 h, heure de Paris) ; la semaine de jeu porte le numéro de son lundi.
 create or replace function public.kc_day() returns integer
@@ -270,13 +271,15 @@ end $$;
 -- Ses points : semaine en cours (w), semaines comptées (wk, wx, pw, px).
 create or replace function public.kc_points_of(p_uid uuid) returns jsonb
 language sql stable set search_path = '' as $$
-  select jsonb_build_object('w', j - (j + 3) % 7, 'wk', coalesce(p.wk, 0), 'wx', coalesce(p.pts, 0), 'pw', coalesce(p.pw, 0), 'px', coalesce(p.ppts, 0))
+  select jsonb_build_object('w', j - (j + 3) % 7, 'wk', coalesce(p.wk, 0), 'wx', coalesce(p.pts, 0), 'pw', coalesce(p.pw, 0), 'px', coalesce(p.ppts, 0), 'bo', 1)   -- bo : les boosters comptent
   from (select public.kc_day() j) d left join public.points p on p.uid = p_uid
 $$;
 
 -- Le joueur vient de répondre à une question : le serveur juge et compte. 10 points du premier coup, 5 avec une erreur ou un indice, 3 au-delà ;
--- ni booster ni bonus. Au plus une question toutes les 2 secondes, 3 fois la même commune et 600 bonnes réponses par jour.
-create or replace function public.kc_answer(p_code text, p_type text, p_rep text, p_miss integer default 0) returns jsonb
+-- fois le booster en cours (×1,5, ×2 ou ×3), pour 200 bonnes réponses par jour. Le booster est annoncé par le jeu, le serveur ne fait que le limiter.
+-- Au plus une question toutes les 2 secondes, 3 fois la même commune et 600 bonnes réponses par jour.
+drop function if exists public.kc_answer(text, text, text, integer);   -- celle d'avant les boosters
+create or replace function public.kc_answer(p_code text, p_type text, p_rep text, p_miss integer default 0, p_mul numeric default 1) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
@@ -285,6 +288,7 @@ declare
   s public.points;
   ok int;
   miss int := greatest(coalesce(p_miss, 0), 0);
+  mul numeric := case when p_mul in (1.5, 2, 3) then p_mul else 1 end;
   gain int := 0;
 begin
   if me is null then
@@ -296,7 +300,7 @@ begin
     if s.pts > 0 then s.pw := s.wk; s.ppts := s.pts; end if;
     s.wk := w; s.pts := 0;
   end if;
-  if s.jour <> j then s.jour := j; s.bonnes := 0; s.vues := '{}'; end if;
+  if s.jour <> j then s.jour := j; s.bonnes := 0; s.boostees := 0; s.vues := '{}'; end if;
   s.jetons := least(10, s.jetons + extract(epoch from clock_timestamp() - s.vu_le) / 2.0);
   s.vu_le := clock_timestamp();
   if s.jetons >= 1 then
@@ -304,14 +308,16 @@ begin
     ok := public.kc_judge(p_code, p_type, p_rep);
     if ok > 0 and s.bonnes < 600 and coalesce((s.vues ->> p_code)::int, 0) < 3 then
       if ok = 1 then miss := greatest(miss, 1); end if;
-      gain := case when miss = 0 then 10 when miss = 1 then 5 else 3 end;
+      if s.boostees >= 200 then mul := 1; end if;
+      if mul > 1 then s.boostees := s.boostees + 1; end if;
+      gain := round(case when miss = 0 then 10 when miss = 1 then 5 else 3 end * mul);
       s.pts := s.pts + gain; s.bonnes := s.bonnes + 1;
       s.vues := s.vues || jsonb_build_object(p_code, coalesce((s.vues ->> p_code)::int, 0) + 1);
     end if;
   end if;
-  update public.points p set wk = s.wk, pts = s.pts, pw = s.pw, ppts = s.ppts, jour = s.jour, bonnes = s.bonnes, vues = s.vues,
+  update public.points p set wk = s.wk, pts = s.pts, pw = s.pw, ppts = s.ppts, jour = s.jour, bonnes = s.bonnes, boostees = s.boostees, vues = s.vues,
     jetons = s.jetons, vu_le = s.vu_le where p.uid = me;
-  return public.kc_points_of(me) || jsonb_build_object('gain', gain);
+  return public.kc_points_of(me) || jsonb_build_object('gain', gain, 'mul', case when gain > 0 then mul else 1 end);
 end $$;
 
 -- Les joueurs actifs ces 5 dernières semaines qui ont choisi un pseudo, avec les points comptés par le serveur ; et toujours soi-même.
@@ -405,6 +411,20 @@ create policy "trajets: les siens" on public.trajets for all to authenticated
   using (uid = (select auth.uid())) with check (uid = (select auth.uid()));
 revoke all on public.trajets from public, anon, authenticated;
 grant select, insert, update, delete on public.trajets to authenticated;
+-- 26/12/2026 : 5 communes de départ par compte au plus, même pour qui écrit dans la table sans passer par l'appli (un seul compte pouvait remplir la base).
+create or replace function public.kc_trajets_max() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  delete from public.trajets t using (
+    select x.uid, x.origine, row_number() over (partition by x.uid order by x.created_at desc, x.origine) rang
+    from public.trajets x where x.uid in (select n.uid from nouveaux n)) v
+  where v.rang > 5 and t.uid = v.uid and t.origine = v.origine;
+  return null;
+end $$;
+revoke execute on function public.kc_trajets_max() from public, anon, authenticated;
+drop trigger if exists trajets_max on public.trajets;
+create trigger trajets_max after insert on public.trajets
+  referencing new table as nouveaux for each statement execute function public.kc_trajets_max();
 
 create or replace function public.kc_trajet(p_origine text) returns jsonb
 language sql stable security invoker set search_path = '' as $$
@@ -437,6 +457,7 @@ begin
     'compte', (select jsonb_build_object('identifiant', u.id, 'email', u.email, 'cree_le', u.created_at, 'derniere_connexion', u.last_sign_in_at) from auth.users u where u.id = me),
     'progression', (select coalesce(jsonb_object_agg(d.path, jsonb_build_object('enregistre_le', d.updated_at, 'contenu', d.data)), '{}'::jsonb) from public.docs d where d.uid = me),
     'ligue', (select jsonb_build_object('enregistre_le', l.updated_at, 'contenu', l.data) from public.league l where l.uid = me),
+    'connexions', (select coalesce(jsonb_agg(jsonb_build_object('ouverte_le', s.created_at, 'derniere_utilisation', s.updated_at, 'adresse_ip', s.ip, 'appareil', s.user_agent) order by s.created_at), '[]'::jsonb) from auth.sessions s where s.user_id = me),
     'points', (select to_jsonb(p) - 'uid' from public.points p where p.uid = me),
     'trajets', (select coalesce(jsonb_object_agg(t.origine, jsonb_build_object('enregistre_le', t.created_at, 'contenu', t.data)), '{}'::jsonb) from public.trajets t where t.uid = me));
 end $$;
@@ -452,6 +473,7 @@ begin
 end $$;
 
 -- Les comptes qui n'ont servi à rien depuis 10 ans (ni connexion, ni partie enregistrée) sont effacés, avec toutes leurs données.
+-- L'adresse IP et le type d'appareil des connexions inutilisées depuis 6 mois sont effacés aussi ; la connexion, elle, reste valable.
 create or replace function public.kc_purge() returns integer
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -462,6 +484,9 @@ begin
     and not exists (select 1 from public.docs d where d.uid = u.id and d.updated_at >= now() - interval '10 years')
     and not exists (select 1 from public.league l where l.uid = u.id and l.updated_at >= now() - interval '10 years');
   get diagnostics n = row_count;
+  update auth.sessions s set ip = null, user_agent = null
+  where (s.ip is not null or s.user_agent is not null)
+    and greatest(s.created_at, s.updated_at, s.refreshed_at at time zone 'UTC') < now() - interval '6 months';
   return n;
 end $$;
 -- chaque lundi à 3 h 20 ; relancer ce script remplace la tâche déjà programmée, elle ne se double pas (extension pg_cron de Supabase ; sans elle, le reste marche quand même)
@@ -478,14 +503,24 @@ revoke execute on function public.kc_merge(jsonb, jsonb), public.kc_pull(jsonb),
   public.kc_set(text, jsonb), public.kc_patch(text, jsonb), public.kc_league(), public.kc_league_set(jsonb),
   public.kc_trajet(text), public.kc_trajet_put(text, jsonb), public.kc_export(), public.kc_delete_me(),
   public.kc_num(jsonb, text, numeric), public.kc_name(text), public.kc_league_row(jsonb),
-  public.kc_answer(text, text, text, integer), public.kc_judge(text, text, text), public.kc_lev(text, text), public.kc_day(),
+  public.kc_answer(text, text, text, integer, numeric), public.kc_judge(text, text, text), public.kc_lev(text, text), public.kc_day(),
   public.kc_points_of(uuid), public.kc_communes_load(),
   public.kc_stamp(), public.kc_league_check(), public.kc_purge() from public, anon, authenticated;
 grant execute on function public.kc_merge(jsonb, jsonb), public.kc_pull(jsonb),
   public.kc_set(text, jsonb), public.kc_patch(text, jsonb), public.kc_league(), public.kc_league_set(jsonb),
   public.kc_trajet(text), public.kc_trajet_put(text, jsonb), public.kc_export(), public.kc_delete_me(),
   public.kc_num(jsonb, text, numeric), public.kc_name(text), public.kc_league_row(jsonb),
-  public.kc_answer(text, text, text, integer) to authenticated;
+  public.kc_answer(text, text, text, integer, numeric) to authenticated;
+
+-- Une fonction de service ajoutée par Supabase (elle protège les nouvelles tables) : personne n'a à l'appeler.
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+exception when others then
+  raise warning 'rls_auto_enable : %', sqlerrm;
+end $$;
 
 -- Les communes, en dernier : si le fichier n'est pas encore sur le site, tout le reste est fait, et il suffit de relancer ce script après.
 -- Le résultat s'affiche sous la requête.

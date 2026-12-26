@@ -3,6 +3,11 @@
    - window.claude.use('db' | 'user'): the calls of Claude's store that the game makes, so the game itself is unchanged;
    - every write waits in a queue kept on the phone until the network answers: one plays offline and nothing is lost;
    - the « Compte et sauvegarde » window, the import of a progression, the install button, the service worker. */
+/* shown inside another site, the game could be covered by a trap that makes one press its buttons: only a link to the real page is left */
+if (window.top !== window.self) {
+  document.documentElement.innerHTML = '<body style="font:700 18px sans-serif;padding:2em;text-align:center"><a target="_blank" rel="noopener" href="' + location.origin + location.pathname + '">Ouvrir Oukcé</a></body>';
+  window.stop(); throw new Error('Oukcé : page affichée dans un autre site');
+}
 window.OUKICONS = 1;   // the game shows the bag pictures made from the 3D models (bags/*.webp)
 (() => {
 'use strict';
