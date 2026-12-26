@@ -184,8 +184,12 @@ async function build(opts) {
     T = { v: 1, max: need, deps: deps0, m };
     if (opts.putTimes) try { await opts.putTimes(opts.home, T); } catch (e) {}
   }
-  // from France, the communes over the border: their times come ready made too, and never go into what is kept or shared
-  if (!here && opts.ab && !opts.quick && opts.loadCross) { const X = await opts.loadCross(opts.home, need); if (X) T = { ...T, deps: [...T.deps, ...X.deps.filter(d => !T.deps.includes(d))], m: { ...T.m, ...X.m } }; }
+  // from France, the communes over the border: their times come ready made too, and never go into what is kept or shared. So do those of the
+  // French communes that are nearer through the neighbours (the IGN never leaves France): the shorter way counts
+  if (!here && opts.ab && !opts.quick && opts.loadCross) {
+    const X = await opts.loadCross(opts.home, need);
+    if (X) { const m = { ...T.m }; for (const c in X.m) m[c] = m[c] == null ? X.m[c] : Math.min(m[c], X.m[c]); T = { ...T, deps: [...T.deps, ...X.deps.filter(d => !T.deps.includes(d))], m }; }
+  }
   const want = T.deps.filter(side);
   if (listed) {   // the departments of the list, and those around it for the landmarks; never written with the drive times
     const L = new Set([...listed.keys()].map(depOf)), B = opts.index.deps.filter(d => L.has(d.d)).map(d => d.box);

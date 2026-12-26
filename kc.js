@@ -406,6 +406,7 @@ const zInfo = () => ls.get('kcZone'), zSess = () => window.KLsessK ? window.KLse
 const zDe = n => /^Les? /.test(n) ? (n[2] === 's' ? 'des ' : 'du ') + n.replace(/^Les? /, '') : (/^[aeiouyàâéèêëîïôöûüœæ]/i.test(n) ? 'd’' : 'de ') + n;
 const normN = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-'’]/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte').replace(/\s+/g, ' ').trim();
 async function loadNames() { if (!names) { const r = await fetch('fr/noms.json'); if (!r.ok) throw new Error('noms'); names = (await r.json()).map(a => [...a.slice(0, 5), normN(a[1]), a[5] ? normN(a[5]) : '', a[5] || '']);   // 5: the name to look for, 6 and 7: the other name (Kortrijk for Courtrai)
+    names.sort((a, b) => b[3] - a[3]);   // the biggest first, whatever the country: the list keeps the first ones it meets
   } return names; }
 /* options bought with the game's coins (kept in the game state, own[]): more than 2 h of road, the prefectures and sub-prefectures further.
    A zone already built with one keeps it. */
@@ -521,7 +522,9 @@ async function zpMix(me) {
   const J = await Promise.all(deps.map(d => zDep(d.d).then(j => [d, j]))); if (ZP !== me) return;
   const L = { 60: [], 120: [], 180: [] }, all = []; me.band = new Map();
   for (const [d, j] of J) for (const r of j.c) {
-    const t = d.p2 || me.cc ? (x ? x.m[r[0]] : null) : null, bd = r[0] === me.code ? 60 : d.p2 || me.cc ? (t == null ? 0 : M.find(m => t <= m) || 0) : M.find(m => zpIn(r[3], r[4], me.raw[m])) || 0; if (!bd) continue;
+    // t: our ready-made time (over the border, or between two French communes when the way through the neighbours is shorter); i: the IGN's zone
+    const t = x && (d.p2 || me.cc || zAb) ? x.m[r[0]] : null, o = t == null ? 0 : M.find(m => t <= m) || 0, i = d.p2 || me.cc ? 0 : M.find(m => zpIn(r[3], r[4], me.raw[m])) || 0;
+    const bd = r[0] === me.code ? 60 : o && i ? Math.min(o, i) : o || i; if (!bd) continue;
     all.push([r[3], r[4], r[2], r[0], r[1]]); me.band.set(r[0], bd); const s = window.KZ.ringsAbs(j.s[r[0]]); for (const m of M) if (bd <= m) L[m].push(s);
   }
   const km = window.KZ.kmPerUnit(me.Y); me.iso = {}; for (const m of M) me.iso[m] = window.KZ.island(L[m], km);
