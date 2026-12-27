@@ -393,7 +393,7 @@ async function doImport() {
 
 /* ---------- the play zone: anywhere in France (zone.js), kept in the Cache Storage, the page reloads on it ---------- */
 const ZRINGS = { 60: [['0', 'toutes les communes'], ['500', 'plus de 500 habitants'], ['1000', 'plus de 1 000 habitants'], ['2000', 'plus de 2 000 habitants']],
-  120: [['-', 'rien de plus'], ['2000', 'plus de 2 000 habitants'], ['5000', 'plus de 5 000 habitants'], ['10000', 'plus de 10 000 habitants']],
+  120: [['-', 'rien de plus'], ['500', 'plus de 500 habitants'], ['1000', 'plus de 1 000 habitants'], ['2000', 'plus de 2 000 habitants'], ['5000', 'plus de 5 000 habitants'], ['10000', 'plus de 10 000 habitants']],
   180: [['-', 'rien de plus'], ['10000', 'plus de 10 000 habitants'], ['20000', 'plus de 20 000 habitants'], ['50000', 'plus de 50 000 habitants']] };
 const ZDEF = { 60: '0', 120: '2000', 180: '-' };
 /* prefectures and sub-prefectures beyond the rings: by drive time, or all of France with the overseas départements */
@@ -419,11 +419,12 @@ function zHas(k) {
   return false;
 }
 const zCoins = () => { const q = window.__quiz; return q && q.G1 ? q.G1.coins | 0 : 0; };
-const LOCKI = '<svg class="kzlki" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6z M9 11V8a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+/* a price is a coin and a number, as everywhere in the game */
+const COINI = n => '<svg class="kzC" width="' + n + '" height="' + n + '" viewBox="0 0 24 24" role="img" aria-label="Pièces"><circle cx="12" cy="12" r="10" fill="#ffcc00" stroke="#b27f00" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#b27f00" stroke-width="1.8"/></svg>';
 function lockHtml(k) {
   if (zHas(k)) return '';
   const [, price] = ZLOCK[k], have = zCoins(), nf = n => n.toLocaleString('fr-FR');
-  return '<div class="kzlk" id="kzlk' + k + '">' + LOCKI + '<span><b>' + nf(price) + ' pièces</b>'
+  return '<div class="kzlk" id="kzlk' + k + '">' + COINI(24) + '<span><b>' + nf(price) + '</b>'
     + (have >= price ? '</span><button type="button" class="go" data-kzbuy="' + k + '">Débloquer</button>'
       : ' · il t’en manque ' + nf(price - have) + '</span>') + '</div>';
 }
@@ -636,7 +637,7 @@ async function zpPts(me) {
 function zpCount() {
   if (ZP) zp3(ZP); zpShowSize();
   const me = ZP, nf = n => n.toLocaleString('fr-FR'), put = (id, t) => { const e = $('#' + id); if (e) e.textContent = t; }, h3 = zHas('h3');
-  put('kzS3', h3 ? '' : '3 000 pièces'); if (!h3) put('kzN180', 'à débloquer');
+  { const e = $('#kzS3'); if (e) e.innerHTML = h3 ? '' : COINI(16) + nf(ZLOCK.h3[1]); } if (!h3) put('kzN180', 'à débloquer');
   if (!me || !me.pts || !me.iso[60] || !me.iso[120]) return zpSoon();
   const cnt = sel => {
     const rings = [60, 120, 180].filter(m => sel[m] !== '-').map(m => [m, +sel[m]]), n = { 60: 0, 120: 0, 180: 0 };
@@ -1006,7 +1007,10 @@ function openOrder() {
   };
   if ($('#kcZ')) setTimeout(go, 60); else go();   // the zone window clears its map as it closes
 }
-function openZone() {
+/* grow: the zone is all learned, the window opens on the next size up, ready to be built */
+const zBigger = s => { const o = { ...s }, up = (m, L) => { const k = L.indexOf(o[m]); if (k < 0 || k === L.length - 1) return false; o[m] = L[k + 1]; return true; };
+  return up(60, ['2000', '1000', '500', '0']) || up(120, ['-', '10000', '5000', '2000', '1000', '500']) || zHas('h3') && up(180, ['-', '50000', '20000', '10000']) ? o : s; };
+function openZone(grow) {
   const s = document.getElementById('setD'); if (s && s.open) s.close(); const a = $('#kcD'); if (a && a.open) a.close();
   if ($('#kcW')) return; const z = zInfo(); if (!z && !played()) return welcome(true);
   const old = $('#kcZ'); if (old) { if (zBusy) return; old.remove(); }
@@ -1018,7 +1022,7 @@ function openZone() {
   d.addEventListener('cancel', e => { if (zBusy) e.preventDefault(); });
   d.addEventListener('close', () => { if (!zBusy) { zpEnd(); d.remove(); } });
   if (!zPick && z && !z.list) zPick = [z.home, z.name];
-  zSel = { ...ZDEF, ...(z ? z.sel : {}) }; zCh = { ...(z && z.ch || {}) }; zAll = false;
+  zSel = { ...ZDEF, ...(z ? z.sel : {}) }; zCh = { ...(z && z.ch || {}) }; zAll = false; if (grow === true && z && z.sel) zSel = zBigger(zSel);
   d.showModal(); zShow(zPick ? 'set' : 'ask'); zpStart(zPick ? zPick[0] : null);
 }
 const ICX = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
