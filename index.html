@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oMWIBlYhYLnwe755xyVb/BXHScda1zgxUCVr5TiWiuI=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-OLQ7btU/RrGiUg1cD9qb5hrdiGkuoMtqwdsQdOiQDcM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-x8hSwyuerBJXp3/LJ/YrTmrUyhj4ZiiCJ/4oLRqhzPI=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-LQ+hr0MH7al8q9MuiUMwb0Sc/0IlKVoasx15sPJudgI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='66652760f4'</script>
+<script>window.KC_V='4a163a9155'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -3555,7 +3555,7 @@ window.KL={work:()=>!!KLW,terr:()=>({n:G.terr?G.terr.length:0,on:!!KLtr,drawn:!!
    The map is the game's own (KLT, live.js: its pictures, its colours, the towns around as landmarks); before leaving, a touch on a road makes a route of it.
    Its own window (dialog): the view of the game's map is not touched. */
 const RT=(()=>{
-const R={},W0=262144,GRN='#5cc037',NEWC='#c4e85c';
+const R={},W0=262144,GRN='#5cc037',GRD='#2f7d24',KO='#ff5a3c',KOD='#c9301a';
 let D=null,cv=null,c=null,W=0,H=0,dpr=1,run=0,S=null,raf=0,opt=null,dirty_=true;
 const lerp=(a,b,t)=>a+(b-a)*t,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,bk=t=>t<=0?0:t>=1?1:1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -3574,10 +3574,10 @@ function pairs(pool){const T=C.map((q,i)=>i).filter(usable).sort((a,b)=>C[b].p-C
  const seen=new Set();return o.sort((p,q)=>p.s-q.s).filter(p=>!seen.has(p.id)&&seen.add(p.id))}
 const deps=new Map();   // the communes of a département, all of them (fr/dXX.json), with their limits in game units
 async function dep(d){if(deps.has(d))return deps.get(d);const r=await fetch('fr/d'+d+'.json');if(!r.ok)throw new Error('dep');const j=await r.json(),q=j.q||4,L=G.live,o=[];
- for(const k of j.c){const rs=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const k of j.c){const rs=[],p=new Path2D();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   for(const e of j.s[k[0]]||[]){let x=e[0],y=e[1];const g=[];const add=()=>{const X=x/q-L.ox,Y=y/q-L.oy;g.push(X,Y);if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y};add();for(let n=2;n<e.length;n+=2){x+=e[n];y+=e[n+1];add()}
-   rs.push(g)}
-  o.push({c:k[0],n:k[1],p:k[2],rs,x0,y0,x1,y1})}
+   p.moveTo(g[0],g[1]);for(let n=2;n<g.length;n+=2)p.lineTo(g[n],g[n+1]);p.closePath();rs.push(g)}
+  o.push({c:k[0],n:k[1],p:k[2],rs,path:p,x0,y0,x1,y1})}
  deps.set(d,o);return o}
 const inR=(rs,x,y)=>{let k=false;for(const g of rs)for(let i=0,j=g.length-2;i<g.length;j=i,i+=2){const yi=g[i+1],yj=g[j+1];if((yi>y)!==(yj>y)&&x<(g[j]-g[i])*(y-yi)/(yj-yi)+g[i])k=!k}return k};
 /* the quick service of the IGN first; the slower one (pgr) only for the road that is kept: it alone gives the numbers (A31, D913) */
@@ -3595,7 +3595,7 @@ async function crossed(r){const need=new Set(),t=document.createElement('canvas'
   let e=o.get(cur.c);if(!e)o.set(cur.c,e={q:cur,runs:[]});const l=e.runs[e.runs.length-1];if(l&&d-l[1]<1.3)l[1]=d;else e.runs.push([d,d])}
  const out=[];for(const e of o.values()){const i=IDX[e.q.c],l=e.runs.find(u=>u[1]-u[0]>=4)||e.runs.reduce((a,b)=>b[1]-b[0]>a[1]-a[0]?b:a);let m=(l[0]+l[1])/2,b=1e9;if(i!=null){for(let d=l[0];d<=l[1];d+=.6){const[x,y]=at(r,d),g=Math.hypot(x-C[i].x,y-C[i].y);if(g<b){b=g;m=d}}}
   // on the way: the road runs in it 400 m at least and near the town, or for a good while
-  out.push({ok:l[1]-l[0]>=14||(l[1]-l[0]>=4&&b<24),c:e.q.c,n:e.q.n,a:l[0],m,w:l[1]-l[0],i})}
+  out.push({ok:l[1]-l[0]>=14||(l[1]-l[0]>=4&&b<24),c:e.q.c,n:e.q.n,path:e.q.path,bb:[e.q.x0,e.q.y0,e.q.x1,e.q.y1],y:e.q.y1,a:l[0],m,w:l[1]-l[0],i})}
  return out.sort((a,b)=>a.a-b.a)}
 function at(r,d){const P_=r.P;d=clamp(d,0,r.len);let lo=0,hi=P_.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P_[m][2]<=d)lo=m;else hi=m}const a=P_[lo],b=P_[hi],t=(d-a[2])/((b[2]-a[2])||1);return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)]}
 const line=(r,b)=>{const p=new Path2D(),e=at(r,b);p.moveTo(r.P[0][0],r.P[0][1]);for(const q of r.P){if(q[2]>=b)break;p.lineTo(q[0],q[1])}p.lineTo(e[0],e[1]);return p};
@@ -3626,13 +3626,13 @@ function ground(v){if(!(KLwork()&&KLT))return pale(v);const q={cx:v.cx,cy:v.cy+(
  if(!S.mov||n-gT>160){gT=n;KLovLoad();KLpre(q,.15);if(KLT.size>KLMAX)for(const[key,t]of[...KLT].filter(e=>n-e[1].u>4000).sort((a,b)=>a[1].u-b[1].u).slice(0,KLT.size-KLMAX+40)){if(t.cv)t.cv.close();t.cv=null;KLT.delete(key)}}
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.fillStyle=KLOUT;c.fillRect(0,0,cv.width,cv.height);if(KLov)try{c.drawImage(KLov,Math.round((KLOVB[0]-L.ox)*k+ox),Math.round((KLOVB[1]-L.oy)*k+oy),Math.round(KLOVB[2]*k),Math.round(KLOVB[3]*k))}catch(e){}
  if(!(KLov&&z<=7))for(const t of[...KLT.values()].filter(t=>t.ok&&t.cv&&t.vs===1&&t.z<=z+1).sort((a,b)=>(a.z>z)-(b.z>z)?(b.z>z)-(a.z>z):a.z-b.z)){const T=256*Math.pow(2,10-t.z),gx=t.i*T-L.ox,gy=t.j*T-L.oy;if(gx+T<x0||gx>x1||gy+T<y0||gy>y1)continue;const X=Math.round(gx*k+ox),Y=Math.round(gy*k+oy);try{c.drawImage(t.cv,X,Y,Math.round((gx+T)*k+ox)-X,Math.round((gy+T)*k+oy)-Y)}catch(e){}}
- if(!S.pick&&!S.busy){c.fillStyle='rgba(247,243,228,.16)';c.fillRect(0,0,cv.width,cv.height)}   // on the way, a light veil: the road stands out
+ if(!S.pick&&!S.busy){c.fillStyle='rgba(247,243,228,.36)';c.fillRect(0,0,cv.width,cv.height)}   // on the way, a light veil: the road stands out
  if(KLtr){c.setTransform(k,0,0,k,ox,oy);c.lineJoin='round';c.strokeStyle='#fffbe8';c.lineWidth=3/v.z;c.stroke(KLtr)}}
 /* a picture has just come: draw again */
 const fresh_=()=>{if(!KLW)return false;let n=0;for(const t of KLT.values())if(t.ok)n++;const k=n+'/'+!!KLov;if(k===gN)return false;gN=k;return true};
 /* the towns around, as on the usual map: the biggest first, never one still to find nor one offered as an answer */
 const wT=new Map(),lab=(x,y,w)=>[[x,y-14],[x,y+16],[x+w/2+10,y],[x-w/2-10,y],[x+w/2+28,y],[x-w/2-28,y],[x,y-34],[x,y+36]];
-function towns(X,Y,box){const s=S,r=s.r,mk=new Set((r.mark||[]).map(q=>q.c)),on=new Set((s.pick||s.op?r.ask:r.x).filter(q=>!mk.has(q.c)&&!(q.up>0&&s.op)).map(q=>q.c)),hide=s.hide||new Set(),dot=new Set(s.pick?[]:r.ask.map(q=>q.c)),z=s.v.z;for(const q of r.ask){const b=town(q);box.push({x:X(b[0])-4,y:Y(b[1])-4,w:8,h:8})}if(!R.T||R.T.of!==C){R.T=[...C.map((q,i)=>({x:q.x,y:q.y,n:q.n,p:q.p,c:q.c,i})).filter(q=>!C[q.i].om),...(ANCH||[]).filter(a=>a&&a.n&&isFinite(a.x)).map(a=>({x:a.x,y:a.y,n:a.n,p:a.p||9000,c:a.c||'',i:-1}))].sort((a,b)=>b.p-a.p);R.T.of=C}
+function towns(X,Y,box){const s=S,r=s.r,mk=new Set((r.mark||[]).map(q=>q.c)),on=new Set((s.pick||s.op?r.ask:r.x).filter(q=>!mk.has(q.c)&&!(q.up>0&&(s.op||s.fin))).map(q=>q.c)),hide=s.hide||new Set(),dot=new Set(s.pick?[]:r.ask.map(q=>q.c)),z=s.v.z;for(const q of r.ask){const b=town(q);box.push({x:X(b[0])-4,y:Y(b[1])-4,w:8,h:8})}if(!R.T||R.T.of!==C){R.T=[...C.map((q,i)=>({x:q.x,y:q.y,n:q.n,p:q.p,c:q.c,i})).filter(q=>!C[q.i].om),...(ANCH||[]).filter(a=>a&&a.n&&isFinite(a.x)).map(a=>({x:a.x,y:a.y,n:a.n,p:a.p||9000,c:a.c||'',i:-1}))].sort((a,b)=>b.p-a.p);R.T.of=C}
  let n=0;const min=z<.5?1e4:z<1?5000:z<1.8?1500:0;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
  for(const t of R.T){if(n>=26||(t.p<min&&n>=6))break;if(s.sgn.has(t.n))continue;const x=X(t.x),y=Y(t.y);if(x<16||x>W-16||y<s.top+22||y>s.bot-14||(x>W-62&&y>s.bot-70)||on.has(t.c)||hide.has(t.i))continue;const big=t.p>=1e4||t.i===r.B;c.font=(big?'800 15.5px':'700 12.5px')+' Nunito,sans-serif';const key=t.n+big;let w=wT.get(key);if(!w)wT.set(key,w=c.measureText(t.n).width);
   let b=null,q=null;const at_=s.big&&s.big.get(t.c);for(q of at_==null?lab(x,y,w).slice(0,4):[lab(x,y,w)[at_]]){const e={x:q[0]-w/2-3,y:q[1]-10,w:w+6,h:20};if(e.x>=1&&e.x+e.w<=W-1&&(at_!=null||!box.some(p=>p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y))){b=e;break}}if(!b)continue;box.push(b,{x:x-5,y:y-5,w:10,h:10});n++;
@@ -3642,7 +3642,7 @@ function towns(X,Y,box){const s=S,r=s.r,mk=new Set((r.mark||[]).map(q=>q.c)),on=
 
 /* ----- drawing ----- */
 const rr=(x,y,w,h,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)};
-function car(x,y,an,k){c.save();c.translate(x,y);c.scale(k,k);c.rotate(an);const b=(q,x,y,w,h,r)=>{c.fillStyle=q;rr(x,y,w,h,r);c.fill()};
+function car(x,y,an,k){c.save();c.translate(x,y);c.scale(k,k);c.rotate(an);const b=(q,x,y,w,h,r)=>{c.fillStyle=q;rr(x,y,w,h,r);c.fill()};b('#fff',-25,-15,50,30,11);
  c.save();c.rotate(-an);c.translate(0,3.5);c.rotate(an);for(const[u,v]of[[-13,-13],[12,-13],[-13,13],[12,13]])b('#17323e',u-5,v-3,10,6,2.5);b('#c9301a',-22,-12,44,24,9);c.restore();
  b('#ff5a3c',-22,-12,44,24,9);b('#c9301a',-13,-10,25,20,6);b('#d9f3fb',5,-9,7,18,3);b('#d9f3fb',-14,-8,5,16,2.5);b('#ff7a5f',-8,-9,12.5,18,4);b('#fff3b0',18.5,-10,3.5,5,1.5);b('#fff3b0',18.5,5,3.5,5,1.5);c.restore()}
 /* a town sign: white, red edge. o: s the side (1 right, -1 left), k its size as it appears, f the letters, e empty */
@@ -3660,9 +3660,15 @@ const town=t=>t.i==null?at(S.r,t.m):[C[t.i].x,C[t.i].y];
 function spots(X,Y,w){const s=S,r=s.r,l=s.pick?r.ask:[...new Set([...r.ask,...r.x.filter(t=>t.up>0&&t.i!=null)])];
  for(const t of l){const q=at(r,t.m),b=town(t),x=X(b[0]),y=Y(b[1]),x0=X(q[0]),y0=Y(q[1]),nx=s.next===t&&!s.go,up=t.up>0;if(x<-40||x>W+40||y<-40||y>H+40)continue;
   if(Math.hypot(x-x0,y-y0)>w){c.strokeStyle='#0b3d4c';c.lineWidth=nx?5:3.4;c.setLineDash([]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x,y);c.stroke();c.strokeStyle=nx?'#ffc21a':'#fff';c.lineWidth=nx?2.4:1.4;c.stroke()}
-  const k=nx?9+(calm()?0:1.5*Math.sin(performance.now()/200)):up?6.5:s.pick?4.5:s.op?5.5:6.5;c.fillStyle='#0b3d4c';c.beginPath();c.arc(x,y,k+2.4,0,7);c.fill();c.fillStyle=nx?'#ffc21a':up?t.bad?NEWC:GRN:'#fff';c.beginPath();c.arc(x,y,k,0,7);c.fill()}}
+  const k=nx?9+(calm()?0:1.5*Math.sin(performance.now()/200)):up?6.5:s.pick?4.5:s.op?5.5:6.5;c.fillStyle='#0b3d4c';c.beginPath();c.arc(x,y,k+2.4,0,7);c.fill();c.fillStyle=nx?'#ffc21a':up?t.bad?KO:GRN:'#fff';c.beginPath();c.arc(x,y,k,0,7);c.fill()}}
+/* a commune shows its size and its limits once its name is given, never before */
+function lands(set,z){const s=S,r=s.r,lip=clamp(z*4.2,3,9);for(const t of r.x.filter(t=>t.up>0&&(t.c===C[r.A].c||t.c===C[r.B].c||r.ask.includes(t)||t.bonus)).sort((a,b)=>a.y-b.y)){const lo=t.bad;
+  set(lip*.55);c.fillStyle=c.strokeStyle=lo?KOD:GRD;c.lineWidth=2.5/z;c.fill(t.path);c.stroke(t.path);set(-bk(clamp(t.up,0,1))*lip*.75);c.fillStyle=lo?KO:GRN;c.fill(t.path);c.strokeStyle='#fffbe8';c.lineWidth=2.2/z;c.stroke(t.path)}}
+/* the view that comes close to it, just after the answer */
+const near_=t=>{const q=t.bb;return box([[q[0],q[1]],[q[2],q[3]]],[60,50,40,50],3)};
 function draw(){const s=S,v=s.v,r=s.r,z=v.z,X=x=>W/2+(x-v.cx)*z,Y=y=>v.my+(y-v.cy)*z,w=RW(z);ground(v);const set=dy=>c.setTransform(z*dpr,0,0,z*dpr,(W/2-v.cx*z)*dpr,(v.my-v.cy*z+(dy||0))*dpr);
  c.lineJoin=c.lineCap='round';c.globalAlpha=1;
+ if(!s.pick)lands(set,z);
  set(0);c.strokeStyle='#0b3d4c';c.lineWidth=(w+5)/z;c.stroke(r.path);c.strokeStyle='#50666f';c.lineWidth=w/z;c.stroke(r.path);
  c.setLineDash([w*.75/z,w*.8/z]);c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=Math.max(1.4,w*.14)/z;c.stroke(r.path);c.setLineDash([]);c.lineCap='round';
  if(s.car>1){c.strokeStyle='#ffc21a';c.lineWidth=w/z;c.stroke(line(r,s.car))}
@@ -3687,8 +3693,8 @@ function loop(t){raf=requestAnimationFrame(loop);if(!S||!S.r||document.hidden)re
 const tween=(ms,f,my)=>new Promise(ok=>{if(calm())ms=1;const s=S;let t0=0;s.mov=(s.mov||0)+1;const go=t=>{if(my!==run||S!==s){s.mov--;return}if(!t0)t0=t;const k=clamp((t-t0)/ms,0,1);f(k);dirty_=true;if(k<1)requestAnimationFrame(go);else{s.mov--;ok()}};requestAnimationFrame(go)});
 /* the room left for the map between the top bar and the panel */
 function room(){const t=D.querySelector('.rtT').getBoundingClientRect(),b=D.querySelector('.rtB').getBoundingClientRect(),y0=D.getBoundingClientRect().top;S.top=t.bottom-y0+4;S.bot=(b.height?b.top-y0:H)-2;const Z=D.querySelector('.rtZ');Z.hidden=!S.r;Z.style.bottom=(H-S.bot+12)+'px'}
-function box(pts,m){room();const[t,r,b,l]=m;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
- const w=W-l-r,h=Math.max(60,S.bot-S.top-t-b),z=Math.min(w/Math.max(x1-x0,1),h/Math.max(y1-y0,1),1.7);return{cx:(x0+x1)/2-(l-r)/2/z,cy:(y0+y1)/2,z,my:S.top+t+h/2}}
+function box(pts,m,zx){room();const[t,r,b,l]=m;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const w=W-l-r,h=Math.max(60,S.bot-S.top-t-b),z=Math.min(w/Math.max(x1-x0,1),h/Math.max(y1-y0,1),zx||1.7);return{cx:(x0+x1)/2-(l-r)/2/z,cy:(y0+y1)/2,z,my:S.top+t+h/2}}
 const whole=()=>{const v=box([...S.r.P,...S.r.ask.map(town)],S.pick?[60,96,40,96]:[46,64,34,64]);S.z0=v.z;return v};
 const mix=(a,b,t)=>({cx:lerp(a.cx,b.cx,t),cy:lerp(a.cy,b.cy,t),z:Math.exp(lerp(Math.log(a.z),Math.log(b.z),t)),my:lerp(a.my,b.my,t)});
 const fly=(v,ms,my)=>{const a={...S.v};return tween(ms,k=>{S.v=mix(a,v,ez(k))},my)};
@@ -3730,7 +3736,7 @@ R.open=()=>{if(!D){D=document.createElement('dialog');D.id='rtD';D.innerHTML='<c
  snd('');sess={kind:'route',st:{t0:now()},fresh:{},stop:()=>{run++;if(S&&D.open){S=null;cancelAnimationFrame(raf);TL.clear();D.close()}}};PZ.table();S={};if(!D.open)D.showModal();W=0;size();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);R.start()};
 function leave(){run++;cancelAnimationFrame(raf);S=null;top('');bot('');TL.clear();if(D.open)D.close();goHome();PZ.pg('modes')}
 function tap(e){const b=e.target.closest('[data-rt]');if(!b||b.disabled||!S)return;const k=b.dataset.rt;snd('tap');vib(8);
- if(k==='zr')return zoom();if(k==='x')return leave();if(k==='go')return R.play();if(k==='other')return R.start();if(k==='bags')return bags();
+ if(k==='zr')return zoom();if(k==='x')return leave();if(k==='go')return R.play();if(k==='other')return R.start();if(k==='again')return again();if(k==='bags')return bags();
  if(k==='hard'||k==='all'){const v=+b.dataset.v;if(opt[k]===v)return;opt[k]=v;keep();const r=S.r;if(!r||S.busy)return R.start();r.ask=asked(r,{a:r.A,b:r.B},new Set(poolOf(opt.all)));dirty_=true;return start_()}
  if(S.pick&&!S.busy){if(k==='A'||k==='B')return towns_(k==='B'?1:0);if(k==='back')return start_();if(k==='swap')return swap();if(k[0]==='t'){const o=pq(),t=S.F.x.find(q=>q.i===+k.slice(1));if(t===o[S.side])return start_();return S.side?change(o[0],t):change(t,o[1])}}
  if(S.tap)S.tap(k,b)}
@@ -3832,7 +3838,9 @@ function count(i,ok,w,hint){const s=S,k=getCard(i),first=ok&&!hint;s.q++;bump(0)
  const xp=ok?Math.round(PR.xpBase(true,hint?1:0)*(w?2:.8)*PR.mult(G1,now())):0;s.xp+=xp;if(ok)s.good++;send(i,w?'nom':'choix',ok?(w?norm(C[i].n):C[i].c):'',ok?(hint?1:0):1);dirty();return xp}
 /* a long road brings many new communes: they come back four a day */
 const learn=l=>{l.forEach((i,n)=>{if(getCard(i))return;graduate(i,3);const q=getCard(i);if(n>=4&&q){q.due+=Math.floor(n/4);putCard(i,q)}});dirty();flush()};
-R.play=()=>{const my=++run,r=S.r;S.pick=null;S.spot=null;S.own=0;for(const t of r.x){t.up=t.c===C[r.A].c?1:0;t.bad=0}Object.assign(S,{q:0,good:0,xp:0,neu:[],seq:[],rev:[],miss:[],big:null,op:null,done:0,conf:null});return opt.hard?hard(my):easy(my)};
+R.play=()=>{const my=++run,r=S.r;S.pick=null;S.spot=null;S.own=0;for(const t of r.x){t.up=t.c===C[r.A].c?1:0;t.bad=0}Object.assign(S,{fin:0,q:0,good:0,xp:0,neu:[],seq:[],rev:[],miss:[],big:null,op:null,done:0,conf:null});return opt.hard?hard(my):easy(my)};
+/* exactly the same trip once more: same ends, same communes, only the wrong names change */
+const again=()=>{const r=S.r;Object.assign(S,{car:Math.min(4,r.len/20),lay:null,big:null,mov:0,next:null});R.play()};
 const gauge=k=>{const n=S.r.ask.length+1,x=i=>5+i*90/n;return'<div class="rtJ"><i style="width:'+(x(k)+2)+'%"></i>'+Array.from({length:n>15?0:n},(_,i)=>'<u style="left:'+x(i+1)+'%"'+(S.seq[i]==null?'':' class="'+(S.seq[i]?'ok':'ko')+'"')+'></u>').join('')+'<svg style="left:'+x(k)+'%" width="34" height="22" viewBox="0 0 34 22"><rect x="2" y="4" width="30" height="17" rx="6" fill="#c9301a"/><rect x="2" y="1" width="30" height="17" rx="6" fill="#ff5a3c"/><rect x="9" y="3" width="16" height="13" rx="4" fill="#c9301a"/><rect x="20" y="4" width="4.500" height="11" rx="2" fill="#d9f3fb"/></svg></div>'};
 /* the numbers of the roads that count most on the way */
 const mainNo=n=>{const o=new Map();for(const q of S.r.sh)o.set(q.t,(o.get(q.t)||0)+q.b-q.a);return[...o].filter(q=>q[1]>S.r.len*.12).sort((a,b)=>b[1]-a[1]).slice(0,n).map(q=>shH(q[0])).join('')};
@@ -3845,9 +3853,9 @@ function names(k){const r=S.r,t=r.ask[k],on=new Set(r.x.map(q=>q.c)),pool=poolOf
  let o=[...later.slice(0,1),...shuffle(near(pool))];if(o.length<2)o=[...new Set([...o,...later,...shuffle(near(C.map((q,i)=>i).filter(usable)))])];return shuffle([t.i,...o.slice(0,2)])}
 async function easy(my){const r=S.r;S.ck=1;
  const legM=k=>k<0?S.car0:k>=r.ask.length?r.len-1:r.ask[k].m,leg=k=>{const f=whole();if(f.z>=.85)return f;   // the whole trip stays in sight, or 40 km around when it is longer
-  const a=legM(k-1),b=legM(k),o=[];for(let i=0;i<=12;i++)o.push(at(r,lerp(a,b,i/12)));if(r.ask[k])o.push(town(r.ask[k]));const v=box(o,[62,60,46,60]);if(v.z>1){const q=at(r,lerp(a,b,.7));v.cx=q[0];v.cy=q[1]}v.z=Math.min(v.z,1);
+  const a=legM(k-1),b=legM(k),o=[];for(let i=0;i<=12;i++)o.push(at(r,lerp(a,b,i/12)));if(r.ask[k])o.push(town(r.ask[k]));const v=box(o,[62,60,46,60]);if(v.z>1.2){const q=at(r,lerp(a,b,.7));v.cx=q[0];v.cy=q[1]}v.z=Math.min(v.z,1.2);
   // a big town in sight, even if the view has to be a little wider
-  const see=z=>[C[r.A],C[r.B],...(R.T||[]).filter(t=>t.p>=1e4)].some(t=>Math.abs(t.x-v.cx)*z<W/2-50&&(t.y-v.cy)*z>S.top+30-v.my&&(t.y-v.cy)*z<S.bot-20-v.my);for(const z of[1,.85,.72,.6])if(z<=v.z&&see(z)){v.z=z;break}return v};S.car0=S.car;S.op=r.ask.map((t,k)=>names(k));S.hide=new Set(S.op.flat());
+  const see=z=>[C[r.A],C[r.B],...(R.T||[]).filter(t=>t.p>=1e4)].some(t=>Math.abs(t.x-v.cx)*z<W/2-50&&(t.y-v.cy)*z>S.top+30-v.my&&(t.y-v.cy)*z<S.bot-20-v.my);for(const z of[1.2,1,.85,.72,.6])if(z<=v.z&&see(z)){v.z=z;break}return v};S.car0=S.car;S.op=r.ask.map((t,k)=>names(k));S.hide=new Set(S.op.flat());
  // the signs: the one to find, then the last ones found, each where it hides neither the car nor another; the others stay as names on the map
  let lay={};const spot=(L,X,Y)=>{const z=S.v.z,key=S.k+'/'+z.toFixed(2)+'/'+S.go;if(lay.key===key)return lay.o;const o=[],bx=[],R_=(x,y,w,h)=>({x,y,w,h}),car=d=>{const q=at(r,d);bx.push(R_(X(q[0])-25,Y(q[1])-25,50,50))};car(S.go?legM(S.k):S.car);if(!S.go)car(legM(S.k));const hit=q=>bx.reduce((n,p)=>n+Math.max(0,Math.min(q.x+q.w,p.x+p.w)-Math.max(q.x,p.x))*Math.max(0,Math.min(q.y+q.h,p.y+p.h)-Math.max(q.y,p.y)),0);const own=(g,q)=>pts.some(p=>p.c!==g.c&&p.x>q.x-4&&p.x<q.x+q.w+4&&p.y>q.y-6&&p.y<q.y+q.h+26)?150:0,pts=[...r.ask.map(t=>[t.c,town(t)]),[C[r.A].c,[C[r.A].x,C[r.A].y]]].map(([c,b])=>({c,x:X(b[0]),y:Y(b[1])}));let first=1;S.big=new Map();   // own: never over the point of another one
   for(const g of L){const x=X(g.b[0]),y=Y(g.b[1]),w=sw(g.t,g.f)+4,h=g.f+20;let b=null;for(const u of[12,28,-h-18,46,-h-34,64])for(const s of[1,-1]){const cx=clamp(x+s*(w/2-8),w/2+6,W-w/2-6),q=R_(cx-w/2,y-u-h,w,h),a=hit(q)+own(g,q)+(q.y<S.top||q.y+q.h>S.bot?900:0);if(!b||a<b.a-1)b={a,u,s,q};if(a<=0)break}
@@ -3855,16 +3863,17 @@ async function easy(my){const r=S.r;S.ck=1;
    // the big towns keep a free place for their name before the signs already passed
    if(first){first=0;c.font='800 15.5px Nunito,sans-serif';for(const t of (R.T||[]).filter(t=>(t.p>=1e4||t.i===r.B)&&!S.hide.has(t.i)&&(t.i!==r.B||S.k<r.ask.length)&&!L.some(g=>g.c===t.c)&&!r.ask.some(q=>q.c===t.c))){const x=X(t.x),y=Y(t.y);if(x<16||x>W-16||y<S.top+22||y>S.bot-14)continue;const w=c.measureText(t.n).width,P_=lab(x,y,w).map(p=>R_(p[0]-w/2-3,p[1]-10,w+6,20)),k=P_.findIndex(q=>q.x>=1&&q.x+q.w<=W-1&&hit(q)<=0);if(k>=0){S.big.set(t.c,k);bx.push(P_[k])}}}}lay={key,o};return o};
  S.signs=(X,Y)=>{const k=S.k,t=S.next,L=[];if(t)L.push({c:t.c,t:t.up>0?t.n:'?',b:town(t),f:t.up>0?19:24,must:1,k:t.up>0?bk(clamp(t.up*1.3,0,1)):1});
-  if(k>=r.ask.length)L.push({c:C[r.B].c,t:C[r.B].n,b:[C[r.B].x,C[r.B].y],f:19,must:1});for(let j=k-1;j>=Math.max(-1,k-3);j--){const q=j<0?null:r.ask[j];L.push({c:q?q.c:C[r.A].c,t:q?q.n:C[r.A].n,b:q?town(q):[C[r.A].x,C[r.A].y],f:14,must:!k})}
+  if(k>=r.ask.length)L.push({c:C[r.B].c,t:C[r.B].n,b:[C[r.B].x,C[r.B].y],f:19,must:1});for(let j=k-1;j>=Math.max(-1,k-(S.go?0:1));j--){const q=j<0?null:r.ask[j];L.push({c:q?q.c:C[r.A].c,t:q?q.n:C[r.A].n,b:q?town(q):[C[r.A].x,C[r.A].y],f:14,must:!k})}
   const o=spot(L,X,Y),out=[];for(const q of o){const g=L.find(e=>e.c===q.c);if(g)out.push({t:g.t,x:X(g.b[0]),y:Y(g.b[1])-6,s:q.s,u:q.u-6,f:g.f,k:g.k})}return out.reverse()};
  for(let k=0;k<r.ask.length;k++){const t=r.ask[k];S.k=k;S.next=t;S.go=0;const op=S.op[k];
   top('<div class="rtR">'+X_()+gauge(k)+'</div><div class="rtQ">'+(roadAt(legM(k-1)+1)||roadAt(t.a)?shH(roadAt(legM(k-1)+1)||roadAt(t.a)):'')+'<b>Où passe-t-on ensuite ?</b></div>');
   bot(op.map(i=>'<button type="button" class="rtC" data-rt="'+i+'">'+esc(C[i].n)+'</button>').join(''));
   S.fit=()=>leg(k);S.own=0;await fly(leg(k),k?620:900,my);S.z0=S.v.z*.8;
+  {const n=near_(t);if(KLwork()&&KLT)KLpre({cx:n.cx,cy:n.cy+(H/2-n.my)/n.z,s:1/n.z},.05)}   // its close map is made ready while the player thinks
   const pick=await new Promise(ok=>{S.tap=(v)=>{S.tap=null;ok(+v)}});if(my!==run)return;
   const good=pick===t.i;for(const b of D.querySelectorAll('.rtC')){const v=+b.dataset.rt;b.disabled=true;b.classList.add(v===t.i?'ok':v===pick?'ko':'off')}
   const xp=count(t.i,good,false,0);if(!good){t.bad=1;S.miss.push(t.i);const j=op.find(v=>v===pick);noteConf(t.i,[j],false)}snd(good?'ok':'ko');vib(good?15:[40,60,40]);
-  if(S.own){S.own=0;await fly(leg(k),320,my)}const a=S.car,b=t.m;let on=0;S.go=1;await tween(clamp((b-a)*9,650,1500),q=>{S.car=lerp(a,b,ez(q));if(q>.7){if(!on){on=1;$r('.rtJ').outerHTML=gauge(k+1)}t.up=clamp((q-.7)/.3,.01,1)}},my);t.up=1;xpUp(xp,t.m);await wait(good?260:900);if(my!==run)return}
+  if(S.own){S.own=0;await fly(leg(k),320,my)}const a=S.car,b=t.m;let on=0;S.go=1;await tween(clamp((b-a)*9,650,1500),q=>{S.car=lerp(a,b,ez(q));if(q>.7){if(!on){on=1;$r('.rtJ').outerHTML=gauge(k+1)}t.up=clamp((q-.7)/.3,.01,1)}},my);t.up=1;await fly(near_(t),420,my);if(my!==run)return;xpUp(xp,t.m);await wait(good?900:1500);if(my!==run)return}
  S.next=null;S.k=r.ask.length;S.go=1;top('<div class="rtR">'+X_()+gauge(S.k)+'</div>');bot('');const e=r.x.find(q=>q.c===C[r.B].c);S.fit=()=>leg(r.ask.length);await fly(leg(r.ask.length),520,my);const a=S.car;await tween(clamp((r.len-a)*9,600,1400),q=>{S.car=lerp(a,r.len-1,ez(q));if(e&&q>.7)e.up=clamp((q-.7)/.3,.01,1)},my);end(my)}
 
 /* the hard one: empty signs along the road, one writes the names in any order */
@@ -3893,17 +3902,17 @@ async function hard(my){const r=S.r,left=new Set(r.ask),hint=new Map(),all=r.x;S
 
 /* the arrival */
 function end(my){if(my!==run)return;const r=S.r,n=r.ask.length,full=n>=5,perfect=full&&S.seq.length===n&&S.seq.every(f=>f===2)?1:0,neu=S.neu;
- const out=PZ.finish({full,q:n,seq:S.seq,xp:S.xp+(perfect?10:0),perfect,rev:S.rev,packs:0,good:0,mode:'route',zone:0,eve:0});S.loots=out.loots;flush();snd('end');S.k=n;S.next=null;S.car=r.len-1;S.ck=.78;S.keep=0;S.tap=null;S.send=null;S.big=null;
+ const out=PZ.finish({full,q:n,seq:S.seq,xp:S.xp+(perfect?10:0),perfect,rev:S.rev,packs:0,good:0,mode:'route',zone:0,eve:0});S.loots=out.loots;flush();snd('end');S.k=n;S.next=null;S.car=r.len-1;S.ck=.78;S.keep=0;S.tap=null;S.send=null;S.big=null;S.fin=1;
  const miss=[...new Set(S.miss)].filter(i=>!neu.includes(i)),good=Math.min(n,S.seq.filter((f,k)=>f&&k<S.seq.length).length),b=out.loots.length;
  top('<div class="rtR">'+X_()+'</div>');
  bot('<h2>Arrivé '+au(C[r.B].n)+' !</h2><div class="rtV"><div><b>'+good+' / '+n+'</b>'+(n>1?'communes':'commune')+'</div><div><b>+ '+out.xp+'</b>XP</div><div><b>'+Math.round(r.km)+' km</b>parcourus</div></div>'
   +(miss.length?'<div class="rtK"><span>À revoir</span>'+miss.slice(0,2).map(sg).join('')+(miss.length>2?'<span>+ '+(miss.length-2)+'</span>':'')+'</div>':'')
   +'<div class="rtE2"></div>');
- const last=()=>{$r('.rtE2').innerHTML='<div class="rtF"><button type="button" class="cta" data-rt="'+(b?'bags':'other')+'"><b>'+(b?b>1?b+' bagages à ouvrir':'Ouvrir mon bagage':'Autre trajet')+'</b></button></div>'};
+ const last=()=>{$r('.rtE2').innerHTML='<div class="rtF ag'+(b?' bg':'')+'"><button type="button" class="ghost" data-rt="again">Recommencer</button><button type="button" class="cta" data-rt="'+(b?'bags':'other')+'"><b>'+(b?b>1?b+' bagages à ouvrir':'Ouvrir mon bagage':'Autre trajet')+'</b></button></div>'};
  if(!neu.length)last();else{const on=new Set(),btn=()=>{$r('[data-rt=keep] b').textContent=on.size?'Garder '+(on.size>1?'ces '+on.size+' communes':'cette commune'):'N’en garder aucune'};
   $r('.rtE2').innerHTML='<p class="rtQn">'+(neu.length>1?'Lesquelles apprendre ?':'L’apprendre ?')+'</p><div class="rtK pk">'+neu.map(i=>'<button type="button" class="rtS" data-rt="n'+i+'" aria-pressed="false">'+esc(C[i].n)+'</button>').join('')+'</div><div class="rtF"><button type="button" class="cta" data-rt="keep"><b></b></button></div>';btn();
   S.tap=(k,b)=>{if(k==='keep'){S.tap=null;if(on.size){learn(neu.filter(i=>on.has(i)));snd('ok')}last();S.fit=whole;return void fly(whole(),300,my)}if(k[0]!=='n')return;const i=+k.slice(1);on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));btn()}}
- S.fit=whole;const G0=[{t:C[r.A].n,m:.5},...r.x.filter(t=>r.ask.includes(t)||t.bonus).map(t=>({t:t.n,m:t.m,b:town(t)})),{t:C[r.B].n,m:r.len-.5}];let L=[];S.lay=()=>{const v=whole();L=place(G0,15,x=>W/2+(x-v.cx)*v.z,y=>v.my+(y-v.cy)*v.z,1)};S.lay();
+ S.fit=whole;const G0=[{t:C[r.A].n,m:.5},{t:C[r.B].n,m:r.len-.5}];let L=[];S.lay=()=>{const v=whole();L=place(G0,15,x=>W/2+(x-v.cx)*v.z,y=>v.my+(y-v.cy)*v.z,1)};S.lay();
  S.signs=(X,Y)=>L.map(g=>{const q=g.b||at(r,g.m);return{t:g.t,x:X(q[0])+g.dx,y:Y(q[1])+8,s:g.s,u:g.u,f:g.f}});
  if(!calm()&&good>=n/2){const q=['#ffc21a','#ff5a3c','#4fb52f','#3f86f7','#fff'];S.conf0=performance.now();S.conf=Array.from({length:54},(_,i)=>[Math.random()*W,-20-Math.random()*380,Math.random()*6,q[i%5],240+Math.random()*120])}
  fly(whole(),800,my)}
