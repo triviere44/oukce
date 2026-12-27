@@ -156,3 +156,13 @@ html.kzgo #kcFullGo{display:none}
 .rtA .rtL{flex-direction:column;gap:5px;flex:none}.rtA button.rtS{cursor:pointer;min-height:44px;box-shadow:0 3px 0 #a81f10}.rtSw{width:46px;height:38px;padding:0 0 3px;border:0;border-radius:12px;background:#e4f2f6;box-shadow:inset 0 -4px 0 #b4d6e0;color:var(--deep);display:grid;place-items:center}
 .rtB h2.rtq2{font-size:26px}.rtK.pk.tw{max-height:min(230px,34vh)}.rtB .tw+.rtF .ghost{flex:1;font:400 20px/1 var(--hd)}
 @media(max-width:380px){.rtNo input{font-size:16px;padding:0 8px 2px}}
+
+/* what to learn: départements, or around home (27/12) */
+.zwS:is([data-st=what],[data-st=home]){padding-bottom:calc(14px + env(safe-area-inset-bottom))}.zwS:is([data-st=dep],[data-st=home]):not(:has(.zwB)){min-height:min(236px,56vh);padding-bottom:calc(14px + env(safe-area-inset-bottom))}.zwS[data-st=home]:has(.zwB){padding-bottom:0}
+dialog.zw .zwR .zwA{padding:4px 6px;font-size:15px}dialog.zw .zw2 .zwC button{padding:12px 6px 17px}.zw2 .zwC svg{width:104px!important;height:86px!important}
+.zwD{display:flex;flex-wrap:wrap;gap:8px;max-height:150px;overflow:auto;scrollbar-width:none}dialog.zw .zwD button{display:flex;align-items:center;gap:9px;min-height:44px;padding:3px 13px 8px;border:0;border-radius:14px;background:#3f9c30;box-shadow:inset 0 -4px 0 #2c7420;color:#fff;font:400 18px/1.1 var(--hd)}
+#kzD{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:#17323e;font:400 22px var(--hd)}#kzD::placeholder{color:#7b9aa6}
+.zwR{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:auto!important}
+#kzFr{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;min-height:0;padding:0 0 4px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 -4px 0 #a9d3df;color:#14637a;display:grid;place-items:center}#kzFr[hidden]{display:none}#kzFr[aria-pressed=true]{background:#ffc21a;box-shadow:inset 0 -4px 0 #e28a00;color:#5a2a00}
+#kcW #kzFr{top:calc(84px + env(safe-area-inset-top))}
+@media(max-height:640px){.zw2 .zwC svg{width:84px!important;height:64px!important}#kcW #kzFr{top:calc(60px + env(safe-area-inset-top))}}

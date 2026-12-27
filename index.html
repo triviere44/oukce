@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-b9F1cm2l2WA/TY/GkSqF2DAHXeFVoF4pMzLibiFq0Fg=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-3em2zX5dEIdFiVIAkH5MmjefK7j0FQpxJaZvPAcxULo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oMWIBlYhYLnwe755xyVb/BXHScda1zgxUCVr5TiWiuI=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-OLQ7btU/RrGiUg1cD9qb5hrdiGkuoMtqwdsQdOiQDcM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='dd9375acba'</script>
+<script>window.KC_V='66652760f4'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1348,7 +1348,7 @@ const LS='tplParcours1',LSS='tplSess1',LSC='tplQuizCfg';
 const SET0={min:10,write:1,auto:1,adv:3000,refs:1,pins:1,ch:1,lay:{},ts:0,quick:0,mus:0,snd:1,vib:1,ani:1,rem:1,qt:{}};
 /* kinds of questions; « find » (touch the place) is always there, the others can be switched off in the settings */
 const QT=[['find','Toucher la carte'],['mcq','Quelle commune ?'],['phone','« J’habite à… »'],['phoneRev','« C’est entre… »'],['write','Écrire le nom'],['time','Temps de trajet'],['dept','Quel département ?'],['duel','Duels']];
-const qtOn=t=>t==='find'||(t==='write'?!!P.set.write:(P.set.qt||{})[t]!==0);
+const one1=()=>!!(G&&G.live&&C.length&&C.every(c=>c.d===C[0].d)),qtOn=t=>t==='dept'&&one1()?false:t==='find'||(t==='write'?!!P.set.write:(P.set.qt||{})[t]!==0);
 const advMs=()=>0,chOn=()=>P.set.ch!==0;
 let P={v:1,cards:{},conf:{},notes:{},days:{},set:{...SET0},resetAt:0,ty:{},tyT:{},best:{},gone:{}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.v===1){Object.assign(P,j);P.set=Object.assign({...SET0},j.set||{})}}catch(e){}
@@ -1812,7 +1812,7 @@ function exFiche(it,done){const i=it.i,a=anchorsOf(i);setup(i,{hide:[],marks:[[i
  setQ('<div class="big">Celle-ci te résiste</div>');
  setSheet('<div class="fiche">'+ficheHtml(i,false,true)+'<div class="row"><span></span><button id="dn" class="go">Continuer</button></div></div>');
  go(boxOf([i,...a.ins,...C[i].nb],a.pts),.15);H={};$('#dn').onclick=()=>done({skip:true})}
-function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)==null)return done({skip:true});const t=p.min(i);let over=false;const opts=new Set([t]),far=v=>[...opts].every(o=>Math.abs(o-v)>=Math.max(4,Math.round(Math.min(o,v)*.16)));
+function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)==null||p.id==='dom'&&KLhome&&KLhome.est&&KLhome.est.includes(i))return done({skip:true});const t=p.min(i);let over=false;const opts=new Set([t]),far=v=>[...opts].every(o=>Math.abs(o-v)>=Math.max(4,Math.round(Math.min(o,v)*.16)));
  for(const f of shuffle([.5,.68,1.36,1.7,2.1,.35])){if(opts.size>=4)break;const v=Math.max(2,Math.round(t*f+Math.random()*4-2));if(far(v))opts.add(v)}
  for(let v=t+7;opts.size<4;v+=7)if(far(v))opts.add(v);
  const list=[...opts].sort((a,b)=>a-b);
@@ -1940,7 +1940,7 @@ $('#quit').onclick=()=>{if(sess&&sess.cap&&sess.st.n>0&&!(PZ.qt>performance.now(
 function filtered(){return C.map((c,i)=>i).filter(i=>{const c=C[i];return(!cfg.ter||c.t===cfg.ter)&&(!cfg.deps||cfg.deps.includes(c.d))&&c.p>=cfg.pop})}
 function startExam(mode,list){const pool=list&&list.length?list.slice():filtered();if(!pool.length)return toast('Aucune commune dans la sélection.');
  if(mode==='explore')return startExplore();if(mode==='remplis')return startFill(pool);
- if(mode==='chrono')return startChrono();if(mode==='route')return RT.open();if(mode==='temps'&&!activePlaces().length)return toast(window.KC&&KC.full&&KC.full()?'Ce mode s’ouvre avec ta zone complète, bientôt prête.':'Ajoute d’abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
+ if(mode==='chrono')return startChrono();if(mode==='route')return RT.open();if(mode==='temps'&&!activePlaces().length)return window.KC&&KC.state().zone&&KC.state().zone.deps&&!KC.state().zone.home?KC.openHome():toast(window.KC&&KC.state().zone&&KC.state().zone.deps?'Ton domicile est trop loin de ta zone pour ce mode.':window.KC&&KC.full&&KC.full()?'Ce mode s’ouvre avec ta zone complète, bientôt prête.':'Ajoute d’abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
  startSession({kind:'exam',mode,pmode:{tel:'tel',temps:'temps',dept:'dept',ecris:'ecris'}[mode]||null,pool:pool.length,box:bx,queue:ids.map(i=>({i,ph:'exam',ty:ty||(Math.random()<.65?'phone':'phoneRev'),scope:'free',box:bx,dep:cfg.hint,label:{trouve:'Trouve la commune',qcm:'Quelle commune ?',ecris:'Écris le nom',tel:'Au téléphone',temps:'Temps de trajet',dept:KLqd()}[mode]}))})}
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
 /* Fewer than twelve communes learned: the défi is played on the towns a neighbour knows, big and close to home (the suburb of a much bigger town is left out,
@@ -2016,7 +2016,7 @@ function renderHome(){const k=counts(),p=plan();
  const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=G&&G.live?KLordCard():HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div>':'';
  const pool=filtered().length,hint=pKnown&&!PERSO.places.length?'<div class="hintP"><span>Temps de trajet : ajoute tes lieux (maison, travail…) pour les voir sur chaque fiche.</span><button id="addPl">Ajouter un lieu</button></div>':'';
  homeEl.innerHTML='<div class="hp" data-pg="play">'+PZ.homeTop(k)+'</div><div class="hp" data-pg="modes">'
- +'<div class="mdh"><h2>Modes</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+ico('sliders',17,'currentColor',2.8)+'</button></div><div class="modes">'+[...(G&&G.live?[['route','','L’itinéraire','Une vraie route, commune après commune']]:[]),['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°',KLqd(),'À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
+ +'<div class="mdh"><h2>Modes</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+ico('sliders',17,'currentColor',2.8)+'</button></div><div class="modes">'+[...(G&&G.live?[['route','','L’itinéraire','Une vraie route, commune après commune']]:[]),['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°',KLqd(),'À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].filter(m=>m[0]!=='dept'||!one1()).map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
  +PZ.modesFoot()+(G&&G.live?'':hint)+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(ring?KLringList():axe?axs:agg?hubs:lv)
  +'<h2>À réviser cette semaine</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
  +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques</button></div></div></div>';
@@ -3130,7 +3130,7 @@ function KLmore(z,i,j){const o={},L=G.live;if(z>12&&KLD){const T=256*Math.pow(2,
 /* the names of the départements and cantons on the map: a dozen cantons hold in one département, so from afar their country is named instead */
 // « dans quelle province ? », « le canton de Mersch », « la province du Hainaut »
 const KLun=c=>({L:'quel canton',B:'quelle province'})[KLcty(c)]||'quel département',KLle=n=>(n.startsWith('Canton')?'le ':'la ')+n[0].toLowerCase()+n.slice(1);
-const KLqd=()=>'Quel'+KLun({c:G&&G.live&&G.live.home||''}).slice(4)+'\u00a0?';   // the name of the mode, by where the player lives
+const KLqd=()=>'Quel'+KLun({c:G&&G.live&&(IDX[G.live.home]!=null||!C.length?G.live.home:C[0].c)||''}).slice(4)+'\u00a0?';   // the name of the mode, by where the player lives
 const KLPN={LU:'Luxembourg',BE:'Belgique'};let KLct=null;
 function KLdl(w){if(!KLD||!G.live)return G.dl||[];if(!KLct||KLct.of!==KLD){const m={};const own=new Set((G.communes||[]).map(KLcty));for(const d of KLD)if(d.p2&&!(d.p2==='BE'&&own.has('B')))(m[d.p2]=m[d.p2]||[]).push(d);   // a Belgian province is as wide as a département: it keeps its name from afar
  
@@ -3249,7 +3249,7 @@ function KLwork(){if(KLwOff||KLW)return KLW;try{KLW=new Worker('tuiles.js')}catc
   else if(m.t==='warm'){KLwarm.s=m;if(KLwarm.on)KLwarm.on(m)}};
  KLW.postMessage({t:'zone',G:KLzG(),key:KLkeyZ()});return KLW}
 /* the whole zone made ready ahead (asked by kc.js: on Wi-Fi, or when the player presses the button) */
-const KLwarm={s:null,on:null,go(max,par){const w=G&&G.live&&!KLE&&KLwork();if(!w||!G.terr)return false;const c=KLhome||{x:base.x+base.w/2,y:base.y+base.h/2};w.postMessage({t:'warm',home:[c.x,c.y],max,par});return true},par(n){if(KLW)KLW.postMessage({t:'par',n})}};window.KLwarm=KLwarm;
+const KLwarm={s:null,on:null,go(max,par){const w=G&&G.live&&!KLE&&KLwork();if(!w||!G.terr)return false;const c=KLhome&&IDX[G.live.home]!=null?KLhome:{x:base.x+base.w/2,y:base.y+base.h/2};w.postMessage({t:'warm',home:[c.x,c.y],max,par});return true},par(n){if(KLW)KLW.postMessage({t:'par',n})}};window.KLwarm=KLwarm;
 /* the pictures still to make or to remake: the wanted level first, from the middle of the view; a few milliseconds per frame */
 function KLqueue(){if(KLqT)return;KLqT=requestAnimationFrame(()=>{KLqT=0;if(flying&&KLov){KLqT=setTimeout(()=>{KLqT=0;KLqueue()},70);return}   // nothing is made during a flight: every frame goes to the movement
  const t0=performance.now(),todo=[...KLT.values()].filter(t=>t.dirty);if(!todo.length)return;
@@ -3497,7 +3497,7 @@ PZ.extNote=()=>{const b=window.KC&&window.KC.full?window.KC.full():null;if(!b)re
 window.KLrenderHome=()=>{try{if(app.dataset.view==='home'&&$('#scr').hidden&&C.length)renderHome()}catch(e){}};
 /* Profil › Ma zone: the zone of the account (kc.js), not only the game's own filter */
 PZ.zoneCard=k=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null,zc=PZ.zc();
- return '<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" transform="translate(0 6)" fill="#2f7d24"/><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" fill="#9ad65c" stroke="#fff" stroke-width="3.500"/><path d="M33 36c-3-6-9-9-9-15a9 9 0 0 1 18 0c0 6-6 9-9 15z" fill="#ff4d5e" stroke="#fff" stroke-width="2.400"/><circle cx="33" cy="21" r="3.200" fill="#fff"/></svg><div><b>'+(z?esc(z.name):'Ma zone')+'</b><span class="psub">'+fmtN(zc.on?zc.n:C.length)+' communes</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'};
+ return '<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" transform="translate(0 6)" fill="#2f7d24"/><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" fill="#9ad65c" stroke="#fff" stroke-width="3.500"/><path d="M33 36c-3-6-9-9-9-15a9 9 0 0 1 18 0c0 6-6 9-9 15z" fill="#ff4d5e" stroke="#fff" stroke-width="2.400"/><circle cx="33" cy="21" r="3.200" fill="#fff"/></svg><div><b>'+(z?esc(z.name):'Ma zone')+'</b><span class="psub">'+fmtN(zc.on?zc.n:C.length)+' communes</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'+(z&&z.deps?'<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M14 28h36v27H14z" fill="#a9d3df"/><path d="M14 28h36v22H14z" fill="#d9eef4"/><path d="M4 32L32 7l28 25z" fill="#c9301a"/><path d="M4 28L32 3l28 25z" fill="#ff5a3c"/><path d="M27 36h10v19H27z" fill="#e28a00"/></svg><div><b>'+(z.home?esc(z.hn||'Mon domicile'):'Mon domicile')+'</b><span class="psub">'+(z.home?KLhome&&KLhome.on?'mon domicile':'trop loin pour les temps de trajet':'pour les temps de trajet')+'</span></div><button type="button" data-kchome="1">'+(z.home?'Changer':'Ajouter')+'</button></div>':'')};
 /* sets the order. Nothing learned moves, nor the lessons begun; only a group that waited, not yet discovered, gives way to the new order */
 window.KLsetPath=(v,from)=>{if(!P||!P.set||!C.length||!['lvl','ring','agg'].includes(v))return false;if(v==='agg')v='ring';
  const was=window.KLorder(),h=C[KLhomeI()].c;from=v==='ring'&&from&&from!==h&&IDX[from]!=null?from:null;

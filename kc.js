@@ -463,10 +463,137 @@ function zpSeq(me) {
   const big = L.reduce((n, p) => n + (p[2] >= 5000), 0); L.length = Math.min(L.length, Math.max(12, Math.min(Math.max(big, 60), Math.round(L.length * .4), 240)));
   return me.seq = L;
 }
+/* ---------- what to learn: some départements, no home asked, or around the player's own commune (27/12: a player who wanted Brittany gave up when
+   asked where they live). A zone made of départements has `deps` in its recipe, `home` only once the player has given it, for the drive times.
+   DZ: the outlines of the départements; zDs: those chosen; dzAll: the map shows all of France ---------- */
+let DZ = null, dzP = null, zDs = new Set(), dzAll = false, dzMin = 0, dzN = 0;
+const DZOK = d => /^(\d\d|2[AB]|97[12346]|L[A-L]|B[A-K])$/.test(d);
+function dzLoad() {
+  return dzP || (dzP = (async () => {
+    const [O, I] = await Promise.all(['fr/deps1.json', 'fr/index.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('départements'); return r.json(); }))), s = new Map(O.d.map(d => [d.d, d.s]));
+    DZ = new Map(); for (const d of I.deps) if (s.has(d.d)) { const abs = window.KZ.ringsAbs(s.get(d.d)), rings = abs.map(r => r.map(([x, y]) => [x / 4, y / 4])), main = rings.reduce((a, b) => { const A = zpBB([a]), B = zpBB([b]); return (B[2] - B[0]) * (B[3] - B[1]) > (A[2] - A[0]) * (A[3] - A[1]) ? b : a; });
+      DZ.set(d.d, { d: d.d, n: DZN[d.d] || d.n.replace(/'/g, '’').replace(/^(Province|Canton) (de |du |d’)/, ''), k: d.k, abs, rings, box: zpBB(rings), at: dzMid(main), no: d.p2 ? '' : d.d, rn: d.rn.replace(/'/g, '’'), cty: d.p2 || '' }); }
+    return DZ;
+  })().catch(e => { dzP = null; throw e; }));
+}
+/* the middle of an outline, by its area */
+const dzMid = q => { let a = 0, x = 0, y = 0; const [ox, oy] = q[0]; for (let i = 0; i < q.length; i++) { const A = q[i], B = q[(i + 1) % q.length], u = A[0] - ox, v = A[1] - oy, w = B[0] - ox, z = B[1] - oy, c = u * z - w * v; a += c; x += (u + w) * c; y += (v + z) * c; } return a ? [ox + x / (3 * a), oy + y / (3 * a)] : [ox, oy]; };
+const DZN = { LG: 'Luxembourg-Ville', BJ: 'Luxembourg belge', BD: 'Bruxelles' };   // the canton, the province and the country have the same name
+const dzOne = d => DZ && DZ.has(d) ? DZ.get(d).n : d;
+/* the name of the zone: one or two names, that of the region when they are all of it, else their number */
+const dzName = L => { const rn = L.length > 2 && DZ && DZ.has(L[0]) && DZ.get(L[0]).rn; if (rn && L.every(d => DZ.has(d) && DZ.get(d).rn === rn) && [...DZ.values()].filter(d => d.rn === rn).length === L.length) return rn; const n = L.map(dzOne).sort((a, b) => a.localeCompare(b, 'fr')); return n.length < 2 ? n[0] || '' : n.length === 2 ? n.join(' et ') : n.length + ' départements'; };
+const LOUP = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#14637a" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M15 15l6 6"/></svg>';
+const PICD = '<svg viewBox="0 0 100 74" aria-hidden="true"><g stroke-linejoin="round"><path d="M54.7 15.9L54.4 14.6L53.2 14.1L52.1 13.2L51.9 11.6L51.4 10.5L50.5 9.6L49.5 8.9L49.1 7.6L47.9 7.0L47.0 6.2L47.5 4.9L45.6 5.2L45.1 6.3L45.6 5.1L45.5 3.6L43.8 3.7L42.9 4.6L42.5 3.4L41.5 4.1L40.0 4.3L38.8 4.8L37.4 5.7L36.5 4.9L35.3 4.4L34.4 5.2L33.6 6.1L34.1 7.3L35.2 8.0L33.9 8.3L33.5 9.6L32.2 10.0L31.5 11.1L31.9 12.6L33.1 13.6L33.6 14.7L33.5 16.5L33.1 17.7L34.2 18.4L33.1 19.5L33.4 21.0L34.2 21.9L34.3 23.5L34.9 24.7L34.5 26.0L35.0 27.5L34.0 28.2L35.5 28.3L36.9 28.1L37.3 29.4L38.6 28.9L39.8 29.4L41.1 29.8L42.5 29.3L43.8 28.8L44.5 27.8L45.7 27.2L47.0 27.8L47.8 28.7L49.3 28.8L50.6 29.2L52.1 29.6L53.0 30.5L54.4 30.8L55.6 30.1L56.2 31.3L55.7 32.6L56.3 33.6L57.7 32.9L58.7 32.1L59.5 30.1L60.3 29.2L61.8 28.6L62.9 29.8L63.8 30.6L65.0 30.0L66.3 29.7L66.6 28.2L67.6 27.3L67.8 25.7L69.4 25.7L70.2 24.5L71.7 24.7L72.6 23.9L72.8 22.4L73.4 21.0L73.6 19.6L73.9 18.1L73.9 16.5L73.7 14.8L73.1 15.8L72.4 16.8L72.7 15.4L72.0 14.2L71.1 15.1L70.1 14.2L69.0 13.4L68.5 12.2L68.1 13.5L67.3 12.6L66.8 14.0L66.5 12.6L65.8 11.6L64.4 12.6L64.8 11.1L64.3 9.7L63.6 10.6L62.4 11.4L60.8 11.2L60.1 12.4L59.1 13.1L58.1 13.7L57.3 14.8L56.7 15.9L55.5 15.4L55.7 16.9L54.8 15.9zM9.9 21.7L11.4 21.5L12.4 20.9L13.8 20.4L15.2 19.8L16.2 19.1L15.1 20.2L13.4 21.0L12.7 22.0L13.8 22.5L15.1 21.8L16.5 22.0L15.6 22.7L16.8 23.3L18.0 24.1L16.6 24.7L17.5 25.7L16.5 24.9L15.3 24.3L13.7 24.9L12.5 24.3L11.1 24.7L9.9 24.2L10.4 22.5L9.3 23.1L9.6 24.4L8.0 24.7L8.8 25.6L10.1 26.1L10.0 27.8L11.1 27.0L12.1 26.2L13.3 26.7L14.4 27.3L15.8 27.7L16.2 28.9L16.8 30.2L16.1 31.5L14.5 30.9L13.1 31.3L11.5 31.8L10.1 32.1L8.6 32.3L7.1 32.4L6.0 33.0L7.2 33.9L8.4 34.3L9.6 34.9L10.3 34.0L11.2 34.9L12.4 35.6L13.4 37.0L14.5 38.9L14.9 40.7L14.0 41.7L15.4 42.3L16.9 42.5L18.2 42.1L19.3 41.5L18.7 40.5L20.0 40.0L19.6 38.7L20.1 37.6L20.6 36.3L21.5 37.2L20.2 37.6L20.5 39.1L21.5 39.7L22.4 40.6L23.9 40.2L23.6 38.7L25.0 39.3L25.6 40.4L27.0 42.2L28.2 42.6L29.7 42.2L29.3 40.9L29.9 42.1L30.8 41.2L30.1 42.2L31.1 42.9L32.5 43.3L34.0 43.3L34.9 42.3L34.6 40.9L35.8 41.3L36.8 40.5L37.7 39.7L37.9 38.3L38.1 36.7L36.7 36.4L35.6 35.8L34.3 35.3L32.6 35.6L31.9 34.7L31.4 33.6L30.7 32.6L30.3 31.3L30.3 29.7L31.8 29.2L33.4 28.4L34.5 27.9L34.1 26.6L34.8 25.6L34.4 24.3L35.1 23.3L34.2 22.3L33.8 21.0L33.1 20.1L33.7 19.0L33.2 17.7L34.1 15.6L33.5 14.6L32.7 13.3L31.7 12.2L31.8 10.5L30.9 9.6L29.8 9.0L28.3 9.1L27.0 9.4L26.9 11.2L27.0 12.8L26.0 11.4L25.5 10.3L24.6 11.0L24.1 9.8L24.0 8.3L22.8 8.9L22.0 9.8L20.6 9.5L19.2 9.8L18.1 10.5L16.7 11.1L15.8 10.4L14.2 10.6L13.0 11.0L12.0 12.0L10.7 11.7L9.6 12.3L10.8 13.2L8.9 13.2L9.7 14.4L11.1 14.7L9.1 14.4L8.1 13.7L6.8 14.2L5.6 14.6L4.9 15.5L4.4 16.7L5.2 17.7L4.4 18.6L4.0 19.8L4.6 20.9L4.5 22.7L5.9 22.8L6.7 22.0L8.0 22.4L9.4 22.2zM73.0 10.0L71.7 11.0L71.9 12.5L72.7 13.4L73.0 14.8L74.2 16.1L73.8 17.5L73.2 18.9L73.4 20.3L73.7 21.8L73.2 23.4L72.1 24.1L70.4 24.2L69.4 24.9L68.4 25.5L67.5 26.3L66.5 27.2L66.4 29.0L65.4 29.6L65.8 30.9L65.8 32.6L67.5 32.0L66.6 33.1L65.2 34.0L66.0 35.0L67.4 35.2L68.8 35.9L69.6 36.8L70.1 38.0L69.2 38.9L69.5 40.3L70.7 39.7L71.2 41.0L70.3 41.7L69.7 43.0L70.5 43.9L69.4 44.5L69.0 46.1L69.3 47.6L70.8 47.2L72.5 46.3L74.6 46.0L75.9 45.6L77.7 45.9L79.3 45.8L80.4 45.4L81.1 43.8L82.1 42.9L83.7 42.4L85.0 41.8L86.0 41.0L87.2 41.6L88.6 42.5L90.4 43.0L90.7 41.4L91.1 40.1L91.6 38.9L92.3 38.0L92.6 36.2L94.0 35.3L95.9 35.1L95.5 33.7L95.9 32.4L95.0 30.9L94.9 29.4L94.5 28.0L94.3 26.5L93.9 25.3L94.4 24.0L95.3 23.0L94.9 21.5L94.7 20.0L94.8 18.4L94.5 17.0L93.6 16.0L92.2 15.5L90.6 15.3L89.6 16.1L88.6 16.8L87.8 17.7L86.4 18.1L85.4 17.1L84.3 16.3L83.5 15.0L83.2 13.7L82.6 12.4L80.2 12.6L78.0 12.8L76.5 12.6L75.3 11.8L75.6 10.4L75.8 8.8L74.7 9.3L73.4 9.6zM38.7 44.9L39.1 43.7L40.4 43.1L39.9 44.5L39.1 45.5L40.6 45.7L39.3 46.0L40.7 46.3L42.5 47.8L42.9 46.4L42.6 47.8L43.8 49.2L44.4 51.4L44.0 52.6L44.5 54.0L44.8 52.7L44.7 50.6L46.2 50.4L47.1 49.7L48.0 50.6L49.4 51.1L48.7 50.1L48.7 48.3L49.2 49.9L50.4 49.3L51.6 48.8L53.0 48.5L54.0 49.2L54.5 50.4L53.7 51.7L52.4 51.0L51.3 51.5L50.4 50.8L51.4 52.6L52.2 53.5L54.0 53.0L55.4 53.3L56.5 52.4L58.2 52.4L59.4 52.0L60.7 52.6L61.9 53.1L60.3 53.2L59.9 54.5L61.4 54.2L63.1 54.3L64.4 53.5L65.0 52.5L66.1 53.2L67.5 52.6L68.8 52.1L69.6 50.9L69.9 49.3L69.5 48.0L69.1 46.4L68.9 45.0L70.6 44.4L68.9 43.6L70.0 42.7L70.8 41.6L70.8 40.0L69.8 40.6L69.2 39.3L69.9 38.4L69.6 37.1L68.8 35.9L67.5 35.6L66.3 34.9L65.2 34.3L66.2 33.0L67.6 32.8L66.7 32.0L65.9 31.1L65.1 30.1L63.8 30.6L62.9 29.8L62.2 28.8L60.6 29.0L59.0 29.2L59.0 31.1L58.4 32.2L57.2 33.2L56.1 33.7L55.9 31.9L55.9 30.3L54.4 30.8L53.2 31.8L52.8 30.4L51.5 29.8L50.3 28.9L48.4 28.8L47.2 27.9L46.0 27.4L44.5 27.6L43.9 29.1L42.5 29.3L41.1 29.8L40.0 29.3L38.7 28.9L37.5 29.6L36.9 28.1L35.5 28.3L34.0 28.2L32.4 28.8L31.3 29.4L30.2 30.2L30.8 31.5L31.3 32.8L31.6 34.4L32.2 35.4L33.7 35.3L34.9 35.7L36.0 36.7L37.1 36.2L38.0 37.3L37.8 38.7L37.1 39.8L36.6 40.9L35.0 40.7L34.9 42.4L35.2 43.9L35.8 45.0L36.6 46.0L38.3 45.7z" fill="#3f7a2c" stroke="#3f7a2c" stroke-width="4" transform="translate(0 6)"/><path d="M54.7 15.9L54.4 14.6L53.2 14.1L52.1 13.2L51.9 11.6L51.4 10.5L50.5 9.6L49.5 8.9L49.1 7.6L47.9 7.0L47.0 6.2L47.5 4.9L45.6 5.2L45.1 6.3L45.6 5.1L45.5 3.6L43.8 3.7L42.9 4.6L42.5 3.4L41.5 4.1L40.0 4.3L38.8 4.8L37.4 5.7L36.5 4.9L35.3 4.4L34.4 5.2L33.6 6.1L34.1 7.3L35.2 8.0L33.9 8.3L33.5 9.6L32.2 10.0L31.5 11.1L31.9 12.6L33.1 13.6L33.6 14.7L33.5 16.5L33.1 17.7L34.2 18.4L33.1 19.5L33.4 21.0L34.2 21.9L34.3 23.5L34.9 24.7L34.5 26.0L35.0 27.5L34.0 28.2L35.5 28.3L36.9 28.1L37.3 29.4L38.6 28.9L39.8 29.4L41.1 29.8L42.5 29.3L43.8 28.8L44.5 27.8L45.7 27.2L47.0 27.8L47.8 28.7L49.3 28.8L50.6 29.2L52.1 29.6L53.0 30.5L54.4 30.8L55.6 30.1L56.2 31.3L55.7 32.6L56.3 33.6L57.7 32.9L58.7 32.1L59.5 30.1L60.3 29.2L61.8 28.6L62.9 29.8L63.8 30.6L65.0 30.0L66.3 29.7L66.6 28.2L67.6 27.3L67.8 25.7L69.4 25.7L70.2 24.5L71.7 24.7L72.6 23.9L72.8 22.4L73.4 21.0L73.6 19.6L73.9 18.1L73.9 16.5L73.7 14.8L73.1 15.8L72.4 16.8L72.7 15.4L72.0 14.2L71.1 15.1L70.1 14.2L69.0 13.4L68.5 12.2L68.1 13.5L67.3 12.6L66.8 14.0L66.5 12.6L65.8 11.6L64.4 12.6L64.8 11.1L64.3 9.7L63.6 10.6L62.4 11.4L60.8 11.2L60.1 12.4L59.1 13.1L58.1 13.7L57.3 14.8L56.7 15.9L55.5 15.4L55.7 16.9L54.8 15.9zM9.9 21.7L11.4 21.5L12.4 20.9L13.8 20.4L15.2 19.8L16.2 19.1L15.1 20.2L13.4 21.0L12.7 22.0L13.8 22.5L15.1 21.8L16.5 22.0L15.6 22.7L16.8 23.3L18.0 24.1L16.6 24.7L17.5 25.7L16.5 24.9L15.3 24.3L13.7 24.9L12.5 24.3L11.1 24.7L9.9 24.2L10.4 22.5L9.3 23.1L9.6 24.4L8.0 24.7L8.8 25.6L10.1 26.1L10.0 27.8L11.1 27.0L12.1 26.2L13.3 26.7L14.4 27.3L15.8 27.7L16.2 28.9L16.8 30.2L16.1 31.5L14.5 30.9L13.1 31.3L11.5 31.8L10.1 32.1L8.6 32.3L7.1 32.4L6.0 33.0L7.2 33.9L8.4 34.3L9.6 34.9L10.3 34.0L11.2 34.9L12.4 35.6L13.4 37.0L14.5 38.9L14.9 40.7L14.0 41.7L15.4 42.3L16.9 42.5L18.2 42.1L19.3 41.5L18.7 40.5L20.0 40.0L19.6 38.7L20.1 37.6L20.6 36.3L21.5 37.2L20.2 37.6L20.5 39.1L21.5 39.7L22.4 40.6L23.9 40.2L23.6 38.7L25.0 39.3L25.6 40.4L27.0 42.2L28.2 42.6L29.7 42.2L29.3 40.9L29.9 42.1L30.8 41.2L30.1 42.2L31.1 42.9L32.5 43.3L34.0 43.3L34.9 42.3L34.6 40.9L35.8 41.3L36.8 40.5L37.7 39.7L37.9 38.3L38.1 36.7L36.7 36.4L35.6 35.8L34.3 35.3L32.6 35.6L31.9 34.7L31.4 33.6L30.7 32.6L30.3 31.3L30.3 29.7L31.8 29.2L33.4 28.4L34.5 27.9L34.1 26.6L34.8 25.6L34.4 24.3L35.1 23.3L34.2 22.3L33.8 21.0L33.1 20.1L33.7 19.0L33.2 17.7L34.1 15.6L33.5 14.6L32.7 13.3L31.7 12.2L31.8 10.5L30.9 9.6L29.8 9.0L28.3 9.1L27.0 9.4L26.9 11.2L27.0 12.8L26.0 11.4L25.5 10.3L24.6 11.0L24.1 9.8L24.0 8.3L22.8 8.9L22.0 9.8L20.6 9.5L19.2 9.8L18.1 10.5L16.7 11.1L15.8 10.4L14.2 10.6L13.0 11.0L12.0 12.0L10.7 11.7L9.6 12.3L10.8 13.2L8.9 13.2L9.7 14.4L11.1 14.7L9.1 14.4L8.1 13.7L6.8 14.2L5.6 14.6L4.9 15.5L4.4 16.7L5.2 17.7L4.4 18.6L4.0 19.8L4.6 20.9L4.5 22.7L5.9 22.8L6.7 22.0L8.0 22.4L9.4 22.2zM73.0 10.0L71.7 11.0L71.9 12.5L72.7 13.4L73.0 14.8L74.2 16.1L73.8 17.5L73.2 18.9L73.4 20.3L73.7 21.8L73.2 23.4L72.1 24.1L70.4 24.2L69.4 24.9L68.4 25.5L67.5 26.3L66.5 27.2L66.4 29.0L65.4 29.6L65.8 30.9L65.8 32.6L67.5 32.0L66.6 33.1L65.2 34.0L66.0 35.0L67.4 35.2L68.8 35.9L69.6 36.8L70.1 38.0L69.2 38.9L69.5 40.3L70.7 39.7L71.2 41.0L70.3 41.7L69.7 43.0L70.5 43.9L69.4 44.5L69.0 46.1L69.3 47.6L70.8 47.2L72.5 46.3L74.6 46.0L75.9 45.6L77.7 45.9L79.3 45.8L80.4 45.4L81.1 43.8L82.1 42.9L83.7 42.4L85.0 41.8L86.0 41.0L87.2 41.6L88.6 42.5L90.4 43.0L90.7 41.4L91.1 40.1L91.6 38.9L92.3 38.0L92.6 36.2L94.0 35.3L95.9 35.1L95.5 33.7L95.9 32.4L95.0 30.9L94.9 29.4L94.5 28.0L94.3 26.5L93.9 25.3L94.4 24.0L95.3 23.0L94.9 21.5L94.7 20.0L94.8 18.4L94.5 17.0L93.6 16.0L92.2 15.5L90.6 15.3L89.6 16.1L88.6 16.8L87.8 17.7L86.4 18.1L85.4 17.1L84.3 16.3L83.5 15.0L83.2 13.7L82.6 12.4L80.2 12.6L78.0 12.8L76.5 12.6L75.3 11.8L75.6 10.4L75.8 8.8L74.7 9.3L73.4 9.6zM38.7 44.9L39.1 43.7L40.4 43.1L39.9 44.5L39.1 45.5L40.6 45.7L39.3 46.0L40.7 46.3L42.5 47.8L42.9 46.4L42.6 47.8L43.8 49.2L44.4 51.4L44.0 52.6L44.5 54.0L44.8 52.7L44.7 50.6L46.2 50.4L47.1 49.7L48.0 50.6L49.4 51.1L48.7 50.1L48.7 48.3L49.2 49.9L50.4 49.3L51.6 48.8L53.0 48.5L54.0 49.2L54.5 50.4L53.7 51.7L52.4 51.0L51.3 51.5L50.4 50.8L51.4 52.6L52.2 53.5L54.0 53.0L55.4 53.3L56.5 52.4L58.2 52.4L59.4 52.0L60.7 52.6L61.9 53.1L60.3 53.2L59.9 54.5L61.4 54.2L63.1 54.3L64.4 53.5L65.0 52.5L66.1 53.2L67.5 52.6L68.8 52.1L69.6 50.9L69.9 49.3L69.5 48.0L69.1 46.4L68.9 45.0L70.6 44.4L68.9 43.6L70.0 42.7L70.8 41.6L70.8 40.0L69.8 40.6L69.2 39.3L69.9 38.4L69.6 37.1L68.8 35.9L67.5 35.6L66.3 34.9L65.2 34.3L66.2 33.0L67.6 32.8L66.7 32.0L65.9 31.1L65.1 30.1L63.8 30.6L62.9 29.8L62.2 28.8L60.6 29.0L59.0 29.2L59.0 31.1L58.4 32.2L57.2 33.2L56.1 33.7L55.9 31.9L55.9 30.3L54.4 30.8L53.2 31.8L52.8 30.4L51.5 29.8L50.3 28.9L48.4 28.8L47.2 27.9L46.0 27.4L44.5 27.6L43.9 29.1L42.5 29.3L41.1 29.8L40.0 29.3L38.7 28.9L37.5 29.6L36.9 28.1L35.5 28.3L34.0 28.2L32.4 28.8L31.3 29.4L30.2 30.2L30.8 31.5L31.3 32.8L31.6 34.4L32.2 35.4L33.7 35.3L34.9 35.7L36.0 36.7L37.1 36.2L38.0 37.3L37.8 38.7L37.1 39.8L36.6 40.9L35.0 40.7L34.9 42.4L35.2 43.9L35.8 45.0L36.6 46.0L38.3 45.7z" fill="#fffbe0" stroke="#fffbe0" stroke-width="4"/><path d="M54.7 15.9L54.4 14.6L53.2 14.1L52.1 13.2L51.9 11.6L51.4 10.5L50.5 9.6L49.5 8.9L49.1 7.6L47.9 7.0L47.0 6.2L47.5 4.9L45.6 5.2L45.1 6.3L45.6 5.1L45.5 3.6L43.8 3.7L42.9 4.6L42.5 3.4L41.5 4.1L40.0 4.3L38.8 4.8L37.4 5.7L36.5 4.9L35.3 4.4L34.4 5.2L33.6 6.1L34.1 7.3L35.2 8.0L33.9 8.3L33.5 9.6L32.2 10.0L31.5 11.1L31.9 12.6L33.1 13.6L33.6 14.7L33.5 16.5L33.1 17.7L34.2 18.4L33.1 19.5L33.4 21.0L34.2 21.9L34.3 23.5L34.9 24.7L34.5 26.0L35.0 27.5L34.0 28.2L35.5 28.3L36.9 28.1L37.3 29.4L38.6 28.9L39.8 29.4L41.1 29.8L42.5 29.3L43.8 28.8L44.5 27.8L45.7 27.2L47.0 27.8L47.8 28.7L49.3 28.8L50.6 29.2L52.1 29.6L53.0 30.5L54.4 30.8L55.6 30.1L56.2 31.3L55.7 32.6L56.3 33.6L57.7 32.9L58.7 32.1L59.5 30.1L60.3 29.2L61.8 28.6L62.9 29.8L63.8 30.6L65.0 30.0L66.3 29.7L66.6 28.2L67.6 27.3L67.8 25.7L69.4 25.7L70.2 24.5L71.7 24.7L72.6 23.9L72.8 22.4L73.4 21.0L73.6 19.6L73.9 18.1L73.9 16.5L73.7 14.8L73.1 15.8L72.4 16.8L72.7 15.4L72.0 14.2L71.1 15.1L70.1 14.2L69.0 13.4L68.5 12.2L68.1 13.5L67.3 12.6L66.8 14.0L66.5 12.6L65.8 11.6L64.4 12.6L64.8 11.1L64.3 9.7L63.6 10.6L62.4 11.4L60.8 11.2L60.1 12.4L59.1 13.1L58.1 13.7L57.3 14.8L56.7 15.9L55.5 15.4L55.7 16.9L54.8 15.9z" fill="#a8dc62" stroke="#fffbe0" stroke-width="1"/><path d="M9.9 21.7L11.4 21.5L12.4 20.9L13.8 20.4L15.2 19.8L16.2 19.1L15.1 20.2L13.4 21.0L12.7 22.0L13.8 22.5L15.1 21.8L16.5 22.0L15.6 22.7L16.8 23.3L18.0 24.1L16.6 24.7L17.5 25.7L16.5 24.9L15.3 24.3L13.7 24.9L12.5 24.3L11.1 24.7L9.9 24.2L10.4 22.5L9.3 23.1L9.6 24.4L8.0 24.7L8.8 25.6L10.1 26.1L10.0 27.8L11.1 27.0L12.1 26.2L13.3 26.7L14.4 27.3L15.8 27.7L16.2 28.9L16.8 30.2L16.1 31.5L14.5 30.9L13.1 31.3L11.5 31.8L10.1 32.1L8.6 32.3L7.1 32.4L6.0 33.0L7.2 33.9L8.4 34.3L9.6 34.9L10.3 34.0L11.2 34.9L12.4 35.6L13.4 37.0L14.5 38.9L14.9 40.7L14.0 41.7L15.4 42.3L16.9 42.5L18.2 42.1L19.3 41.5L18.7 40.5L20.0 40.0L19.6 38.7L20.1 37.6L20.6 36.3L21.5 37.2L20.2 37.6L20.5 39.1L21.5 39.7L22.4 40.6L23.9 40.2L23.6 38.7L25.0 39.3L25.6 40.4L27.0 42.2L28.2 42.6L29.7 42.2L29.3 40.9L29.9 42.1L30.8 41.2L30.1 42.2L31.1 42.9L32.5 43.3L34.0 43.3L34.9 42.3L34.6 40.9L35.8 41.3L36.8 40.5L37.7 39.7L37.9 38.3L38.1 36.7L36.7 36.4L35.6 35.8L34.3 35.3L32.6 35.6L31.9 34.7L31.4 33.6L30.7 32.6L30.3 31.3L30.3 29.7L31.8 29.2L33.4 28.4L34.5 27.9L34.1 26.6L34.8 25.6L34.4 24.3L35.1 23.3L34.2 22.3L33.8 21.0L33.1 20.1L33.7 19.0L33.2 17.7L34.1 15.6L33.5 14.6L32.7 13.3L31.7 12.2L31.8 10.5L30.9 9.6L29.8 9.0L28.3 9.1L27.0 9.4L26.9 11.2L27.0 12.8L26.0 11.4L25.5 10.3L24.6 11.0L24.1 9.8L24.0 8.3L22.8 8.9L22.0 9.8L20.6 9.5L19.2 9.8L18.1 10.5L16.7 11.1L15.8 10.4L14.2 10.6L13.0 11.0L12.0 12.0L10.7 11.7L9.6 12.3L10.8 13.2L8.9 13.2L9.7 14.4L11.1 14.7L9.1 14.4L8.1 13.7L6.8 14.2L5.6 14.6L4.9 15.5L4.4 16.7L5.2 17.7L4.4 18.6L4.0 19.8L4.6 20.9L4.5 22.7L5.9 22.8L6.7 22.0L8.0 22.4L9.4 22.2z" fill="#7cc243" stroke="#fffbe0" stroke-width="1"/><path d="M73.0 10.0L71.7 11.0L71.9 12.5L72.7 13.4L73.0 14.8L74.2 16.1L73.8 17.5L73.2 18.9L73.4 20.3L73.7 21.8L73.2 23.4L72.1 24.1L70.4 24.2L69.4 24.9L68.4 25.5L67.5 26.3L66.5 27.2L66.4 29.0L65.4 29.6L65.8 30.9L65.8 32.6L67.5 32.0L66.6 33.1L65.2 34.0L66.0 35.0L67.4 35.2L68.8 35.9L69.6 36.8L70.1 38.0L69.2 38.9L69.5 40.3L70.7 39.7L71.2 41.0L70.3 41.7L69.7 43.0L70.5 43.9L69.4 44.5L69.0 46.1L69.3 47.6L70.8 47.2L72.5 46.3L74.6 46.0L75.9 45.6L77.7 45.9L79.3 45.8L80.4 45.4L81.1 43.8L82.1 42.9L83.7 42.4L85.0 41.8L86.0 41.0L87.2 41.6L88.6 42.5L90.4 43.0L90.7 41.4L91.1 40.1L91.6 38.9L92.3 38.0L92.6 36.2L94.0 35.3L95.9 35.1L95.5 33.7L95.9 32.4L95.0 30.9L94.9 29.4L94.5 28.0L94.3 26.5L93.9 25.3L94.4 24.0L95.3 23.0L94.9 21.5L94.7 20.0L94.8 18.4L94.5 17.0L93.6 16.0L92.2 15.5L90.6 15.3L89.6 16.1L88.6 16.8L87.8 17.7L86.4 18.1L85.4 17.1L84.3 16.3L83.5 15.0L83.2 13.7L82.6 12.4L80.2 12.6L78.0 12.8L76.5 12.6L75.3 11.8L75.6 10.4L75.8 8.8L74.7 9.3L73.4 9.6z" fill="#8ed04f" stroke="#fffbe0" stroke-width="1"/><path d="M38.7 44.9L39.1 43.7L40.4 43.1L39.9 44.5L39.1 45.5L40.6 45.7L39.3 46.0L40.7 46.3L42.5 47.8L42.9 46.4L42.6 47.8L43.8 49.2L44.4 51.4L44.0 52.6L44.5 54.0L44.8 52.7L44.7 50.6L46.2 50.4L47.1 49.7L48.0 50.6L49.4 51.1L48.7 50.1L48.7 48.3L49.2 49.9L50.4 49.3L51.6 48.8L53.0 48.5L54.0 49.2L54.5 50.4L53.7 51.7L52.4 51.0L51.3 51.5L50.4 50.8L51.4 52.6L52.2 53.5L54.0 53.0L55.4 53.3L56.5 52.4L58.2 52.4L59.4 52.0L60.7 52.6L61.9 53.1L60.3 53.2L59.9 54.5L61.4 54.2L63.1 54.3L64.4 53.5L65.0 52.5L66.1 53.2L67.5 52.6L68.8 52.1L69.6 50.9L69.9 49.3L69.5 48.0L69.1 46.4L68.9 45.0L70.6 44.4L68.9 43.6L70.0 42.7L70.8 41.6L70.8 40.0L69.8 40.6L69.2 39.3L69.9 38.4L69.6 37.1L68.8 35.9L67.5 35.6L66.3 34.9L65.2 34.3L66.2 33.0L67.6 32.8L66.7 32.0L65.9 31.1L65.1 30.1L63.8 30.6L62.9 29.8L62.2 28.8L60.6 29.0L59.0 29.2L59.0 31.1L58.4 32.2L57.2 33.2L56.1 33.7L55.9 31.9L55.9 30.3L54.4 30.8L53.2 31.8L52.8 30.4L51.5 29.8L50.3 28.9L48.4 28.8L47.2 27.9L46.0 27.4L44.5 27.6L43.9 29.1L42.5 29.3L41.1 29.8L40.0 29.3L38.7 28.9L37.5 29.6L36.9 28.1L35.5 28.3L34.0 28.2L32.4 28.8L31.3 29.4L30.2 30.2L30.8 31.5L31.3 32.8L31.6 34.4L32.2 35.4L33.7 35.3L34.9 35.7L36.0 36.7L37.1 36.2L38.0 37.3L37.8 38.7L37.1 39.8L36.6 40.9L35.0 40.7L34.9 42.4L35.2 43.9L35.8 45.0L36.6 46.0L38.3 45.7z" fill="#b7e57f" stroke="#fffbe0" stroke-width="1"/></g></svg>';
+function zWhat() {
+  return '<h2>Tu veux apprendre…</h2><div class="zwO zw2"><div class="zwC"><button type="button" id="kzWd">' + PICD + '<b>Des départements</b><small>où tu veux</small></button>'
+    + '<button type="button" id="kzWh">' + (window.OUKpic ? window.OUKpic('proches', 84) : '') + '<b>Autour de chez moi</b><small>ta commune d’abord</small></button></div></div>'
+    + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>' + (S && !lost ? '' : '<button type="button" id="kwAcc" class="zwA">J’ai déjà un compte</button>');
+}
+function zDepS(wel) {
+  if (!zDs.size) return '<h2>Touche un département</h2><label class="zwQ">' + LOUP + '<input id="kzD" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="ou écris son nom" aria-label="Un département"></label><div id="kzL" class="kzl"></div>'
+    + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p><div class="zwR"><button type="button" id="kzWb" class="zwA">' + (wel ? 'Retour' : 'Annuler') + '</button>' + (wel ? '' : '<button type="button" id="kzHm" class="zwA">Autour de chez moi</button>') + '<button type="button" id="kzOm" class="zwA">Outre-mer</button></div>';
+  return '<div class="zwD" role="group" aria-label="Départements choisis">' + [...zDs].map(d => '<button type="button" data-dz="' + d + '" aria-label="Retirer ' + esc(dzOne(d)) + '">' + esc(dzOne(d)) + ICS + '</button>').join('') + '</div>'
+    + (wel ? '' : '<button type="button" id="kzAll" class="zwA" aria-expanded="' + zAll + '">Réglages fins</button><div id="kzMore"' + (zAll ? '' : ' hidden') + '>' + dzFine() + '</div>')
+    + '<div class="zwB"><p class="sub" id="kzMsg" role="status" aria-live="polite"></p><button type="button" id="kzGo" class="zwG"><i></i><span>' + (wel ? 'C’est parti !' : 'Construire ma zone') + '</span></button></div>';
+}
+const ICS = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const dzFine = () => '<h3>Quelles communes ?</h3><label class="kcf"><select id="kzMin" aria-label="Quelles communes ?">' + [[0, 'toutes les communes'], [500, 'plus de 500 habitants'], [1000, 'plus de 1 000 habitants'], [2000, 'plus de 2 000 habitants'], [5000, 'plus de 5 000 habitants']].map(([v, t]) => '<option value="' + v + '"' + (dzMin === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
+  + (dzSame() ? '<button type="button" id="kzEd">Les choisir une par une sur la carte</button>' : '') + zFineEnd();
+/* the départements on the screen are those of the zone being played */
+const dzSame = () => { const z = zInfo(); return !!(z && z.deps && z.deps.length === zDs.size && z.deps.every(d => zDs.has(d))); };
+function dzOpen() { ZP = null; dzAll = false; zpMs(''); zShow('dep'); zpSoon(); dzLoad().then(() => { if (($('#kzUi') || { dataset: {} }).dataset.st !== 'dep') return; if (zDs.size) dzSee(); zShow('dep'); zpSoon(); }, () => zmsg('Il faut une connexion.', 1)); }
+function dzTap(d) { if (zBusy || !DZ || !DZ.has(d)) return; if (zDs.has(d)) zDs.delete(d); else { zDs.add(d); dzAll = false; } if (!zDs.size) { ZP = null; dzAll = false; zpMs(''); dzN++; } else dzSee(); zShow('dep'); zpSoon(); }
+/* the view: the départements chosen and their neighbours, or all of France */
+const DZF = [126900, 87450, 138200, 97200];
+function dzView(L) {
+  if (dzAll) return DZF; const p = dzNb(L).map(d => d.at), b = zpBB([...L.flatMap(o => o.rings), p]), m = Math.max(b[2] - b[0], b[3] - b[1], 300), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, w = Math.max(b[2] - b[0], m * .6) * .56, h = Math.max(b[3] - b[1], m * .6) * .56;
+  return [cx - w, cy - h, cx + w, cy + h];
+}
+/* the neighbours: the limits that two départements share have the same points. An island on its own (Corse) has none */
+const dzPt = new Map();
+function dzPts(d) { let s = dzPt.get(d.d); if (!s) dzPt.set(d.d, s = new Set(d.abs.flatMap(r => r.map(([x, y]) => x * 1048576 + y)))); return s; }
+function dzNb(L) {
+  const own = new Set(L.map(o => o.d));
+  return [...DZ.values()].filter(d => !own.has(d.d) && d.d.length < 3 && L.some(o => o.box[0] - 30 < d.box[2] && o.box[2] + 30 > d.box[0] && o.box[1] - 30 < d.box[3] && o.box[3] + 30 > d.box[1] && [...dzPts(o)].some(p => dzPts(d).has(p))));
+}
+/* the island of the départements chosen, and the communes that come first */
+async function dzSee() {
+  const my = ++dzN, L = [...zDs].map(d => DZ.get(d)), old = ZP && ZP.dz ? ZP : null, b = dzView(L), KM = window.KZ.kmPerUnit(L[0].box[1]), rings = window.KZ.island(L.map(o => o.abs), KM), nb = dzNb(L);
+  const me = ZP = { dz: 1, nopin: 1, code: '', iso: {}, X: (b[0] + b[2]) / 2, Y: (b[1] + b[3]) / 2, own: rings, view: b, top: null, blink: 0, chips: [], L, nb, at: old ? old.at : undefined, rg: old ? rings : undefined };
+  zpMs(''); dzMs(''); zpSoon();
+  try {
+    const J = await Promise.all(L.map(o => zDep(o.d))); if (my !== dzN || ZP !== me) return;
+    me.all = J.flatMap(j => j.c.map(r => [r[3], r[4], r[2], r[0], r[1]])).sort((p, q) => q[2] - p[2]); dzCount();
+  } catch (e) { if (my === dzN) { me.bad = 1; zmsg('Il faut une connexion.', 1); } }
+}
+const dzMs = t => zmsg(t, 0);
+/* all the communes, unless that makes more than a zone can hold: then the biggest */
+function dzCount() {
+  const me = ZP; if (!me || !me.dz || !me.all) return; const at = m => me.all.reduce((n, p) => n + (p[2] >= m), 0);
+  me.min = [0, 500, 1000, 2000, 5000, 10000].find(m => m >= dzMin && at(m) <= 4000); if (me.min == null) me.min = 20000;
+  const own = me.pts = me.all.filter(p => p[2] >= me.min), n = own.length; me.top = own.slice(0, 400); me.seq = own.slice(0, Math.max(12, Math.min(60, Math.round(n * .4)))); me.seqAt = 0;
+  zpMs(me.min > dzMin ? 'Les ' + n.toLocaleString('fr-FR') + ' plus grandes communes' : n.toLocaleString('fr-FR') + (n > 1 ? ' communes' : ' commune')); if (n < 10) zmsg('Trop petit : touche aussi un voisin.', 1); const g = $('#kzGo'); if (g && !zBusy) g.disabled = n < 10; zpSoon();
+}
+/* a touch on the map: a button, else the département under the finger, else the nearest one when the finger is just beside (the coast, Paris) */
+function dzHit(e) {
+  const u = $('#kzUi'); if (zBusy || !DZ || !zpV || !u || u.dataset.st !== 'dep' || e.target.closest('button')) return; const now = performance.now(); if (zpV.t && now - zpV.t < 700) return;
+  const r = $('#kzMap').getBoundingClientRect(), h = document.querySelector('.zwM').clientHeight, s = r.width / zpV.v[2], mx = e.clientX - r.left, my = e.clientY - r.top, x = (mx - r.width / 2) / s + zpV.v[0], y = (my - h / 2) / s + zpV.v[1];
+  const c = ZP && (ZP.chips || []).find(c => mx > c[0] - 4 && mx < c[2] + 4 && my > c[1] - 4 && my < c[3] + 4); if (c) return dzTap(c[4]);
+  const g = 14 / s, near = [...DZ.values()].filter(o => o.d.length < 3 && x >= o.box[0] - g && x <= o.box[2] + g && y >= o.box[1] - g && y <= o.box[3] + g); let d = near.find(o => zpIn(x, y, o.rings));
+  if (!d) { let m = g; for (const o of near) for (const q of o.rings) for (const [a, b] of q) { const t = Math.hypot(a - x, b - y); if (t < m) { m = t; d = o; } } }
+  if (d) dzTap(d.d);
+}
+function dzList() {
+  const q = normN($('#kzD').value), L = $('#kzL'); if (!L) return; if (!q || !DZ) { L.innerHTML = ''; return; }
+  const H = [...DZ.values()].map(d => [d, normN(d.n)]).filter(([d, n]) => d.d.toLowerCase() === q || q.length > 1 && n.includes(q)).sort((a, b) => (b[1].startsWith(q) - a[1].startsWith(q)) || a[1].localeCompare(b[1])).slice(0, 5);
+  L.innerHTML = dzRows(H.map(h => h[0])) || (q.length > 1 ? '<p class="sub">Aucun département de ce nom.</p>' : '');
+}
+const dzRows = L => L.map(d => '<button type="button" data-dz="' + d.d + '"><b>' + esc(d.n) + '</b> <small>' + (d.cty ? d.cty[0] === 'B' ? 'Belgique' : 'Luxembourg' : d.d) + '</small></button>').join('');
+const dzPath = (rings, X, Y) => { const p = new Path2D(); for (const r of rings) { let lx = 1e9, ly = 1e9; r.forEach(([x, y], k) => { const a = X(x), b = Y(y); if (!k) p.moveTo(a, b); else if (Math.abs(a - lx) + Math.abs(b - ly) < 1.5) return; else p.lineTo(a, b); lx = a; ly = b; }); p.closePath(); } return p; };
+/* the limits of the départements, and their numbers on the map of France */
+function dzLines(g, X, Y, w, h, me) {
+  g.save(); g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; const far = !me || dzAll, on = d => zDs.has(d.d);
+  const see = [...DZ.values()].filter(d => d.d.length < 3 && X(d.box[2]) > 0 && X(d.box[0]) < w && Y(d.box[3]) > 0 && Y(d.box[1]) < h + 40);
+  for (const d of see) if (!on(d)) { g.strokeStyle = me ? 'rgba(84,122,64,.5)' : 'rgba(255,255,255,.95)'; g.lineWidth = me ? 1.4 : 1.5; g.stroke(dzPath(d.rings, X, Y)); }
+  if (zDs.size > 1) for (const d of see) if (on(d)) { g.strokeStyle = 'rgba(255,253,235,.95)'; g.lineWidth = 1.6; g.stroke(dzPath(d.rings, X, Y)); }
+  if (far) { const f = Math.max(10, Math.min(16, w / 38)), T = []; g.font = '400 ' + f + "px 'Lilita One',Nunito,sans-serif"; g.lineWidth = 3;
+    for (const d of see.filter(d => d.no).sort((a, b) => (b.box[2] - b.box[0]) - (a.box[2] - a.box[0]))) { const x = X(d.at[0]), y = Y(d.at[1]), l = g.measureText(d.no).width / 2; if (T.some(t => Math.abs(t[0] - x) < t[2] + l + 1 && Math.abs(t[1] - y) < f)) continue; T.push([x, y, l]); g.strokeStyle = me && !on(d) ? '#fffdf0' : '#2c5f1d'; g.strokeText(d.no, x, y); g.fillStyle = me && !on(d) ? '#4b6a3a' : '#fff'; g.fillText(d.no, x, y); } }
+  g.restore();
+}
+/* the neighbours, as white buttons on the map */
+function dzChips(g, X, Y, w, h, me, hit, tw) {
+  me.chips = []; if (dzAll) return; g.font = "400 14px 'Lilita One',Nunito,sans-serif"; const mx = X((me.view[0] + me.view[2]) / 2), my = Y((me.view[1] + me.view[3]) / 2);
+  for (const [d, x, y] of me.nb.map(d => [d, X(d.at[0]), Y(d.at[1])]).filter(([, x, y]) => x > 8 && x < w - 8 && y > 84 && y < h - 66).sort((a, b) => Math.hypot(a[1] - mx, a[2] - my) - Math.hypot(b[1] - mx, b[2] - my))) {
+    const t = '+ ' + d.n, l = g.measureText(t).width / 2 + 10, ax = Math.max(l + 6, Math.min(w - l - 6, x)); let bx = null; for (const o of [0, 30, -30]) { const b = [ax - l, y + o - 15, ax + l, y + o + 17]; if (b[1] > 80 && b[3] < h - 50 && !hit([b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3])) { bx = b; break; } } if (!bx) continue; tw.push(bx); me.chips.push([...bx, d.d]);
+    const p = (dy, c) => { g.beginPath(); g.roundRect(bx[0], bx[1] + dy, 2 * l, 28, 10); g.fillStyle = c; g.fill(); }; p(4, '#14637a'); p(0, '#fff'); g.fillStyle = '#14637a'; g.fillText(t, ax, bx[1] + 15); if (me.chips.length > 12) break; }
+}
+/* the home of a zone made of départements, given later: only for the drive times */
+let zHm = null;
+function zHome() {
+  const z = zInfo() || {}; if (!zHm) return '<h2>Où habites-tu ?</h2><label class="zwQ">' + PINI + '<input id="kzQ" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Ta commune" aria-label="Ta commune"></label><div id="kzL" class="kzl"></div><p class="sub" id="kzMsg" role="status" aria-live="polite">' + (z.home ? '' : 'Pour voir les temps de trajet. Ta zone ne change pas.') + '</p>'
+    + (z.home ? '<button type="button" id="kzHx" class="zwA">Retirer mon domicile</button>' : '');
+  return '<button type="button" id="kzHc" class="zwT">' + PINI + '<b>' + esc(zHm[1]) + '</b><span>Changer</span></button><div class="zwB"><p class="sub" id="kzMsg" role="status" aria-live="polite"></p><button type="button" id="kzHg" class="zwG"><i></i><span>C’est chez moi</span></button></div>';
+}
+async function zHomeSee() {
+  if (!zHm) { ZP = null; zpDraw(); return; } const me = ZP = { hm: 1, code: zHm[0], name: zHm[1], iso: {}, blink: 0 }; zpMs('');
+  try { const r = (await zDep(zDepOf(zHm[0]))).c.find(r => r[0] === zHm[0]); if (ZP !== me || !r) return; me.X = r[3]; me.Y = r[4]; zpSoon(); } catch (e) { zmsg('Il faut une connexion.', 1); }
+}
+async function zHomeGo(code) {
+  const z = zInfo(); if (zBusy || !z || !z.deps) return; const B = $('#kzHg'); zBusy = true; document.body.classList.add('zbusy'); if (B) B.disabled = true;
+  const say = t => { if (!B) return; const f = /(\d+) %/.exec(t), c = /communes/.test(t) && f; B.querySelector('i').style.width = (c ? 60 + f[1] * .4 : f ? f[1] * .6 : 4) + '%'; B.querySelector('span').textContent = /prête/.test(t) ? 'Prêt !' : 'Je calcule les trajets…'; };
+  try { await zRun({ ...zRec(z), home: code || '', needT: !!code, at: Date.now() }, say); return; }
+  catch (e) { if (B) { B.querySelector('i').style.width = 0; B.querySelector('span').textContent = 'C’est chez moi'; B.disabled = false; } zmsg(e.message === 'loin' ? 'Trop loin de ta zone : au-delà de 3 h de route, il n’y a pas de temps de trajet.' : 'Les trajets n’ont pas répondu : vérifie le réseau et réessaie.', 1); }
+  zBusy = false; document.body.classList.remove('zbusy');
+}
+function openHome() {
+  const z = zInfo(); if (!z || !z.deps || zBusy || $('#kcW') || $('#kcZ')) return; zHm = null;
+  const d = zWin('Mon domicile'); d.showModal(); zShow('home'); ZP = null; zpDraw();
+}
 function zAsk(wel) {
   return '<h2>Où habites-tu ?</h2><label class="zwQ">' + PINI + '<input id="kzQ" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Ta commune" aria-label="Ta commune"></label><div id="kzL" class="kzl"></div>'
     + '<p class="sub" id="kzMsg" role="status" aria-live="polite"></p>'
-    + (wel ? S && !lost ? '' : '<button type="button" id="kwAcc" class="zwA">J’ai déjà un compte</button>' : (zInfo() || {}).list && !zPick ? '<button type="button" id="kzEd" class="zwA">Modifier ma liste sur la carte</button>' : zPick || zInfo() ? '<button type="button" id="kzBk" class="zwA">Annuler</button>' : '');
+    + (wel ? '' : '<button type="button" id="kzWd" class="zwA">Choisir plutôt des départements</button>')
+    + (wel ? '<button type="button" id="kzWb" class="zwA">Retour</button>' : (zInfo() || {}).list && !zPick ? '<button type="button" id="kzEd" class="zwA">Modifier ma liste sur la carte</button>' : zPick || zInfo() ? '<button type="button" id="kzBk" class="zwA">Annuler</button>' : '');
 }
 function zSet(wel) {
   const name = zPick ? zPick[1] : (zInfo() || {}).name || '';
@@ -477,20 +604,27 @@ function zSet(wel) {
     + '<div class="zwB"><p class="sub" id="kzMsg" role="status" aria-live="polite"></p><button type="button" id="kzGo" class="zwG"><i></i><span>' + (wel ? 'C’est parti !' : 'Construire ma zone') + '</span></button></div>';
 }
 function zFine() {
-  const h3 = zHas('h3'), chOk = zHas('ch'), q = window.__quiz, zc = q && q.PZ && q.PZ.zc ? q.PZ.zc() : null, nf = n => n.toLocaleString('fr-FR');
+  const h3 = zHas('h3'), chOk = zHas('ch');
   const sel = m => '<label class="kcf kzR" data-m="' + m + '"><span class="kzH">À moins de ' + (m / 60) + ' h<b class="kzN" id="kzN' + m + '"></b></span><select id="kz' + m + '"' + (m === 180 && !h3 ? ' disabled' : '') + '>' + ZRINGS[m].map(([v, t]) => '<option value="' + v + '"' + (zSel[m] === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
   return '<h3>Quelles communes ?</h3>' + sel(60) + sel(120) + sel(180) + '<button type="button" id="kzEd">Les choisir une par une sur la carte</button>'
     + '<h3>Des préfectures plus loin</h3>' + lockHtml('ch') + ZCH.map(([t, l]) => '<label class="kcf">' + l + '<select id="kzc' + t + '"' + (chOk ? '' : ' disabled') + '>' + ZCHV.map(([v, x]) => '<option value="' + v + '"' + ((zCh[t] || '-') === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>').join('')
-    + '<h3>Quelles communes d’abord ?</h3><button type="button" data-kcord="1">' + (window.KLorder && window.KLorder().path === 'ring' ? 'Les plus proches' : 'Les plus grandes') + '</button>'
+    + zFineEnd();
+}
+/* the end of the finer settings, the same for both kinds of zone */
+function zFineEnd() {
+  const q = window.__quiz, zc = q && q.PZ && q.PZ.zc ? q.PZ.zc() : null, nf = n => n.toLocaleString('fr-FR');
+  return '<h3>Quelles communes d’abord ?</h3><button type="button" data-kcord="1">' + (window.KLorder && window.KLorder().path === 'ring' ? 'Les plus proches' : 'Les plus grandes') + '</button>'
     + (q && q.PZ && q.PZ.zone ? '<h3>Jouer une partie seulement</h3><button type="button" id="kzSub">' + (zc && zc.on ? nf(zc.n) + ' communes sur ' + nf(q.C.length) : 'Choisir une partie de ma zone') + '</button>' : '');
 }
 /* puts the sheet in one of its states: 'ask' or 'set' */
 function zShow(st) {
-  const u = $('#kzUi'); if (!u) return; const wel = !!$('#kcW'); u.dataset.st = st; u.innerHTML = st === 'ask' ? zAsk(wel) : zSet(wel); u.scrollTop = 0;
+  const u = $('#kzUi'); if (!u) return; const wel = !!$('#kcW'); u.dataset.st = st; u.innerHTML = st === 'what' ? zWhat() : st === 'dep' ? zDepS(wel) : st === 'home' ? zHome() : st === 'ask' ? zAsk(wel) : zSet(wel); u.scrollTop = 0; const f = $('#kzFr'); if (f) { f.hidden = !(st === 'dep' && zDs.size); f.setAttribute('aria-pressed', String(dzAll)); }
+  if (st === 'dep') dzCount();
   if (st === 'set') { zpCount(); zpAbShow(); }
 }
 function zpShowSize() { for (const b of document.querySelectorAll('[data-kzs]')) { const z = ZSIZE.find(a => a[0] === b.dataset.kzs), lk = z[0] === '3' && !zHas('h3'); b.classList.toggle('lk', lk); b.setAttribute('aria-pressed', String(!lk && zSame(z[3], { ...zSel, 180: zpSel(180) }))); } }
-const zScreen = head => '<div class="zwM"><canvas id="kzMap" aria-hidden="true"></canvas>' + head + '<p class="kzMs" id="kzMs" role="status" aria-live="polite"></p></div><div class="zwS" id="kzUi"></div>';
+const ICF = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const zScreen = head => '<div class="zwM"><canvas id="kzMap" aria-hidden="true"></canvas>' + head + '<button type="button" id="kzFr" hidden aria-label="Toute la carte">' + ICF + '</button><p class="kzMs" id="kzMs" role="status" aria-live="polite"></p></div><div class="zwS" id="kzUi"></div>';
 /* ---------- the map of that screen: France in the game's own colours, then the zone as an island around the commune. The outline is the IGN's
    drive-time zone of the size chosen (kept on the phone); the counts come from the department files, as when the zone is built. ---------- */
 const ZPW = 262144, ZPF = [61 * 2048, 42 * 2048, 7 * 2048, 6 * 2048];   // ZPF: what fr/ile.webp and fr/france.webp cover
@@ -668,9 +802,9 @@ function zpDraw() {
   const w = cv.clientWidth, h = cv.parentNode.clientHeight, H = cv.clientHeight, dpr = Math.min(2.5, window.devicePixelRatio || 1), still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!w || !h) return;   // the picture goes on behind the sheet: H; h is what one sees above it
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
   if (!zpFr) zpFr = ['ile', 'france'].map(n => { const i = new Image(); i.onload = zpSoon; i.src = 'fr/' + n + '.webp'; return i; });
-  const g = cv.getContext('2d'), now = performance.now(), big = me && !me.game && ([180, 120, 60].find(m => zpSel(m) !== '-' && me.iso[m]) || 0), rg = big ? me.iso[big] : me && me.game ? me.own : null;
+  const g = cv.getContext('2d'), now = performance.now(), big = me && !me.game && !me.dz && !me.hm && ([180, 120, 60].find(m => zpSel(m) !== '-' && me.iso[m]) || 0), rg = big ? me.iso[big] : me && (me.game || me.dz) ? me.own : null;
   // where to look: all of France, then around the commune, then the zone; the top of the map is under the title
-  const top = Math.min(74, h * .2), b = !me ? [126900, 87450, 138200, 97200] : rg ? me.bb && me.bbO === rg ? me.bb : (me.bbO = rg, me.bb = zpBB(rg)) : me.game ? me.box : [me.X - 420, me.Y - 420, me.X + 420, me.Y + 420], m = me ? 1.12 : 1.02;
+  const top = Math.min(74, h * .2), b = !me ? [126900, 87450, 138200, 97200] : me.dz ? me.view : rg ? me.bb && me.bbO === rg ? me.bb : (me.bbO = rg, me.bb = zpBB(rg)) : me.game ? me.box : [me.X - 420, me.Y - 420, me.X + 420, me.Y + 420], m = me ? 1.12 : 1.02;
   const uw = Math.max((b[2] - b[0]) * m, (b[3] - b[1]) * m * w / Math.max(60, h - top - 26)), aim = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2 - (top - 26) / 2 * uw / w, uw];
   if (!zpV || still) zpV = { a: aim, b: aim, t: 0, v: aim };
   else if (aim.some((x, k) => Math.abs(x - zpV.b[k]) > uw * .002)) zpV = { a: zpV.v, b: aim, t: now, v: zpV.v };
@@ -688,6 +822,7 @@ function zpDraw() {
       g.globalAlpha = f; g.drawImage(im, X(i * T), Y(j * T), T * s + .6, T * s + .6); g.globalAlpha = 1; }
   }
   if (rg) {
+    if (me.dz && me.L.some(o => o.d.length === 3)) { g.fillStyle = '#a5d963'; for (const o of me.L) if (o.d.length === 3) g.fill(dzPath(o.rings, X, Y)); }   // no picture of the map there
     // the island: what is outside fades into the sea, a white edge, its shadow below
     if (me.rg !== rg) { me.rg = rg; me.at = now; } const f = still ? 1 : Math.min(1, (now - me.at) / 600); if (f < 1) more = true;
     const path = dy => { const p = new Path2D(); for (const r of rg) { let lx = X(r[0][0]), ly = Y(r[0][1]); p.moveTo(lx, ly + dy); for (let k = 1; k < r.length; k++) { const x = X(r[k][0]), y = Y(r[k][1]); if (Math.abs(x - lx) + Math.abs(y - ly) < 2) continue; p.lineTo(x, y + dy); lx = x; ly = y; } p.closePath(); } return p; }, P = path(0);
@@ -695,8 +830,9 @@ function zpDraw() {
     g.save(); g.clip(out, 'evenodd'); g.lineJoin = 'round'; g.lineWidth = 4; for (const [y, c] of [[11, 'rgba(70,82,52,.30)'], [7, '#4d8a34'], [3.5, '#4d8a34']]) { const D = path(y); g.strokeStyle = g.fillStyle = c; g.stroke(D); g.fill(D, 'evenodd'); } g.restore();   // the edge of the home's island
     g.lineJoin = 'round'; g.strokeStyle = '#fffbe0'; g.lineWidth = 2.6; g.stroke(P); g.globalAlpha = 1;
   }
+  if (DZ && $('#kzUi') && $('#kzUi').dataset.st === 'dep' && (me ? me.dz : true)) dzLines(g, X, Y, w, h, me);
   // the communes learned (green), then those that would come first, lit one by one (yellow)
-  const seq = me && (me.game || $('#kcW')) && u >= .8 ? zpSeq(me) : null;
+  const seq = me && !me.hm && (me.game || me.dz && !dzAll || !me.dz && $('#kcW')) && u >= .8 ? zpSeq(me) : null;
   if (seq) {
     if (!me.seqAt) me.seqAt = now; const t = still ? 1e9 : now - me.seqAt, st = Math.min(40, 1500 / seq.length);
     const dot = (p, r, c) => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), r, 0, 7); g.fillStyle = c; g.fill(); g.stroke(); };
@@ -710,6 +846,7 @@ function zpDraw() {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const put = (t, x, y, f) => { g.font = f; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 4; g.strokeText(t, x, y); g.fillStyle = '#17323e'; g.fillText(t, x, y); };
     g.font = "400 17px 'Lilita One',Nunito,sans-serif"; const nw = g.measureText(name).width / 2; if (!me.nopin) tw.push([px - nw - 5, py + 4, px + nw + 5, py + 26], [px - 17, py - 42, px + 17, py + 4]); tw.push([0, 0, w, me.game ? 60 : top], [w / 2 - 80, h - 36, w / 2 + 80, h]);
+    if (me.dz && u >= 1) dzChips(g, X, Y, w, h, me, hit, tw);   // before the names of the towns, which give way
     // the window of the order, « les plus proches »: the towns one can start from are buttons, the one chosen has the pin
     if (me.game && !me.nopin && u >= 1) {
       me.chips = []; g.font = "400 14.5px 'Lilita One',Nunito,sans-serif";
@@ -723,7 +860,7 @@ function zpDraw() {
         }
       }
     }
-    else if (me.top && rg && u >= 1) { g.font = '800 12.5px Nunito,sans-serif'; let n = 0; for (const [x, y, , c, t] of me.top) { if (n >= 12) break; if (c === me.code && !me.nopin) continue; const ax = X(x), ay = Y(y), l = g.measureText(t).width / 2 + 5, bx = [ax - l, ay - 5, ax + l, ay + 21]; if (bx[0] < 4 || bx[2] > w - 4 || bx[3] > h - 4 || hit(bx) || !zpIn(x, y, rg)) continue; tw.push(bx); n++; g.beginPath(); g.arc(ax, ay, 3, 0, 7); g.fillStyle = '#17323e'; g.fill(); put(t, ax, ay + 13, g.font); } }
+    else if (me.top && rg && u >= 1 && !(me.dz && dzAll)) { g.font = '800 12.5px Nunito,sans-serif'; let n = 0; for (const [x, y, , c, t] of me.top) { if (n >= 12) break; if (c === me.code && !me.nopin) continue; const ax = X(x), ay = Y(y), l = g.measureText(t).width / 2 + 5, bx = [ax - l, ay - 5, ax + l, ay + 21]; if (bx[0] < 4 || bx[2] > w - 4 || bx[3] > h - 4 || hit(bx) || !zpIn(x, y, rg)) continue; tw.push(bx); n++; g.beginPath(); g.arc(ax, ay, 3, 0, 7); g.fillStyle = '#17323e'; g.fill(); put(t, ax, ay + 13, g.font); } }
     if (me.nopin) { if (more) zpSoon(); return; }
     if (!me.pin) me.pin = now; const f = still ? 1 : Math.min(1, Math.max(0, (now - me.pin - 550) / 420)), dy = (1 - Math.pow(f, 2)) * -160; if (f < 1) more = true;
     if (f > 0) { g.save(); g.translate(px, py + dy); g.scale(1.35, 1.35); const q = new Path2D('M0 0C-4 -7 -11 -12 -11 -18a11 11 0 1 1 22 0c0 6-7 11-11 18z'); g.lineWidth = 3.4; g.strokeStyle = '#fff'; g.stroke(q); g.fillStyle = '#ff4d5e'; g.fill(q); g.beginPath(); g.arc(0, -18, 4, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore(); }
@@ -733,7 +870,8 @@ function zpDraw() {
 }
 let zpRaf = 0; const zpSoon = () => { if (!zpRaf) zpRaf = requestAnimationFrame(() => { zpRaf = 0; zpDraw(); }); };
 function zpWire(d) {
-  d.addEventListener('change', e => { const t = e.target, m = +(t.id || '').replace(/^kz/, ''); if (m === 60 || m === 120 || m === 180) { zSel[m] = t.value; zpCount(); } else if (/^kzc[pgs]$/.test(t.id || '')) zCh[t.id[3]] = t.value; });
+  d.querySelector('.zwM').addEventListener('click', dzHit);
+  d.addEventListener('change', e => { if (e.target.id === 'kzMin') { dzMin = +e.target.value; dzCount(); return; } const t = e.target, m = +(t.id || '').replace(/^kz/, ''); if (m === 60 || m === 120 || m === 180) { zSel[m] = t.value; zpCount(); } else if (/^kzc[pgs]$/.test(t.id || '')) zCh[t.id[3]] = t.value; });
   d.addEventListener('input', zInput); d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); zEnter(e); } });
   const o = new ResizeObserver(() => zpSoon()); o.observe(d.querySelector('.zwM'));
   loadNames().catch(() => {});
@@ -741,12 +879,22 @@ function zpWire(d) {
 /* what the zone fields do, in the account window and in the welcome window */
 function zClick(b) {
   if (b.dataset.kzbuy) zBuy(b.dataset.kzbuy);
+  else if (b.id === 'kzWd') dzOpen();
+  else if (b.id === 'kzWh' || b.id === 'kzHm') { ZP = null; zpMs(''); zShow('ask'); zpStart(null); }
+  else if (b.id === 'kzWb') { const z = zInfo(); if (!$('#kcW') && z) { if (z.deps && $('#kzUi').dataset.st === 'dep') { zDs = new Set(z.deps); dzOpen(); return; } zPick = z.deps || z.list ? null : [z.home, z.name]; if (z.deps) { zDs = new Set(z.deps); dzOpen(); return; } zShow(zPick ? 'set' : 'ask'); zpStart(zPick ? zPick[0] : null); return; } ZP = null; zpMs(''); zShow($('#kcW') ? 'what' : 'ask'); zpStart(null); }
+  else if (b.id === 'kzOm') $('#kzL').innerHTML = dzRows([...DZ ? DZ.values() : []].filter(d => d.d.length === 3));
+  else if (b.dataset.dz) dzTap(b.dataset.dz);
+  else if (b.id === 'kzFr') { dzAll = !dzAll; b.setAttribute('aria-pressed', String(dzAll)); if (ZP && ZP.dz) { ZP.view = dzView(ZP.L); ZP.X = (ZP.view[0] + ZP.view[2]) / 2; ZP.Y = (ZP.view[1] + ZP.view[3]) / 2; } zpSoon(); }
+  else if (b.id === 'kzHx') zHomeGo('');
+  else if (b.id === 'kzHc') { zHm = null; zShow('home'); zHomeSee(); $('#kzQ').focus(); }
+  else if (b.id === 'kzHg') zHomeGo(zHm && zHm[0]);
+  else if (b.dataset.kz && $('#kzUi').dataset.st === 'home') { const a = (names || []).find(a => a[0] === b.dataset.kz); if (a) { zHm = [a[0], a[1]]; if (document.activeElement) document.activeElement.blur(); zShow('home'); zHomeSee(); } }
   else if (b.dataset.ord) ordPick(b.dataset.ord);
   else if (b.id === 'kzGo') zBuild();
   else if (b.id === 'kzEd') zEditMap();
   else if (b.id === 'kzAb') zAbFlip();
   else if (b.id === 'kzCh') { zShow('ask'); $('#kzQ').focus(); }
-  else if (b.id === 'kzBk') zShow('set');
+  else if (b.id === 'kzBk') { const z = zInfo(); if (z && z.deps && !zPick) { zDs = new Set(z.deps); dzOpen(); } else zShow('set'); }
   else if (b.id === 'kzAll') { zAll = !zAll; b.setAttribute('aria-expanded', String(zAll)); $('#kzMore').hidden = !zAll; if (zAll) $('#kzMore').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   else if (b.dataset.kzs) {
     const z = ZSIZE.find(a => a[0] === b.dataset.kzs); if (z[0] === '3' && !zHas('h3')) { $('#kzLk').innerHTML = lockHtml('h3'); return; }
@@ -754,8 +902,8 @@ function zClick(b) {
   }
   else if (b.dataset.kz) { zPick = (names || []).find(a => a[0] === b.dataset.kz) || null; if (zPick) { if (document.activeElement) document.activeElement.blur(); zShow('set'); zpStart(zPick[0]); } }
 }
-const zInput = e => { if (e.target.id !== 'kzQ') return; loadNames().then(zList, () => zmsg('La liste des communes n’a pas pu être chargée.', 1)); };
-const zEnter = e => { if (e.key === 'Enter' && e.target.id === 'kzQ') { e.preventDefault(); const f = $('#kzL [data-kz]'); if (f) f.click(); } };
+const zInput = e => { if (e.target.id === 'kzD') { dzLoad().then(dzList, () => zmsg('Il faut une connexion.', 1)); return; } if (e.target.id !== 'kzQ') return; loadNames().then(zList, () => zmsg('La liste des communes n’a pas pu être chargée.', 1)); };
+const zEnter = e => { if (e.key === 'Enter' && e.target.id === 'kzD') { e.preventDefault(); const f = $('#kzL [data-dz]'); if (f) f.click(); return; } if (e.key === 'Enter' && e.target.id === 'kzQ') { e.preventDefault(); const f = $('#kzL [data-kz]'); if (f) f.click(); } };
 function zList() {
   const q = normN($('#kzQ').value), L = $('#kzL'); if (!L) return;
   if (q.length < 2 || !names) { L.innerHTML = ''; return; }
@@ -766,8 +914,11 @@ function zList() {
   L.innerHTML = hits.map(a => '<button type="button" data-kz="' + a[0] + '">' + '<b>' + esc(a[1]) + '</b> <small>' + (a[7] ? esc(a[7]) + ' · ' : '') + esc(a[2]) + '</small></button>').join('') || '<p class="sub">Aucune commune de ce nom.</p>';
 }
 /* the recipe of a zone (its commune, its settings, the communes added or removed by hand): what the account keeps */
-const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], ...(z.list ? { list: z.list } : {}), ...(z.ab ? { ab: 1 } : {}), at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
-const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort(), ...(r.list ? r.list : []), ...(r.ab ? ['ab'] : [])]);
+/* the fields that only some zones have: an exact list, départements (with their smallest population, and the name of the home), the border */
+const zMore = r => ({ ...(r.list ? { list: r.list } : {}), ...(r.deps ? { deps: r.deps, min: r.min || 0, ...(r.home && r.hn ? { hn: r.hn } : {}) } : {}), ...(r.ab ? { ab: 1 } : {}) });
+const zTitle = z => z.list ? 'Ma liste' : z.deps ? z.name : 'Autour ' + zDe(z.name);
+const zRec = z => z ? { v: 1, home: z.home, name: z.name, sel: z.sel, ch: z.ch || null, add: z.add || [], del: z.del || [], ...zMore(z), at: z.at || 0 } : { v: 1, off: 1, at: ls.get('kcZoneOff') || 0 };
+const zKey = r => r.off ? 'off' : JSON.stringify([r.home, r.sel, r.ch || null, (r.add || []).slice().sort(), (r.del || []).slice().sort(), ...(r.list ? r.list : []), ...(r.deps ? ['deps', r.min || 0, ...r.deps.slice().sort()] : []), ...(r.ab ? ['ab'] : [])]);
 const zRings = sel => [60, 120, 180].filter(m => sel[m] != null && sel[m] !== '-').map(m => [m, +sel[m]]);
 /* builds a zone from a recipe, keeps it on this device (and in the account), and reloads the game on it */
 /* mode: none, the zone is kept and the page reloads; 'quick', the first zone of a new player (a few seconds, kept, reload);
@@ -801,8 +952,9 @@ async function zTerrUp() {
   } catch (e) {}
 }
 async function zRun(rec, msg, mode) {
+  if (rec.deps && !(Array.isArray(rec.deps) && rec.deps.length && rec.deps.length < 125 && rec.deps.every(d => typeof d === 'string' && DZOK(d)))) throw new Error('recette');
   const index = await (await fetch('fr/index.json')).json();
-  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], list: rec.list || null, ab: !!rec.ab, loadCross: zCross, quick: mode === 'quick' ? { km: 35, n: 24 } : null,
+  const res = await window.KZ.build({ home: rec.home, index, rings: zRings(rec.sel), chefTiers: rec.ch || null, add: rec.add || [], del: rec.del || [], list: rec.list || null, deps: rec.deps || null, min: rec.min || 0, needT: !!rec.needT, ab: !!rec.ab, loadCross: zCross, quick: mode === 'quick' ? { km: 35, n: 24 } : null,
     getTimes: zTimes,
     putTimes: async (o, t) => {
       try { await (await caches.open('kc-iso')).put(tkey(o), new Response(JSON.stringify(t))); } catch (e) {}
@@ -817,7 +969,7 @@ async function zRun(rec, msg, mode) {
     onStep: (what, f) => msg((what === 'trajets' ? 'Calcul des temps de trajet… ' : what === 'chefs' ? 'Trajets vers les préfectures… ' : 'Chargement des communes… ') + Math.round(f * 100) + ' %') });
   const n = res.G.communes.length;
   if (n > 4000) throw new Error('trop');
-  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], ...(rec.list ? { list: rec.list } : {}), ...(rec.ab ? { ab: 1 } : {}), at: rec.at || Date.now() };
+  const z = { home: rec.home, name: rec.name, n, sel: rec.sel, ch: rec.ch || null, add: rec.add || [], del: rec.del || [], ...zMore({ ...rec, hn: res.hn }), at: rec.at || Date.now() };
   const c = await caches.open('kc-zone'), body = () => new Response(JSON.stringify(res), { headers: { 'Content-Type': 'application/json' } });
   if (mode === 'bg') {
     const cur = zInfo(); if (!cur || cur.at !== z.at || cur.home !== z.home) return 0;   // the zone changed meanwhile
@@ -854,19 +1006,23 @@ async function zChefTimes(o, pts, tkey) {
 }
 async function zBuild(quick) {
   if (zBusy) return;
-  if (!zPick) { const z = zInfo(); if (z) zPick = [z.home, z.name]; }
-  if (!zPick) { zmsg('Choisis d’abord ta commune dans la liste.', 1); return; }
+  const dep = $('#kzUi').dataset.st === 'dep';
+  if (dep && !(ZP && ZP.dz && ZP.pts && ZP.pts.length >= 10)) { if (ZP && ZP.bad) dzSee(); return; }
+  if (!dep && !zPick) { const z = zInfo(); if (z && !z.deps) zPick = [z.home, z.name]; }
+  if (!dep && !zPick) { zmsg('Choisis d’abord ta commune dans la liste.', 1); return; }
   if (!window.KZ || !window.caches) { zmsg('Ce téléphone ne permet pas de construire une zone.', 1); return; }
   const sel = {}; for (const m of [60, 120, 180]) sel[m] = zpSel(m);
   const ch = {}; if (zHas('ch')) for (const t of ['p', 'g', 's']) if (zCh[t] && zCh[t] !== '-') ch[t] = zCh[t];
-  const cur = zInfo(), same = cur && !cur.list && cur.home === zPick[0];
-  const rec = { home: zPick[0], name: zPick[1], sel, ch: Object.keys(ch).length ? ch : null, add: same ? (zEdit ? zEdit.add : cur.add || []) : [], del: same ? (zEdit ? zEdit.del : cur.del || []) : [], ...(zAb && ZP && ZP.code === zPick[0] && ZP.mix !== false ? { ab: 1 } : {}), at: Date.now() };
+  const cur = zInfo(), same = cur && !cur.list && (dep ? dzSame() : !cur.deps && cur.home === zPick[0]);
+  // a zone made of départements keeps the home already given, for the drive times
+  const rec = dep ? { home: cur && cur.home || '', name: dzName([...zDs]), sel: { 60: '0', 120: '-', 180: '-' }, ch: null, add: same ? cur.add || [] : [], del: same ? cur.del || [] : [], deps: [...zDs].sort(), min: ZP.min, at: Date.now() }
+    : { home: zPick[0], name: zPick[1], sel, ch: Object.keys(ch).length ? ch : null, add: same ? (zEdit ? zEdit.add : cur.add || []) : [], del: same ? (zEdit ? zEdit.del : cur.del || []) : [], ...(zAb && ZP && ZP.code === zPick[0] && ZP.mix !== false ? { ab: 1 } : {}), at: Date.now() };
   zBusy = true; $('#kzGo').disabled = true; document.body.classList.add('zbusy');
   const B = $('#kzGo'), lab = B.textContent, say = (t, bad) => { zmsg(bad ? t : '', bad); if (bad) return; const f = /(\d+) %/.exec(t), c = /communes/.test(t) && f; B.querySelector('i').style.width = (c ? 60 + f[1] * .4 : f ? f[1] * .6 : /prête|parti/.test(t) ? 100 : 4) + '%'; B.querySelector('span').textContent = /prête|parti/.test(t) ? 'Prêt !' : 'Ton île se dessine…'; };
   say('');
   try {
     let done = false;
-    if (quick === true) try { await zRun(rec, say, 'quick'); done = true; } catch (e) { say(''); }   // else: the usual way
+    if (quick === true && !dep) try { await zRun(rec, say, 'quick'); done = true; } catch (e) { say(''); }   // else: the usual way
     if (!done) await zRun(rec, say);
   }
   catch (e) {
@@ -884,7 +1040,7 @@ function zEditMap() {
   for (const id of ['#kcD', '#kcZ']) { const d = $(id); if (d && d.open) d.close(); }
   window.KLedit.start({ home: b.home, add: b.add || [], del: b.del || [], onOk: async (add, del, say) => {
     if (zBusy) return; zBusy = true; say('Construction de ta zone…');
-    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, list: b.list, ab: b.ab, at: Date.now() }, say); }
+    try { await zRun({ home: b.home, name: b.name, sel: b.sel, ch: b.ch || null, add, del, list: b.list, deps: b.deps, min: b.min, ab: b.ab, at: Date.now() }, say); }
     catch (e) {
       zBusy = false;
       throw new Error(e.message === 'trop' ? 'Cette zone compte trop de communes : retires-en quelques-unes.' : e.message === 'zone trop petite' ? 'Il faut garder au moins 10 communes.'
@@ -906,9 +1062,9 @@ async function zRemote(d) {
   zFromAcc = true;
   if (d.off) { ls.set('kcZoneOff', d.at); localStorage.removeItem('kcZone'); zSess(); try { await caches.delete('kc-zone'); } catch (e) {} reloadQuiet(); return; }
   if (!window.KZ || !window.caches) return;
-  zBusy = true; zBanner((d.list ? 'Ta liste de communes' : 'Ta zone autour ' + zDe(d.name)) + ' arrive depuis ton compte…');
+  zBusy = true; zBanner((d.list ? 'Ta liste de communes' : d.deps ? 'Ta zone (' + d.name + ')' : 'Ta zone autour ' + zDe(d.name)) + ' arrive depuis ton compte…');
   try { await zRun(d, t => zBanner(t)); }
-  catch (e) { zBanner((d.list ? 'Ta liste de communes' : 'Ta zone autour ' + zDe(d.name)) + ' n’a pas pu venir de ton compte : elle sera réessayée à la prochaine ouverture.', 1); setTimeout(() => zBanner(''), 8000); }
+  catch (e) { zBanner((d.list ? 'Ta liste de communes' : d.deps ? 'Ta zone (' + d.name + ')' : 'Ta zone autour ' + zDe(d.name)) + ' n’a pas pu venir de ton compte : elle sera réessayée à la prochaine ouverture.', 1); setTimeout(() => zBanner(''), 8000); }
   zBusy = false;
 }
 
@@ -964,7 +1120,7 @@ function openAcc() {
   if (S && !lost) { pull(); if (!busy) push(); }
 }
 /* ---------- the zone window: Réglages › Ma zone de jeu, Profil › Ma zone, the account window ---------- */
-const zSummary = () => { const z = zInfo(); return z ? (z.list ? 'Ma liste' : 'Autour ' + zDe(z.name)) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Autour de Brive-la-Gaillarde'; };
+const zSummary = () => { const z = zInfo(); return z ? zTitle(z) + ' · ' + z.n.toLocaleString('fr-FR') + ' communes' : 'Autour de Brive-la-Gaillarde'; };
 /* changing the order later: the same two pictures, over the player's own zone. Green: what is learned already; yellow: what would come first.
    With « les plus proches », a touch on another town starts from there. Nothing to load: the zone is the one in the game. */
 let ordAt = null;
@@ -1007,6 +1163,17 @@ function openOrder() {
   };
   if ($('#kcZ')) setTimeout(go, 60); else go();   // the zone window clears its map as it closes
 }
+/* the window of the zone, or of the home: the map above, the sheet below */
+function zWin(title) {
+  const d = document.createElement('dialog'); d.id = 'kcZ'; d.className = 'zw';
+  d.innerHTML = zScreen('<div class="zwH"><button type="button" id="kzX" aria-label="Fermer">' + ICX + '</button><h1>' + title + '</h1></div>');
+  document.body.appendChild(d); zpWire(d);
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || zBusy) return;
+    if (b.id === 'kzX') d.close(); else if (b.id === 'kzSub') { const q = window.__quiz; d.close(); if (q && q.PZ && q.PZ.zone) q.PZ.zone(); } else zClick(b); });
+  d.addEventListener('cancel', e => { if (zBusy) e.preventDefault(); });
+  d.addEventListener('close', () => { if (!zBusy) { zpEnd(); d.remove(); } });
+  return d;
+}
 /* grow: the zone is all learned, the window opens on the next size up, ready to be built */
 const zBigger = s => { const o = { ...s }, up = (m, L) => { const k = L.indexOf(o[m]); if (k < 0 || k === L.length - 1) return false; o[m] = L[k + 1]; return true; };
   return up(60, ['2000', '1000', '500', '0']) || up(120, ['-', '10000', '5000', '2000', '1000', '500']) || zHas('h3') && up(180, ['-', '50000', '20000', '10000']) ? o : s; };
@@ -1014,20 +1181,16 @@ function openZone(grow) {
   const s = document.getElementById('setD'); if (s && s.open) s.close(); const a = $('#kcD'); if (a && a.open) a.close();
   if ($('#kcW')) return; const z = zInfo(); if (!z && !played()) return welcome(true);
   const old = $('#kcZ'); if (old) { if (zBusy) return; old.remove(); }
-  const d = document.createElement('dialog'); d.id = 'kcZ'; d.className = 'zw';
-  d.innerHTML = zScreen('<div class="zwH"><button type="button" id="kzX" aria-label="Fermer">' + ICX + '</button><h1>Ma zone</h1></div>');
-  document.body.appendChild(d); zpWire(d);
-  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || zBusy) return;
-    if (b.id === 'kzX') d.close(); else if (b.id === 'kzSub') { const q = window.__quiz; d.close(); if (q && q.PZ && q.PZ.zone) q.PZ.zone(); } else zClick(b); });
-  d.addEventListener('cancel', e => { if (zBusy) e.preventDefault(); });
-  d.addEventListener('close', () => { if (!zBusy) { zpEnd(); d.remove(); } });
-  if (!zPick && z && !z.list) zPick = [z.home, z.name];
+  const d = zWin('Ma zone');
+  if (z && z.deps) { zPick = null; zDs = new Set(z.deps); dzMin = grow === true ? 0 : z.min || 0; zAll = false; d.showModal(); dzOpen(); return; }
+  zDs = new Set(); dzMin = 0; if (!zPick && z && !z.list) zPick = [z.home, z.name];
   zSel = { ...ZDEF, ...(z ? z.sel : {}) }; zCh = { ...(z && z.ch || {}) }; zAll = false; if (grow === true && z && z.sel) zSel = zBigger(zSel);
   d.showModal(); zShow(zPick ? 'set' : 'ask'); zpStart(zPick ? zPick[0] : null);
 }
 const ICX = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 document.addEventListener('click', e => { if (e.target.closest('#kcAcc,[data-kcacc]')) { e.preventDefault(); const s = document.getElementById('setD'); if (s && s.open) s.close(); openAcc(); }
   else if (e.target.closest('#kcZoneS,[data-kczone]')) { e.preventDefault(); openZone(); }
+  else if (e.target.closest('[data-kchome]')) { e.preventDefault(); openHome(); }
   else if (e.target.closest('[data-kcord]')) { e.preventDefault(); openOrder(); } });
 setInterval(() => { const d = $('#kcD'); if (d && d.open) paint(); }, 2000);
 
@@ -1102,16 +1265,16 @@ function welcome(now) {
   if (now !== true && S && !lost) { if (!pulled) welT = 0; if (!pulled || welT++ < 4) { setTimeout(welcome, 500); return; } }
   const w = document.createElement('dialog'); w.id = 'kcW'; w.className = 'zw'; w.setAttribute('aria-label', 'Bienvenue sur Oukcé');
   w.innerHTML = zScreen('<div class="zwL">' + LOGO + '</div>');
-  document.body.appendChild(w); zpWire(w); document.documentElement.classList.add('kw'); zSel = { ...ZDEF }; zCh = {}; zOrd = 'lvl';
+  document.body.appendChild(w); zpWire(w); document.documentElement.classList.add('kw'); zSel = { ...ZDEF }; zCh = {}; zOrd = 'lvl'; zDs = new Set(); dzMin = 0;
   w.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || zBusy) return;
     if (b.id === 'kwAcc') openAcc();
-    else if (b.id === 'kzGo') { ls.set(PATH1, zOrd); zBuild(true); }
+    else if (b.id === 'kzGo') { ls.set(PATH1, $('#kzUi').dataset.st === 'dep' ? 'lvl' : zOrd); zBuild(true); }
     else zClick(b);
   });
   w.addEventListener('cancel', e => e.preventDefault());
   w.addEventListener('close', () => { if (zBusy || !w.isConnected) return; w.showModal(); });   // the phone's back button closes a window in the end: it comes back
-  w.showModal(); zShow('ask'); zpStart(null);
+  dzLoad().catch(() => {}); w.showModal(); zShow('what'); zpStart(null);
 }
 /* after the zone is built (the page has reloaded): the order chosen in the welcome window */
 function applyPath(n) {
@@ -1200,7 +1363,7 @@ function nudgeCheck() {
 }
 document.addEventListener('DOMContentLoaded', () => { const e = document.getElementById('endD'); if (e) e.addEventListener('close', () => setTimeout(nudgeCheck, 900)); });
 
-window.KC = { answer, judging: () => JQ.length, state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, de: zDe, full: () => zbg, pull, push, drain, decode, welcome, nudge: { check: nudgeCheck, open: openNudge, manches }, terrUp: zTerrUp };
+window.KC = { answer, judging: () => JQ.length, state: () => ({ on: ON, signed: !!S, lost, email: S ? S.email : '', waiting: waiting(), pulled, lastOk, lastErr, zone: zInfo() }), open: openAcc, openZone, openHome, chips: () => ZP && ZP.chips || [], de: zDe, full: () => zbg, pull, push, drain, decode, welcome, nudge: { check: nudgeCheck, open: openNudge, manches }, terrUp: zTerrUp };
 window.addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => zTerrUp()), 1500));
 if (window.KC_IMPORTED) addEventListener('load', () => setTimeout(() => toastKC('Progression importée.'), 1500));
 })();
