@@ -47,7 +47,7 @@ text.la.lap{font-weight:800}
 .kzlk button{min-height:40px;padding:6px 14px}
 #kcW select:disabled,#kcZ select:disabled,#kcD select:disabled{opacity:.45}
 /* the opening: a blue cover from the first paint, animated by kc.js (OUKsp), never longer than 7 s even if the script fails */
-#oukSp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;display:block;background:none;touch-action:none;animation:oukSpOff 0s 7s forwards}
+#oukSp{position:fixed;inset:0;width:100vw;height:100%;z-index:2147483647;display:block;background:none;touch-action:none;animation:oukSpOff 0s 7s forwards}
 @keyframes oukSpOff{to{visibility:hidden;pointer-events:none}}
 
 /* the invitation to create an account */
@@ -59,7 +59,7 @@ text.la.lap{font-weight:800}
 
 /* choosing one's zone (kc.js, zScreen): the map fills the top, a white sheet below, one yellow button always in sight */
 html.kw #app{visibility:hidden}
-dialog.zw{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--sea,#2aa7c9);box-shadow:none;overflow:hidden;animation:none}
+dialog.zw{position:fixed;inset:0;width:100vw;max-width:none;height:var(--H,100%);max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--sea,#2aa7c9);box-shadow:none;overflow:hidden;animation:none}
 dialog.zw[open]{display:flex;flex-direction:column}dialog.zw::backdrop{background:#2aa7c9}
 .zwM{position:relative;flex:1 1 0;min-height:0;margin-bottom:-26px}.zwM canvas{position:absolute;left:0;top:0;width:100%;height:100vh;height:100dvh;display:block}
 .zwH{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
@@ -105,8 +105,6 @@ html.kzgo #kcFullGo{display:none}
 .zwO .zwC{grid-template-columns:1fr 1fr}.zwO .zwC svg{width:84px;height:84px;margin:-2px 0 4px}.zwO .zwC b{font-size:20px;line-height:1.05}.zwO .zwC small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kcO .zwK{margin:0;text-align:center;font:800 15px/1.3 var(--bd);color:#2f7d24}#kcO .zwO h3{font-size:26px}
 #kcO .zwM{cursor:pointer}
-#home .ordB{display:flex;align-items:center;gap:8px;align-self:flex-start;max-width:100%;min-height:44px;margin:0;padding:4px 12px 8px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 -4px 0 #b9dbe5;color:var(--deep);font:400 16px/1.1 var(--hd)}
-#home .ordB span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#home .ordB svg{flex:none}
 .ordC{display:flex;align-items:center;gap:12px;flex:none;margin:0 0 13px;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--deep);color:#17323e}
 .ordC div{flex:1;min-width:0;display:grid;gap:2px}.ordC span{font:800 14px/1.2 var(--bd);color:#4c6976}.ordC b{font:400 20px/1.15 var(--hd);overflow-wrap:anywhere}
 #home .ordC button{flex:none;min-height:44px;padding:2px 14px 7px;border:0;border-radius:14px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:#14637a;font:400 16px/1.1 var(--hd)}
