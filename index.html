@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-x8hSwyuerBJXp3/LJ/YrTmrUyhj4ZiiCJ/4oLRqhzPI=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-LQ+hr0MH7al8q9MuiUMwb0Sc/0IlKVoasx15sPJudgI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3Da8Ikwja+wdYaqOt9Jpc/cbC5tM8C5pQF0h8t5fdEM=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-qph7fvgaQXL2i9mry8bU43BFBHFZ5OioxkMvpnEU6eI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='4a163a9155'</script>
+<script>window.KC_V='40790fb229'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -2071,12 +2071,15 @@ $('#plList').addEventListener('change',e=>{const t=e.target;if(t.dataset.plon!=n
 $('#plList').addEventListener('click',e=>{const b=e.target.closest('[data-pld]');if(b){plDraft.splice(+b.dataset.pld,1);plRender()}});
 $('#plAdd').onclick=()=>$('#setD').close('pick');
 function placesChanged(){PERSO.pts=now();for(const k in PT)if(!PERSO.places.some(p=>p.id===k))delete PT[k];savePerso();flushPerso();refreshPlaces()}
-$('#setD').addEventListener('close',()=>{P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','mus','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;limits();
- if(!P.set.qt||typeof P.set.qt!=='object')P.set.qt={};$('#qtOpts').querySelectorAll('[data-qt]').forEach(x=>{const t=x.dataset.qt;if(t==='find')return;if(t==='write')P.set.write=x.checked?1:0;else P.set.qt[t]=x.checked?1:0});
+function setRead(){P.set.adv=0;P.set.auto=P.set.adv?1:0;P.set.quick=+SF.quick.value?1:0;for(const k of['refs','pins','ch','lim','mus','snd','vib','ani','rem'])P.set[k]=SF[k].checked?1:0;
+ if(!P.set.qt||typeof P.set.qt!=='object')P.set.qt={};$('#qtOpts').querySelectorAll('[data-qt]').forEach(x=>{const t=x.dataset.qt;if(t==='find')return;if(t==='write')P.set.write=x.checked?1:0;else P.set.qt[t]=x.checked?1:0});}
+const setSig=()=>JSON.stringify([P.set.quick,...['refs','pins','ch','lim','mus','snd','vib','ani','rem'].map(k=>k==='ch'?chOn():P.set[k]),...QT.map(q=>qtOn(q[0])),...LAYERS.map(l=>l.on)].map(v=>!!v));
+$('#setD').addEventListener('change',()=>{const a=setSig();setRead();if(a!==setSig()){P.set.ts=now();rem.dirtyM=true;dirty()}});
+$('#setD').addEventListener('close',()=>{const a=setSig();setRead();limits();
  $('#layerOpts').querySelectorAll('[data-ly]').forEach(x=>{const l=LAYERS[+x.dataset.ly];l.on=x.checked;P.set.lay[l.id]=x.checked?1:0});
  $('#plList').querySelectorAll('[data-pln]').forEach(x=>{const v=x.value.trim().slice(0,24),p=plDraft[+x.dataset.pln];if(v&&p)p.n=v});
  if(JSON.stringify(plDraft)!==JSON.stringify(PERSO.places)){PERSO.places=plDraft.map(p=>({...p}));placesChanged()}
- P.set.ts=now();rem.dirtyM=true;dirty();drawLayers();if(app.dataset.view==='home')renderHome();labels();if($('#setD').returnValue==='pick')startPick()});
+ if(a!==setSig()){P.set.ts=now();rem.dirtyM=true}dirty();drawLayers();if(app.dataset.view==='home')renderHome();labels();if($('#setD').returnValue==='pick')startPick()});
 $('#resetP').onclick=async()=>{const r=$('#resetP');if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Tout effacer ? Les XP et la série restent';return}
  P.cards={};P.conf={};P.days={};P.ty={};P.tyT={};P.resetAt=now();rem.dirtyC.clear();rem.dirtyM=true;clearSess();saveLocal();
  if(rem.db&&rem.cReady&&!rem.dead){try{await rem.cards.set({v:1,c:{}});rem.cExists=true}catch(e){}}flush();r.textContent='Communes effacées';delete r.dataset.sure;if(app.dataset.view==='home'){renderHome();paint()}};
@@ -2462,12 +2465,17 @@ PZ.focus=()=>{const d=G1.day;return!!(d&&d.J===today()&&d.err>=Math.max(FOCUS_ER
 /* questions in a manche today: 10 to 20, following the player (PR.manche). No text of the game gives this number. */
 PZ.first=()=>!Object.keys(P.cards).length;   // the very first manche: five communes, three questions each, and all five are learned, mistakes or not (PZ.extra); left in the middle, it goes on with the same five
 PZ.N=()=>PZ.first()?15:clamp(Math.round((G1.day&&G1.day.N)||10),10,20);const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* the kinds of questions unticked in the settings. A manche prepared before keeps its next questions for later (saveSess, a week at most): they are
+   looked at again here, else a kind just unticked went on being asked. The questions on the départements and their prefectures go with « Quel département ? ». */
+const QTF={dnum:'dept',dtap:'dept',ptap:'dept',pref4:'dept'},qtAsk=it=>it.ty==='disc'||it.ty==='fiche'||qtOn(QTF[it.ty]||it.ty);
+function qtKeep(it){if(qtAsk(it))return it;if(it.ph==='new'||it.ty==='duel')return null;   // a step of a lesson: the others are enough, the last one is always on the map
+ const{ty,scope,...q}=it;return it.ph==='rev'||it.ph==='recheck'?{...q,...chooseType(it.i)}:{...q,ty:'find',scope:'zone',...(it.label?{label:it.label.split(' · ')[0]}:{})}}
 /* an easy question on a commune already met (the « hammer »): it changes nothing in its memory when it is answered right */
-function practice(i,k,lab){if(C[i]&&C[i].st&&typeof KLdq==='function'&&Math.random()<.6){const q=KLdq(i,lab||'Entraînement');if(q)return q}   // prefectures and sub-prefectures (Oukcé): more questions on their département
- const t=[['mcq',3],['zone',3],['free',2]];if(qtOn('phone'))t.push(['phone',2]);if(qtOn('dept'))t.push(['dept',1]);if(qtOn('time')&&activePlaces().length)t.push(['time',1]);
+function practice(i,k,lab){if(C[i]&&C[i].st&&qtOn('dept')&&typeof KLdq==='function'&&Math.random()<.6){const q=KLdq(i,lab||'Entraînement');if(q)return q}   // prefectures and sub-prefectures (Oukcé): more questions on their département
+ const t=[['mcq',3],['zone',3],['free',2]];const tel=['phone','phoneRev'].filter(qtOn);if(tel.length)t.push(['phone',2]);if(qtOn('dept'))t.push(['dept',1]);if(qtOn('time')&&activePlaces().length)t.push(['time',1]);
  if(!qtOn('mcq'))t.shift();let r=Math.random()*t.reduce((a,b)=>a+b[1],0),ty=t[0][0];for(const[n,w]of t){if((r-=w)<0){ty=n;break}}
  lab=lab||'Entraînement';return ty==='mcq'?{i,ty:'mcq',ph:'bonus',label:lab}:ty==='zone'?{i,ty:'find',scope:'zone',ph:'bonus',label:lab}:ty==='free'?{i,ty:'find',scope:'free',ph:'bonus',label:lab}
-  :ty==='phone'?{i,ty:Math.random()<.65?'phone':'phoneRev',ph:'bonus',label:lab+' · au téléphone'}:ty==='dept'?{i,ty:'dept',ph:'bonus',label:lab+' · département'}:{i,ty:'time',ph:'bonus',label:lab+' · temps de trajet'}}
+  :ty==='phone'?{i,ty:tel[1]&&Math.random()>=.65?tel[1]:tel[0],ph:'bonus',label:lab+' · au téléphone'}:ty==='dept'?{i,ty:'dept',ph:'bonus',label:lab+' · département'}:{i,ty:'time',ph:'bonus',label:lab+' · temps de trajet'}}
 /* training on a commune known for good: never one of the easy questions, which bored whoever had finished their zone */
 function hard(i,lab){const t=['free','free'];if(qtOn('write'))t.push('write','write');if(qtOn('phoneRev'))t.push('phoneRev');if(qtOn('time')&&PZ.drive(i))t.push('time');
  const ty=t[Math.floor(Math.random()*t.length)];lab=lab||'Entraînement';return ty==='free'?{i,ty:'find',scope:'free',ph:'bonus',label:lab}:{i,ty,ph:'bonus',label:lab}}
@@ -2487,7 +2495,7 @@ function fillers(n,q,focus,learning){const d=today(),busy=new Set(q.filter(it=>i
 /* A manche. The questions on new communes never take more than half of it: the others go back over the communes of the manches before
    (those due on the blank map first, then easy questions on the ones still being learned), and the two kinds alternate. */
 function mkManche(o){o=o||{};const N=PZ.N(),one=PZ.first(),half=one?N:Math.ceil(N/2),d=today(),sv=loadSess(),ok=it=>it&&(it.ty==='disc'?Array.isArray(it.grp)&&it.grp.length>0&&it.grp.every(j=>C[j]):C[it.i]!=null&&(it.o==null||C[it.o]!=null));
- let carry=(sv?sv.queue:[]).filter(ok);const isNew=it=>it.ty==='disc'||it.ph==='new'||it.ph==='known',nQ=a=>a.filter(isQ).length,focus=!o.grp&&PZ.focus(),live=sess&&sess.cur&&sess.fresh?sess.fresh:{};
+ let carry=(sv?sv.queue:[]).filter(ok).map(qtKeep).filter(Boolean);const isNew=it=>it.ty==='disc'||it.ph==='new'||it.ph==='known',nQ=a=>a.filter(isQ).length,focus=!o.grp&&PZ.focus(),live=sess&&sess.cur&&sess.fresh?sess.fresh:{};
  /* too many mistakes: a group of new communes that was waiting (not discovered yet) is put back for later, with its lessons;
     the lessons of communes already discovered go on */
  if(focus){const gone=new Set();for(const it of carry)if(it.ty==='disc')it.grp.forEach(j=>gone.add(j));carry=carry.filter(it=>it.ty!=='disc'&&!((it.ph==='new'||it.ph==='known')&&gone.has(it.i)))}
