@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fUsGpZAvEaH648736B7eEYOz4DXs56DbjU6GZ9g2FdU=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-RxHD9hiETGV+2luQGaUAdSb15STPkkHzO8z0DgbraBE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ADwRPAX3o2Jh1JNLgu8wLHhQyiirT1ARJmzvwGJkSG0=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-mZsNTDZngf8eoCc8P0WTu/5u9qxUVowEdHoeXtSLbnA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='81c3004cc5'</script>
+<script>window.KC_V='a2b2a0de81'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1186,7 +1186,7 @@ input.void{animation:nope .38s ease-out;box-shadow:0 0 0 3px #e8452c}input.void:
 /* one gauge for the whole game, the count inside */
 .gg{position:relative}.gg .pbar{height:22px!important;border-radius:11px;background:#d5e6ec;margin:0}.gg .pbar i{border-radius:11px;box-shadow:inset 0 -5px 0 rgba(180,100,0,.28)}.gg .pbar.mt i{box-shadow:inset 0 -5px 0 rgba(0,60,0,.25)}
 .gg>b{position:absolute;inset:0;display:grid;place-items:center;font:400 14px/1 var(--hd)!important;color:#17323e}.gg .pbar.mt+b{color:#fff}
-.bgs .wh{display:flex;align-items:center;gap:6px;color:var(--deep);font:400 17px/1 var(--hd)}#scr .bgs section:not(:has(h3)){padding-top:4px}
+:is(.bgs,.shp) .wh{display:flex;align-items:center;gap:6px;color:var(--deep);font:400 17px/1 var(--hd)}#scr .bgs section:not(:has(h3)){padding-top:4px}
 .erow{gap:12px}.erow .el{align-items:center;min-height:26px;font:400 17px/1.15 var(--hd)}
 @media(max-height:700px){#scr .bgs .mis{min-height:70px}#scr .bgs .mis>:is(img,svg):first-child{width:52px;height:52px}}@media(max-width:345px){#scr .bgs .ml{font-size:15.5px}#scr .bgs .mis{gap:10px}}
 /* the same gauge in the Parcours */
@@ -1220,7 +1220,7 @@ dialog .dh>button{flex:none;display:grid;place-items:center;width:42px;height:42
 #cfgD .tri span{display:grid;place-items:center;height:46px;border-radius:14px;padding-bottom:4px;background:#d9eef4;box-shadow:inset 0 -4px 0 #a9d3df;color:var(--deep);font:400 17px/1 var(--hd)}#cfgD .tri input:checked+span{background:var(--deep);box-shadow:none;color:#fff;padding:0}
 /* one gauge: the level, the statistics, the packets */
 .pfX .gg .pbar{height:28px!important;border-radius:14px;background:#d5e6ec;box-shadow:none}.pfX .gg .pbar i{border-radius:14px;box-shadow:inset 0 -6px 0 rgba(180,100,0,.28)}.pfX .gg>b{font-size:16px!important;text-shadow:none}
-.shp .gw .gg{margin-top:7px}.stq .gg{margin-top:5px}
+.shp .gw :is(.gg,.wh){margin-top:7px}.stq .gg{margin-top:5px}
 #pkD .pkl div{padding:0}#pkD .pkl>div{display:flex;align-items:center;gap:14px;padding:12px 0}#pkD .pkl>div>span{flex:1;min-width:0}#pkD .pkl div.gg{border:0;margin-top:7px}#pkD .pkl div.pbar{border:0}#pkD .pkl .sts{display:flex;gap:3px;margin-top:6px}#pkD .pkl>div>button{flex:none}
 /* the statistics: the big figure of the end of a manche */
 .stH{width:auto;margin:6px 0 4px;color:#fff;text-align:center}.stH>b{position:static;display:inline;font:400 84px/1 var(--hd);text-shadow:0 5px 0 var(--deep)}.stH>span{font:400 21px var(--hd);text-shadow:var(--ts);margin-left:8px}
@@ -2671,14 +2671,17 @@ PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.le
 PZ.gelTip=()=>{const T=T0(),S=G1;if(!(S.day&&S.day.man&&S.st.n>=3&&S.gels<1&&S.coins>=100))return false;let j=0;try{j=+localStorage.getItem('oukGel')||0}catch(e){}
  if(j&&j!==T.J&&T.J-j<7)return false;if(j!==T.J)try{localStorage.setItem('oukGel',T.J)}catch(e){}return true};
 PZ.zname=()=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null;return z&&z.list?'Ma liste':z&&z.name?'Autour '+de(z.name):'Autour de Brive-la-Gaillarde'};
+/* the bag of the week: the gauge; once full, when it opens (rules.js: Sunday from 18 h, or 4 h the next morning), said as for the morning and evening bags; then the full gauge again */
+const whenH=t=>'<span class="wh">'+ico('clock',17,'currentColor',2.8)+t+'</span>';
+PZ.sunday=()=>{const w=G1.wk,T=T0();return w.ch>=12&&!w.bonus?whenH(T.wd!==6?'Dimanche, 18 h':T.h<4?'Ce matin':'Ce soir, 18 h'):gaugeH(w.ch,12)};
 /* the bags tab: the missions of the day, then what comes later (the morning or evening bag once won, the bag of the week, the badge of the month): one line each */
 PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.mend();PZ.tab='bags';LG.open='';const T=T0(),ctx=PZ.ctx(),S=G1,d=S.day,mo=S.mo[T.mon],n=S.pend.length;
- const row=(pic,l,x)=>'<div class="mis">'+pic+'<div class="mx"><div class="mt1"><span class="ml">'+l+'</span></div>'+(x||'')+'</div>',bar=(p,g)=>gaugeH(p,g),when=t=>'<span class="wh">'+ico('clock',17,'currentColor',2.8)+t+'</span>';
+ const row=(pic,l,x)=>'<div class="mis">'+pic+'<div class="mx"><div class="mt1"><span class="ml">'+l+'</span></div>'+(x||'')+'</div>',bar=(p,g)=>gaugeH(p,g),when=whenH;
  let soon='';if(S.eb&&S.eb.J===T.J&&!S.eb.o&&T.h>=4&&T.h<18)soon+=row(chestSvg(60,'bois'),'Bagage du matin',when('Ce soir'))+'</div>';if(S.no&&S.no.J===T.J&&!S.no.o)soon+=row(chestSvg(60,'bois'),'Bagage du soir',when('Demain matin'))+'</div>';
  PZ.scr('<div class="scr-h"><h2>Bagages</h2>'+PZ.coinH()+'</div><div class="scb bgs">'
   +(n?'<button type="button" class="cta sm" id="pend"><b>'+(n>1?'Ouvrir mes '+n+' bagages':'Ouvrir mon bagage')+'</b></button>':'')
   +'<section><h3>Aujourd’hui</h3>'+d.ch.map((c,x)=>misH(c,x,ctx,T)).join('')+'</section>'
-  +'<section>'+soon+row(chestSvg(60,'argent'),'Bagage du dimanche',bar(S.wk.ch,12))+'</div>'+row(monSvg(T.mon,!!mo.ok,mo.n/mo.g*100),'Badge '+deMois(T.mon),bar(mo.n,mo.g))+'</div></section></div>')};
+  +'<section>'+soon+row(chestSvg(60,'argent'),'Bagage du dimanche',PZ.sunday())+'</div>'+row(monSvg(T.mon,!!mo.ok,mo.n/mo.g*100),'Badge '+deMois(T.mon),bar(mo.n,mo.g))+'</div></section></div>')};
 PZ.hst=k=>{const z=PZ.zc();return(z.on?z.learned:k.learned)+' / '+fmtN(z.n)};
 /* the pages of the home panel (play, modes, paths): one at a time, so that nothing needs scrolling */
 PZ.modesFoot=()=>'<button type="button" class="ghost" data-pgo="path">'+modePic('parcours',34)+'<span>Parcours</span>'+ico('next',16)+'</button>';
@@ -2727,7 +2730,7 @@ PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T
   body='<div class="srH" role="img" aria-label="Série : '+pl(S.st.n,'jour')+', record '+S.st.best+'">'+fireSvg(84,!S.st.n||!pd)+'<p><span><b>'+S.st.n+'</b> '+(S.st.n>1?'jours':'jour')+'</span>'+(S.st.best>S.st.n?'<small>Record '+S.st.best+'</small>':'')+'</p></div>'
    +'<div class="pcard wkd" role="img" aria-label="Cette semaine">'+wk+'</div>'
    +'<div class="pcard shp"><span class="ics" role="img" aria-label="Gels : '+S.gels+' sur 2">'+iceSvg(58,S.gels>0)+iceSvg(58,S.gels>1)+'</span><div><b>Gels</b><span class="psub">Sauvent ta série</span></div>'+(S.gels>=2?'<span class="okb big" role="img" aria-label="Réserve pleine">'+ico('check',22,'#fff',3.4)+'</span>':'<button type="button" class="buy" id="buyGel" aria-label="Acheter un gel, 100 pièces">'+priceH(100)+'</button>')+'</div>'
-   +'<div class="pcard shp">'+chestSvg(66,'argent')+'<div class="gw"><b>Bagage du dimanche</b>'+gaugeH(S.wk.ch,12)+'</div></div>'
+   +'<div class="pcard shp">'+chestSvg(66,'argent')+'<div class="gw"><b>Bagage du dimanche</b>'+PZ.sunday()+'</div></div>'
    +bo.join('')}
  else{const months=Object.keys(S.mo).filter(x=>S.mo[x].ok).sort().slice(-6),cur=S.mo[T.mon],nx=PR.PAL.filter(p=>!S.pal.includes(p)).slice(0,Math.max(3,6-S.pal.length)),M=(h,l,no)=>'<div class="'+(no?'no':'')+'">'+h+'<span>'+l+'</span></div>';
   body='<div class="pcard mds"><h3>Mois</h3><div>'+months.map(x=>M(monSvg(x,true),cap1(moisDe(x)))).join('')+(cur&&!cur.ok?M(monSvg(T.mon,false,cur.n/cur.g*100),cur.n+' / '+cur.g,1):'')+'</div></div>'
