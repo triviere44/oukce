@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aVAjmiRAKyquAte3+pvma4/mRSq2P6WMsZ+OAzTnDGY=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-qqY9hlP9beKeMf53EgyyBUiF1M0XirEk7m1jdtcle44='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tIOcpWb/gD/YeoTYWfhrs4Cufb9vRCQh5AGUmtCwH74=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-e/++v87Qg/uJHsHuRklkJC5eeUVnxMqWY//Lg7JuUUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='10ba66f507'</script>
+<script>window.KC_V='0149a0aa51'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1733,7 +1733,7 @@ const isPar=c=>c.c==='75056';
 const inTerr=(x,y)=>typeof KLin==='function'?KLin(x,y):C.some(c=>kmB(c,{x,y})<6);
 function exFind(it,done){const i=it.i,c=C[i],scope=it.scope||'free',dots=scope==='packet',quick=!dots&&(!!P.set.quick||!!it.quick),max=quick?1:it.max||3,wrong=[];let hint=false,over=false,miss=0,tapD=null,nearF=false;const t0=performance.now();
  setup(i,{focus:dots?new Set(it.grp):null});setSheet('');
- const dep=it.dep||c.L>=3?' <small>'+esc(c.d)+'</small>':'';
+ const dep=it.dep||c.L>=3||dupe.has(c.n)?' <small>'+esc(c.d)+'</small>':'';
  setQ(qHead(it,'Où est-ce ?')+'<div class="big"><span class="sg">'+esc(C[i].n)+'</span>'+dep+' '+sayBtn(c.n)+'</div><div class="fb" id="fb">'+tell(dots?'Touche son point sur la carte.':'Touche l’endroit où elle se trouve.')+'</div><div class="row"><button id="hint">Indice</button><button id="idk">Je ne sais pas</button></div>');
  if(dots)go(boxOf(it.grp),.18);else if(scope==='zone')go(zoneBox(i,Math.min(110,ZKM[c.L])),0);else go(it.box||base,.04);
  const end=ok=>{if(over)return;over=true;const ms=performance.now()-t0;let g=1;if(ok)g=miss===0?(hint?2:ms<6000&&scope==='free'?4:3):miss===1?2:1;done({ok,first:ok&&!miss&&!hint,wrong,miss,hint,ms,grade:g,tapD,near:nearF,one:max===1})};
@@ -1772,17 +1772,23 @@ function exWrite(it,done){const i=it.i,c=C[i],wrong=[];let tries=0,hint=false,ov
   tries++;if(tries>=3)return end(false);fb(m);wi.select()};
  $('#hint').onclick=()=>{hint=true;$('#hint').disabled=true;fb(esc(c.n.split('').map((ch,x)=>x===0||/[\s\-']/.test(ch)?ch:'•').join('')))};
  $('#idk').onclick=()=>end(false)}
-function posOptions(i){const c=C[i],A=new Set(c.pr),pool=[];for(let j=0;j<C.length;j++){const d=C[j];if(j===i||isPar(d)||d.pos===c.pos||Math.abs(d.L-c.L)>1||d.pr.some(r=>A.has(r)))continue;const km=kmB(d,c);if(km<12||km>110)continue;pool.push(j)}
- shuffle(pool);const out=[],seen=new Set([c.pos]);for(const j of pool){if(!seen.has(C[j].pos)){seen.add(C[j].pos);out.push(C[j].pos)}if(out.length===3)break}return shuffle([c.pos,...out])}
-function exPhone(it,done){const i=it.i,c=C[i];if(isPar(c))return exFind(it,done);let over=false;const opts=posOptions(i);
+/* could the sentence that places commune k be said of commune c too? */
+const refsOf=c=>c.pr.map(r=>r>=0?C[r]:ANCH[-r-1]).filter(Boolean);
+function fits(k,c){const d=C[k],R=refsOf(d),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);if(d===c||d.pos===c.pos)return true;
+ if(!!d.om!==!!c.om||(d.om&&d.dn!==c.dn))return false;if(!R.length)return d.om?true:d.d===c.d;
+ if(R.some(r=>D(r,c)*KMU<3))return true;if(R.length>1)return D(R[0],c)+D(R[1],c)<1.5*D(R[0],R[1]);
+ const ax=DIRW.indexOf(dirWord(R[0],d))*45,an=Math.atan2(-(c.y-R[0].y),c.x-R[0].x)*180/Math.PI;return Math.abs((an-ax+900)%360-180)<67.5}
+/* wrong answers: those of the communes chosen (PZ.zs) first, near and of the same size, else further or of another size, never one that is right */
+function wrongs(i,bad,lo,hi){const c=C[i],out=[];for(const[dl,a,b]of[[1,lo,hi],[4,lo,hi],[4,4,250],[4,0,1e9]]){const p=[];C.forEach((d,j)=>{if(j===i||isPar(d)||out.includes(j)||Math.abs(d.L-c.L)>dl||bad(j,d))return;const km=kmB(d,c);if(km>=a&&km<=b)p.push(j)});shuffle(p);if(PZ.zs&&PZ.zs())p.sort((a,b)=>inZone(b)-inZone(a));out.push(...p);if(out.length>=12)break}return out}
+function posOptions(i){const c=C[i],A=new Set(c.pr),out=[],seen=new Set([c.pos]);for(const j of[...wrongs(i,(j,d)=>d.pr.some(r=>A.has(r))||fits(j,c),12,110),...wrongs(i,j=>fits(j,c),12,110)]){if(out.length===3)break;if(!seen.has(C[j].pos)){seen.add(C[j].pos);out.push(C[j].pos)}}return shuffle([c.pos,...out])}
+function exPhone(it,done){const i=it.i,c=C[i];if(isPar(c))return exFind(it,done);let over=false;const opts=posOptions(i);if(opts.length<2)return exFind(it,done);
  setup(i,{});
  setQ(qHead(it)+'<div class="big">« J’habite à '+esc(nm(i))+'. » '+sayBtn("J'habite à "+c.n+'.')+'</div><div class="fb" id="fb">'+(typeof OUKLOGO!=='undefined'?OUKLOGO:'Ouk’cé ?')+'</div>');
  setSheet('<div class="opts">'+opts.map((o,x)=>'<button data-o="'+x+'">'+esc(cap(o))+'</button>').join('')+'</div>');
  go(base,.04);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=opts[+b.dataset.o]===c.pos;done({ok,first:ok,wrong:[],grade:ok?3:1})})}
-function exPhoneRev(it,done){if(isPar(C[it.i]))return exFind(it,done);const i=it.i,c=C[i],a=anchorsOf(i);let over=false;const pool=[];
- for(let j=0;j<C.length;j++){const d=C[j];if(j===i||isPar(d)||d.pos===c.pos||d.n===c.n||Math.abs(d.L-c.L)>1||a.ins.includes(j))continue;const km=kmB(d,c);if(km>=8&&km<=70)pool.push(j)}
- const opts=shuffle([i,...shuffle(pool).slice(0,3)]);
+function exPhoneRev(it,done){if(isPar(C[it.i]))return exFind(it,done);const i=it.i,c=C[i],a=anchorsOf(i);let over=false;const pool=wrongs(i,(j,d)=>d.n===c.n||a.ins.includes(j)||fits(i,d),8,70);if(!pool.length)return exFind(it,done);
+ const opts=shuffle([i,...pool.slice(0,3)]);
  setup(i,{hide:opts});a.ins.forEach(j=>forced.add(j));c.pr.forEach(r=>{if(r<0)forcedA.add(-r-1)});
  setQ(qHead(it)+'<div class="big">« C’est '+esc(c.pos)+'. »</div><div class="fb" id="fb">Quelle commune ?</div>');
  setSheet('<div class="opts">'+opts.map(o=>'<button data-o="'+o+'">'+esc(nm(o))+'</button>').join('')+'</div>');
@@ -1813,7 +1819,7 @@ function exFiche(it,done){const i=it.i,a=anchorsOf(i);setup(i,{hide:[],marks:[[i
  setQ('<div class="big">Celle-ci te résiste</div>');
  setSheet('<div class="fiche">'+ficheHtml(i,false,true)+'<div class="row"><span></span><button id="dn" class="go">Continuer</button></div></div>');
  go(boxOf([i,...a.ins,...C[i].nb],a.pts),.15);H={};$('#dn').onclick=()=>done({skip:true})}
-function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)==null||p.id==='dom'&&KLhome&&KLhome.est&&KLhome.est.includes(i))return done({skip:true});const t=p.min(i);let over=false;const opts=new Set([t]),far=v=>[...opts].every(o=>Math.abs(o-v)>=Math.max(4,Math.round(Math.min(o,v)*.16)));
+function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)==null||p.id==='dom'&&KLhome&&KLhome.est&&KLhome.est.includes(i))return done({skip:true});const t=p.min(i);let over=false;const opts=new Set([t]),far=v=>[...opts].every(o=>Math.abs(o-v)>=Math.max(12,Math.round(Math.min(o,v)*.16)));
  for(const f of shuffle([.5,.68,1.36,1.7,2.1,.35])){if(opts.size>=4)break;const v=Math.max(2,Math.round(t*f+Math.random()*4-2));if(far(v))opts.add(v)}
  for(let v=t+7;opts.size<4;v+=7)if(far(v))opts.add(v);
  const list=[...opts].sort((a,b)=>a-b);
@@ -1822,7 +1828,9 @@ function exTime(it,done){const i=it.i,c=C[i],p=activePlaces()[0];if(!p||p.min(i)
  setSheet('<div class="opts two">'+list.map(o=>'<button data-o="'+o+'">'+fmtT(o)+'</button>').join('')+'</div>');
  go(boxOf([i],[{x:p.x,y:p.y}]),.3);H={};
  sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(over)return;over=true;const ok=+b.dataset.o===t;done({ok,first:ok,wrong:[],grade:ok?3:1,right:fmtT(t)+' depuis '+p.n})})}
-function exDept(it,done){const i=it.i,c=C[i];let over=false;const dist={};for(const d of C){if(d.d===c.d||KLcty(d)!==KLcty(c))continue;const k=(d.x-c.x)**2+(d.y-c.y)**2;if(!(dist[d.d]<=k))dist[d.d]=k}
+let TWIN={};
+const twinIn=(c,dn)=>dn!==c.dn&&((TWIN[c.n]||[]).includes(dn)||C.some(d=>d.n===c.n&&d.dn===dn));
+function exDept(it,done){const i=it.i,c=C[i];let over=false;const dist={};for(const d of C){if(d.d===c.d||twinIn(c,d.dn)||KLcty(d)!==KLcty(c))continue;const k=(d.x-c.x)**2+(d.y-c.y)**2;if(!(dist[d.d]<=k))dist[d.d]=k}
  const opts=[c.d,...KLnearD(c,Object.keys(dist).sort((a,b)=>dist[a]-dist[b]).slice(0,3))].sort((a,b)=>a.localeCompare(b,'fr'));
  setup(i,{noDn:true});
  setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Dans '+KLun(c)+' ?</div>');
@@ -3418,7 +3426,9 @@ window.KLtest={in:(x,y)=>KLin(x,y),at:(x,y)=>communeAt(x,y),dep(code,wrong){cons
    département among 4 names (the map on the département). KLq: the département lit and the names hidden while its question is on */
 let KLq=null;
 /* the names offered in « Dans quel département ? »: those of the zone, then the nearest of the same country when the zone has too few */
-function KLnearD(c,l){if(l.length<3&&KLD&&!c.om){const t=KLD.find(d=>d.n===c.d);if(t)for(const d of KLD.filter(d=>!d.om&&(d.p2||'')===(t.p2||'')&&d!==t&&!l.includes(d.n)).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).slice(0,3-l.length))l.push(d.n)}return l}
+/* the names that several départements have (twinIn, base.html): no question waits for them */
+fetch('memes.json').then(r=>r.ok?r.json():{}).then(j=>{TWIN=j},()=>{});
+function KLnearD(c,l){if(l.length<3&&KLD&&!c.om){const t=KLD.find(d=>d.n===c.d);if(t)for(const d of KLD.filter(d=>!d.om&&(d.p2||'')===(t.p2||'')&&d!==t&&!l.includes(d.n)&&!twinIn(c,d.d)).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).slice(0,3-l.length))l.push(d.n)}return l}
 const KLqOn=()=>KLq&&KLq.H===H;
 const KLdepT=code=>KLD&&KLD.find(t=>t.d===code);
 function KLpick(t){let r=Math.random()*t.reduce((a,b)=>a+b[1],0);for(const[n,w]of t)if((r-=w)<0)return n;return t[0][0]}
@@ -3438,7 +3448,7 @@ function KLexTap(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t||c.om)return 
  go({x:t.cx+Math.cos(a)*o-W/2,y:t.cy+Math.sin(a)*o-W/2,w:W,h:W},0);
  const end=(ok,ko)=>{if(over)return;over=true;KLq={H,ok:c.dn,ko,all:1};drawSoon();done({ok,first:ok,wrong:[],grade:ok?3:1,right:KLright(c)})};
  H={tapAt(mx,my){if(over)return;const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d'));
-  const h=KLD.find(u=>!u.om&&!u.p2&&ctx.isPointInPath(u.p,mx,my,'evenodd'));if(!h){toast('Touche un département.');return}end(h.d===c.dn,h.d===c.dn?null:h.d)}};
+  const h=KLD.find(u=>!u.om&&!u.p2&&ctx.isPointInPath(u.p,mx,my,'evenodd'));if(!h){toast('Touche un département.');return}if(twinIn(c,h.d)){toast('Il y en a une là aussi, plus petite. Cherche la plus grande.');return}end(h.d===c.dn,h.d===c.dn?null:h.d)}};
  KLq={H,all:1};$('#idk').onclick=()=>end(false,null)}
 /* « Dans quel département ? »: the names below, and the same départements lit on the map, which can be touched too */
 function KLexDept(it,done){exDept(it,done);const c=C[it.i],by=n=>KLD&&KLD.find(t=>t.n===n&&!t.om),bs=[...sheet.querySelectorAll('[data-o]')],T=bs.map(b=>by(b.dataset.o));if(!KLD||c.om||T.length<2||T.some(t=>!t))return;
@@ -3446,7 +3456,7 @@ function KLexDept(it,done){exDept(it,done);const c=C[it.i],by=n=>KLD&&KLD.find(t
  H={tapAt(mx,my){const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d')),k=T.findIndex(t=>ctx.isPointInPath(t.p,mx,my,'evenodd'));if(k<0)return toast('Touche un des '+({L:'cantons',B:'provinces'}[KLcty(c)]||'départements')+' en vert.');if(bs[k].isConnected)bs[k].click()}};
  KLq={H,pick:T}}
 function KLexNum(it,done){const i=it.i,c=C[i],t=KLdepT(c.dn);if(!t)return exDept(it,done);let over=false;
- const near=c.om?shuffle(['971','972','973','974','976'].filter(d=>d!==c.dn)):KLD.filter(u=>u.d!==c.dn&&!u.om&&!u.p2).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).map(u=>u.d);
+ const near=c.om?shuffle(['971','972','973','974','976'].filter(d=>d!==c.dn&&!twinIn(c,d))):KLD.filter(u=>u.d!==c.dn&&!u.om&&!u.p2&&!twinIn(c,u.d)).sort((a,b)=>Math.hypot(a.cx-t.cx,a.cy-t.cy)-Math.hypot(b.cx-t.cx,b.cy-t.cy)).map(u=>u.d);
  const opts=[...new Set([c.dn,...shuffle(near.slice(0,5)).slice(0,3)])].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
  setup(i,{noDn:true});
  setQ(qHead(it)+'<div class="big"><span class="sg">'+esc(c.n)+'</span> '+sayBtn(c.n)+'</div><div class="fb" id="fb">Numéro de son département ?</div>');
