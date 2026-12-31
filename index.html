@@ -8,7 +8,7 @@
 <title>Oukcé</title>
 <meta name="description" content="Oukcé : apprends à situer les communes de ton coin sur la carte, quelques minutes par jour.">
 <meta name="theme-color" content="#2aa7c9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tIOcpWb/gD/YeoTYWfhrs4Cufb9vRCQh5AGUmtCwH74=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-e/++v87Qg/uJHsHuRklkJC5eeUVnxMqWY//Lg7JuUUo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aCd/efYKy/DJM/xSmNdyDXIaRWdn2JAEHONifqEJ3gc=' 'sha256-xxPy9fZuyln04WChFgE30EytguMjEGWplyh98dQsAM8=' 'sha256-fvL6MBYGmM92TXg7EXns0K/S2+LSySzgMq7dUGEVmEM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' https://jrdkqrbbjninuepcebmw.supabase.co https://data.geopf.fr https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="kc.css">
 <script src="kc-config.js"></script>
-<script>window.KC_V='0149a0aa51'</script>
+<script>window.KC_V='e7b15c769a'</script>
 <script src="kc.js"></script>
 <script src="zone.js"></script>
 <style>
@@ -1270,6 +1270,7 @@ dialog .dh>button{flex:none;display:grid;place-items:center;width:42px;height:42
 <div id="q" hidden></div>
 <div id="zoom"><button id="bmB" aria-label="Changer de fond de carte" hidden>Plan</button><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="zr" aria-label="Vue d'ensemble"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></div>
 <div id="legend"></div>
+<button type="button" id="zBtn" data-kczone="1"></button>
 <div id="tip"></div><div id="toast" hidden></div><div id="pop" hidden></div>
 <div id="sheet" hidden></div><div id="hud" hidden></div>
 </div>
@@ -1285,7 +1286,7 @@ dialog .dh>button{flex:none;display:grid;place-items:center;width:42px;height:42
 <label><input type="checkbox" name="vib"> Vibrations</label>
 <label><input type="checkbox" name="ani"> Animations</label>
 <label id="remL" hidden><input type="checkbox" name="rem"> Rappel à 20 h 30</label></fieldset>
-<fieldset><legend>Questions</legend><label class="sgl"><select name="quick" aria-label="Réponse sur la carte"><option value="0">Précis · 3 essais</option><option value="1">Rapide · 1 essai</option></select></label><div id="qtOpts"></div>
+<fieldset><legend>Questions</legend><label class="sgl"><select name="quick" aria-label="Réponse sur la carte"><option value="0">Précis · 3 essais</option><option value="1">Rapide · 1 essai</option></select></label><div id="qtOpts"></div><label><input type="checkbox" id="hintS"> Dire le département dans les modes</label>
 </fieldset>
 <fieldset><legend>Mes lieux</legend><div id="plList"></div>
 <div class="row" style="margin:6px 0 2px"><button type="button" id="plAdd">Ajouter un lieu</button></div>
@@ -1297,7 +1298,7 @@ dialog .dh>button{flex:none;display:grid;place-items:center;width:42px;height:42
 <label><input type="checkbox" name="lim"> Limites des communes</label>
 <div id="layerOpts"></div><p class="sub" id="mapKeep" style="margin:6px 0 0"></p></fieldset>
 <p class="sub" id="syncNote" style="margin:0"></p>
-<p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcZoneS">Ma zone de jeu</button><button type="button" id="kcAcc">Compte et sauvegarde</button><a class="sub" id="kcPriv" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
+<p class="sub" style="margin:0"><button type="button" id="bkBtn" hidden>Sauvegarde de ma progression</button><button type="button" id="kcAcc">Compte et sauvegarde</button><a class="sub" id="kcPriv" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et mentions légales</a></p>
 <p class="sub" style="margin:0"><button type="button" id="resetP">Effacer mes communes apprises</button></p>
 </form></dialog>
 <dialog id="bkD"><form method="dialog"><div class="dh"><button value="x" aria-label="Retour"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Sauvegarde</h2></div>
@@ -1311,7 +1312,6 @@ dialog .dh>button{flex:none;display:grid;place-items:center;width:42px;height:42
 <fieldset><legend>Départements</legend><div id="depBox"></div></fieldset>
 <fieldset><legend>Communes</legend>
 <label>Population minimum <select name="pop"><option value="0">Toutes</option><option value="300">300 hab. et +</option><option value="500">500 hab. et +</option><option value="1000">1 000 hab. et +</option><option value="2000">2 000 hab. et +</option><option value="5000">5 000 hab. et +</option></select></label>
-<label><input type="checkbox" name="hint"> Indiquer le département dans la question</label>
 <div class="sub" id="poolN"></div></fieldset>
 <div class="act"><button class="go" value="go">Enregistrer</button></div>
 </form></dialog>
@@ -1406,7 +1406,7 @@ function ladApply(it,out,g){const p=ladPlan(it,out,g);if(!p){if(it.ph==='rev'&&i
  c.k=p.k;c.due=p.due;c.last=now();c.reps++;putCard(i,c);PZ.rv(i,S0,c.S);return p}
 function review(i,g){const c=getCard(i);if(!c)return;const S0=c.S,t=now(),R=ret((t-c.last)/DAY,c.S);if(g===1){c.S=fail(c.D,c.S,R);c.n=0;c.lap++}else{c.S=succ(c.D,c.S,R,g);c.n++}c.D=nextD(c.D,g);c.last=t;c.reps++;c.due=dayOf(t)+ivl(c.S,i);putCard(i,c);PZ.rv(i,S0,c.S)}
 const Rnow=i=>{const c=getCard(i);return c?ret((now()-c.last)/DAY,c.S):0};
-function dueList(d){const a=[];for(let i=0;i<C.length;i++){const c=P.cards[C[i].c];if(c&&c[6]<=d)a.push(i)}return a}
+function dueList(d){const a=[];for(let i=0;i<C.length;i++){const c=P.cards[C[i].c];if(c&&c[6]<=d&&inZone(i))a.push(i)}return a}
 function dirty(){saveLocal();flushSoon()}
 const ckey=(i,j)=>[C[i].c,C[j].c].sort().join('_');
 function confOf(i){const out=[];for(const k in P.conf)if(P.conf[k][0]>0){const[a,b]=k.split('_').map(x=>IDX[x]);if(a===i&&b!=null)out.push(b);else if(b===i&&a!=null)out.push(a)}return out}
@@ -1431,7 +1431,7 @@ function mergeMeta(d){let ch=false;
  if(ch)afterMerge()}
 function afterMerge(){saveLocal();if(C.length&&app.dataset.view==='home'){renderHome();paint()}}
 const metaDoc=()=>({v:1,days:P.days,conf:P.conf,notes:P.notes,set:P.set,resetAt:P.resetAt,ty:P.ty,tyT:P.tyT,best:P.best,gone:P.gone});
-function takeBack(l,late){for(const k of l)if(P.cards[k]){P.gone[k]=P.cards[k][2]+(late?.5:0);delete P.cards[k];rem.dirtyC.delete(k)}rem.dirtyM=true;dirty();saveLocal()}
+function takeBack(l,late){{const z=G1.zone;if(z&&z.add&&z.add.some(k=>l.includes(k))){z.add=z.add.filter(k=>!l.includes(k));G1.ts=now();ZC.key='';saveG()}}for(const k of l)if(P.cards[k]){P.gone[k]=P.cards[k][2]+(late?.5:0);delete P.cards[k];rem.dirtyC.delete(k)}rem.dirtyM=true;dirty();saveLocal()}
 function flushSoon(){if(!rem.db||rem.dead||rem.timer)return;rem.timer=setTimeout(()=>{rem.timer=0;flush()},rem.wait)}
 async function flush(){if(!rem.db||rem.dead||rem.busy)return;rem.busy=true;clearTimeout(rem.timer);rem.timer=0;
  try{if(rem.cReady&&rem.mReady&&rem.dirtyC.size){const ks=[...rem.dirtyC];rem.dirtyC.clear();const c={};for(const k of ks)if(P.cards[k])c[k]=P.cards[k];
@@ -1617,7 +1617,7 @@ const nameTok=n=>String(n).toLowerCase().split(/[^a-zà-ÿ]+/).filter(t=>t.lengt
 function schedLabels(){clearTimeout(ltim);ltim=setTimeout(labels,50)}
 let tapPts=[],tapTo=null;
 let uiEls=[];
-function labels(){clearTimeout(ltim);if(!uiEls.length)uiEls=['#bar','#q','#zoom','#legend','#attr','#sheet'].map(q=>$(q)).filter(Boolean);if(!C.length||flying||soft)return;const r=rect();if(!r.width)return;const s=V.s,w=r.width*s,h=r.height*s,x0=V.cx-w/2,y0=V.cy-h/2,x1=x0+w,y1=y0+h,inV=p=>p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1,cand=[],plan=BM==='p',mast=mapMode==='mastery';
+function labels(){clearTimeout(ltim);if(!uiEls.length)uiEls=['#bar','#q','#zoom','#legend','#zBtn','#attr','#sheet'].map(q=>$(q)).filter(Boolean);if(!C.length||flying||soft)return;const r=rect();if(!r.width)return;const s=V.s,w=r.width*s,h=r.height*s,x0=V.cx-w/2,y0=V.cy-h/2,x1=x0+w,y1=y0+h,inV=p=>p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1,cand=[],plan=BM==='p',mast=mapMode==='mastery';
  for(const i of forced){if(plan&&(bmCtx!=='r'||!/^(tg|ok|wx)$/.test(marks.get(i)||'')))continue;cand.push({x:C[i].x,y:C[i].y,t:C[i].n,p:1e12,k:'lf',dot:1,nd:marks.has(i)||mast?1:0})}
  if(!plan)for(const j of forcedA)cand.push({x:ANCH[j].x,y:ANCH[j].y,t:ANCH[j].n,p:1e12,k:'lf',dot:1});
  const refs=!plan&&(P.set.refs||mast||showAll);
@@ -1722,7 +1722,7 @@ const tell=t=>Object.keys(P.cards).length<4?t:'';
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
 function near(i,k){const c=C[i];return C.map((d,j)=>[j,(d.x-c.x)**2+(d.y-c.y)**2]).filter(a=>a[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,k).map(a=>a[0])}
 function distractors(i,n,grp){const c=C[i],seen=new Set([i]),out=[],push=j=>{if(out.length<n&&!seen.has(j)&&C[j].n!==c.n){seen.add(j);out.push(j)}};
- if(grp)shuffle(grp.slice()).forEach(push);confOf(i).forEach(push);shuffle(c.nb.slice()).forEach(push);if(out.length<n)near(i,14).forEach(push);return out}
+ if(grp)shuffle(grp.slice()).forEach(push);if(PZ.zs()){confOf(i).filter(inZone).forEach(push);shuffle(c.nb.filter(inZone)).forEach(push);if(out.length<n)near(i,C.length).filter(inZone).slice(0,14).forEach(push)}confOf(i).forEach(push);shuffle(c.nb.slice()).forEach(push);if(out.length<n)near(i,14).forEach(push);return out}
 function setup(i,o){PZ.pin(-1);olx=[];outTg=false;nameAll=false;noDn=!!o.noDn;tapPts=[];tapTo=null;bmFor('');mapMode=o.mode||'plain';marks=new Map(sessMarks);forced=new Set();forcedA=new Set();refL=Math.min(C[i].L,4);hideLab=new Set(o.hide||[i]);focus=o.focus||null;showAll=false;for(const[k,v]of o.marks||[])marks.set(k,v);paint()}
 const qHead=it=>it.ph==='known'?'<div class="k">Un seul essai</div>':'';
 
@@ -1916,7 +1916,7 @@ function dropC(i){takeBack([C[i].c],true);toast(C[i].n+' : enlevée');if(sess&&s
 function askDrop(i){return new Promise(ok=>{const d=document.createElement('dialog');d.id='drD';d.innerHTML='<h2>Ne plus réviser '+esc(C[i].n)+' ?</h2><p>Elle reviendra après toutes les autres.</p><div class="rtF"><button type="button" class="ghost" data-k="">Garder</button><button type="button" class="cta" data-k="1"><b>Enlever</b></button></div>';let y=false;
  d.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){y=!!b.dataset.k;d.close()}});d.addEventListener('close',()=>{d.remove();ok(y)});document.body.append(d);d.showModal()})}
 const TRASH='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></svg>';
-function newGroups(N){const out=[],seen=new Set();let n=0;if(N<=0)return out;const add=(g,q)=>{g.pk=q.pk;g.ax=q.ax;g.forEach(i=>seen.add(i));out.push(g)};for(const q of sources()){const g=q.ids.filter(i=>!P.cards[C[i].c]&&!seen.has(i)&&!isLate(i));if(!g.length)continue;if(n&&n+g.length>N+1){if(N-n>=3)add(g.slice(0,N-n),q);break}add(g.length>N+2?g.slice(0,N):g,q);n+=out[out.length-1].length;if(n>=N-1)break}return out}
+function newGroups(N){const out=[],seen=new Set();let n=0;if(N<=0)return out;const add=(g,q)=>{g.pk=q.pk;g.ax=q.ax;g.forEach(i=>seen.add(i));out.push(g)};for(const q of sources()){const g=q.ids.filter(i=>!P.cards[C[i].c]&&!seen.has(i)&&!isLate(i)&&inZone(i));if(!g.length)continue;if(n&&n+g.length>N+1){if(N-n>=3)add(g.slice(0,N-n),q);break}add(g.length>N+2?g.slice(0,N):g,q);n+=out[out.length-1].length;if(n>=N-1)break}return out}
 function padGroup(g){if(g.length>=5)return g;const L=C[g[0]].L,m={x:g.reduce((s,i)=>s+C[i].x,0)/g.length,y:g.reduce((s,i)=>s+C[i].y,0)/g.length};
  return[...g,...C.map((c,j)=>j).filter(j=>!g.includes(j)&&C[j].L===L).sort((a,b)=>kmB(C[a],m)-kmB(C[b],m)).slice(0,6-g.length)]}
 function learnItems(g,rest){const sh=()=>shuffle(g.slice()),a=[{ty:'disc',grp:g,pk:g.pk,ax:g.ax}],pg=padGroup(g);
@@ -1926,10 +1926,10 @@ function learnItems(g,rest){const sh=()=>shuffle(g.slice()),a=[{ty:'disc',grp:g,
  if(qtOn('phone')&&!PZ.first())a.push(...sh().map(i=>({i,ty:'phone',ph:'new',step:3,grp:g,label:'Nouvelle commune · au téléphone'})));
  a.push(...rest.splice(0,rest.length));
  a.push(...sh().map(i=>({i,ty:'find',scope:'zone',ph:'new',step:4,grp:g,label:'Dernière vérification'})));return a}
-function duelItems(m){if(!qtOn('duel'))return[];const out=[],old=Math.round(now()/6e4)-21*1440;for(const k of Object.keys(P.conf).sort((a,b)=>P.conf[b][1]-P.conf[a][1])){if(P.conf[k][1]<old&&P.conf[k][0]>0){P.conf[k][0]=0;continue}if(out.length>=m)break;if(P.conf[k][0]>0){const[a,b]=k.split('_').map(x=>IDX[x]);if(a!=null&&b!=null&&getCard(a)&&getCard(b)){const sw=Math.random()<.5;out.push({i:sw?a:b,o:sw?b:a,ty:'duel',ph:'duel'})}}}return out}
+function duelItems(m){if(!qtOn('duel'))return[];const out=[],old=Math.round(now()/6e4)-21*1440;for(const k of Object.keys(P.conf).sort((a,b)=>P.conf[b][1]-P.conf[a][1])){if(P.conf[k][1]<old&&P.conf[k][0]>0){P.conf[k][0]=0;continue}if(out.length>=m)break;if(P.conf[k][0]>0){const[a,b]=k.split('_').map(x=>IDX[x]);if(a!=null&&b!=null&&getCard(a)&&getCard(b)&&inZone(a)&&inZone(b)){const sw=Math.random()<.5;out.push({i:sw?a:b,o:sw?b:a,ty:'duel',ph:'duel'})}}}return out}
 function plan(){const d=today(),due=dueList(d).sort((a,b)=>Rnow(a)-Rnow(b)),capR=REVCAP[P.set.min]||45,allow=due.length<=capR?1:due.length<=capR*1.5?.5:0,groups=newGroups(Math.round((NEWPER[P.set.min]||8)*allow)),nw=groups.reduce((s,g)=>s+g.length,0),rev=Math.min(due.length,capR);
  return{d,due,rev,groups,nw,est:Math.max(1,Math.round((rev*8+nw*44)/60))}}
-function bonusItems(revs,n){const out=[],known=shuffle(C.map((c,i)=>i).filter(i=>{const k=getCard(i);return k&&k.reps>=2})),pool=[...shuffle(revs.filter(i=>getCard(i).reps>=2)),...known.filter(i=>!revs.includes(i))];let x=0;
+function bonusItems(revs,n){const out=[],known=shuffle(C.map((c,i)=>i).filter(i=>{const k=getCard(i);return k&&k.reps>=2&&inZone(i)})),pool=[...shuffle(revs.filter(i=>getCard(i).reps>=2)),...known.filter(i=>!revs.includes(i))];let x=0;
  for(const[t,l]of[['time','Bonus · temps de trajet'],['dept','Bonus · département']])if(qtOn(t)&&(t!=='time'||activePlaces().length))for(let k=0;k<n&&x<pool.length;k++)out.push({i:pool[x++],ty:t,ph:'bonus',label:l});return out}
 function buildDay(){const p=plan(),revs=p.due.slice(0,p.rev),chunks=[];for(let x=0;x<revs.length;x+=6)chunks.push(...shuffle(revs.slice(x,x+6)));
  const items=chunks.map(i=>({i,ph:'rev',label:'Révision',...chooseType(i)})),q=duelItems(3),k=Math.ceil(items.length*(p.groups.length?.6:1));q.push(...items.slice(0,k));const rest=items.slice(k);
@@ -1939,22 +1939,22 @@ function buildDay(){const p=plan(),revs=p.due.slice(0,p.rev),chunks=[];for(let x
 function startExtra(){const g=newGroups(NEWPER[P.set.min]||8);if(!g.length){toast('Toutes les communes sont déjà apprises.');return false}const q=[];g.forEach(x=>q.push(...learnItems(x,[])));startSession({kind:'extra',queue:q});return true}
 function startAhead(){const d=today()+3,ids=dueList(d).sort((a,b)=>Rnow(a)-Rnow(b)).slice(0,30);if(!ids.length)return toast('Rien à réviser dans les trois prochains jours.');startSession({kind:'ahead',queue:shuffle(ids).map(i=>({i,ph:'rev',label:'Révision en avance',...chooseType(i)}))})}
 function startPacket(k){const p=PK[k];startIds(p.ids,{pk:k,zone:!p.L},'Révision du paquet')}
-function startPlacement(L){const ids=shuffle(C.map((c,i)=>i).filter(i=>C[i].L===L&&!getCard(i))).slice(0,10);if(!ids.length)return;startSession({kind:'test',L,queue:ids.map(i=>({i,ty:'find',scope:'free',ph:'known',max:1,label:'Test du niveau '+L+' · un seul essai'}))})}
+function startPlacement(L){const ids=shuffle(inZ1(C.map((c,i)=>i).filter(i=>C[i].L===L&&!getCard(i)))).slice(0,10);if(!ids.length)return;startSession({kind:'test',L,queue:ids.map(i=>({i,ty:'find',scope:'free',ph:'known',max:1,label:'Test du niveau '+L+' · un seul essai'}))})}
 function endSession(){PZ.end()}
 $('#endD').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){$('#endD').close('see');startExplore(+b.dataset.z)}});
 $('#endD').addEventListener('close',()=>{const v=$('#endD').returnValue,s=$('#endD')._s;$('#chest').hidden=true;$('#chest').innerHTML='';if(v==='see'||v==='stay')return;if(v==='more')return PZ.next(s);if(v==='redo')return startExam(s.mode,$('#endD')._miss);if(v==='again')return startExam(s.mode);if(v==='chrono')return startChrono();goHome()});
 $('#quit').onclick=()=>{if(sess&&sess.cap&&sess.st.n>0&&!(PZ.qt>performance.now())){PZ.qt=performance.now()+3500;return toast('Touche encore ✕ pour quitter : les XP de cette manche seront perdus.')}PZ.qt=0;clearTimeout(resT);resHold=null;if(sess&&sess.kind==='day'){if(sess.cur)sess.queue.unshift(sess.cur);saveSess()}flush();goHome()};
 
 /* ---------- free play ---------- */
-function filtered(){return C.map((c,i)=>i).filter(i=>{const c=C[i];return(!cfg.ter||c.t===cfg.ter)&&(!cfg.deps||cfg.deps.includes(c.d))&&c.p>=cfg.pop})}
+function filtered(){return C.map((c,i)=>i).filter(inZone)}
 function startExam(mode,list){const pool=list&&list.length?list.slice():filtered();if(!pool.length)return toast('Aucune commune dans la sélection.');
  if(mode==='explore')return startExplore();if(mode==='remplis')return startFill(pool);
- if(mode==='chrono')return startChrono();if(mode==='route')return RT.open();if(mode==='temps'&&!activePlaces().length)return window.KC&&KC.state().zone&&KC.state().zone.deps&&!KC.state().zone.home?KC.openHome():toast(window.KC&&KC.state().zone&&KC.state().zone.deps?'Ton domicile est trop loin de ta zone pour ce mode.':window.KC&&KC.full&&KC.full()?'Ce mode s’ouvre avec ta zone complète, bientôt prête.':'Ajoute d’abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
+ if(mode==='chrono')return startChrono();if(mode==='route')return RT.open();if(mode==='temps'&&!activePlaces().length)return window.KC&&KC.state().zone&&KC.state().zone.deps&&!KC.state().zone.home?KC.openHome():toast(window.KC&&KC.state().zone&&KC.state().zone.deps?'Ton domicile est trop loin de tes communes pour ce mode.':window.KC&&KC.full&&KC.full()?'Ce mode s’ouvre quand toutes tes communes sont prêtes, dans un instant.':'Ajoute d’abord un lieu dans les Réglages (Mes lieux).');let ids=shuffle(pool.slice());if(!list)ids=ids.slice(0,PZ.N());const bx=boxOf(pool),ty={trouve:'find',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'}[mode];
  startSession({kind:'exam',mode,pmode:{tel:'tel',temps:'temps',dept:'dept',ecris:'ecris'}[mode]||null,pool:pool.length,box:bx,queue:ids.map(i=>({i,ph:'exam',ty:ty||(Math.random()<.65?'phone':'phoneRev'),scope:'free',box:bx,dep:cfg.hint,label:{trouve:'Trouve la commune',qcm:'Quelle commune ?',ecris:'Écris le nom',tel:'Au téléphone',temps:'Temps de trajet',dept:KLqd()}[mode]}))})}
 /* 60 seconds, one touch per commune, as many as possible; nothing here moves the review dates */
 /* Fewer than twelve communes learned: the défi is played on the towns a neighbour knows, big and close to home (the suburb of a much bigger town is left out,
    two towns never stand closer than 6 km), with the communes already learned. Before, it asked any town of over 5,000 people of the whole zone: 172 of them in the zone it was tried on. */
-function chronoPool(){const all=C.map((c,i)=>i),mine=all.filter(i=>getCard(i));if(mine.length>=12)return mine;
+function chronoPool(){const all=filtered(),mine=all.filter(i=>getCard(i));if(mine.length>=12)return mine;
  const h=activePlaces().find(p=>p.id==='dom')||(base?{x:base.x+base.w/2,y:base.y+base.h/2}:C[0]),big=all.slice().sort((a,b)=>C[b].p-C[a].p).slice(0,200),sc=i=>C[i].p/(1+Math.pow(kmB(C[i],h)/40,2)),
   top=big.filter(i=>!big.some(j=>C[j].p>=3*C[i].p&&kmB(C[i],C[j])<12)).sort((a,b)=>sc(b)-sc(a)),pool=mine.slice();
  for(const i of top){if(pool.length>=12)break;if(!pool.includes(i)&&!pool.some(j=>kmB(C[i],C[j])<6))pool.push(i)}
@@ -1976,7 +1976,7 @@ function startChrono(){const pool=chronoPool(),lab=pool.every(i=>getCard(i))?' �
 function startFill(pool){sess={kind:'fill',st:{t0:now()}};PZ.table();nameAll=false;noDn=false;const inPool=new Set(pool),found=new Set();mapMode='plain';marks=new Map();sessMarks=new Map();focus=inPool.size<C.length?inPool:null;forced=new Set();forcedA=new Set();hideLab=new Set(pool);refL=0;showAll=false;paint();setSheet('');
  $('#pbi').style.width='0%';$('#pcnt').textContent='0 / '+pool.length;$('#combo').textContent='';
  setQ('<div class="k">Remplis la carte</div><form class="row" id="ff"><input id="fi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape un nom de commune"><button type="button" id="give">Terminer</button></form><div class="fb" id="fb">Les communes trouvées se colorent toutes seules.</div>');
- homeBox=boxOf(pool);requestAnimationFrame(()=>go(homeBox,.06));H={};const fi=$('#fi');$('#ff').onsubmit=e=>e.preventDefault();
+ homeBox=boxOf(pool);requestAnimationFrame(()=>homeBox&&go(homeBox,.06));H={};const fi=$('#fi');$('#ff').onsubmit=e=>e.preventDefault();
  const fin=()=>{const miss=pool.filter(i=>!found.has(i));miss.forEach(i=>{marks.set(i,'rk')});paint();setQ('');setSheet('<div class="res '+(miss.length?'bad':'good')+'"><div class="rt">'+found.size+' sur '+pool.length+'</div><div class="ri">'+(miss.length?'Les communes manquantes sont en rouge. Zoome pour lire les noms.':'Tout y est.')+'</div><div class="row"><button id="cont" class="go">Terminer</button></div></div>');showAll=true;hideLab=new Set();labels();H={tip:i=>C[i].n};$('#cont').onclick=goHome};
  fi.oninput=()=>{const hits=(byNorm.get(norm(fi.value))||[]).filter(i=>inPool.has(i)&&!found.has(i));if(!hits.length)return;hits.forEach(i=>{found.add(i);marks.set(i,'r1');forced.add(i)});paint();labels();bump(0,hits.length);dirty();
   $('#pbi').style.width=(found.size/pool.length*100)+'%';$('#pcnt').textContent=found.size+' / '+pool.length;fb('<b style="color:var(--ok1)">'+esc(C[hits[0]].n)+'</b>'+(hits.length>1?' ('+hits.length+' communes)':''));fi.value='';if(found.size===pool.length)fin()};
@@ -2025,7 +2025,7 @@ function renderHome(){const k=counts(),p=plan();
  const ring=typeof KLringOn==='function'&&KLringOn(),ringOk=typeof KLringOk==='function'&&KLringOk(),tabs=G&&G.live?KLordCard():HUBS.length?'<div class="seg"><button data-path="lvl" aria-pressed="'+(!agg&&!axe&&!ring)+'">Par taille</button>'+(ringOk?'<button data-path="ring" aria-pressed="'+ring+'">Par cercles</button>':'')+'<button data-path="agg" aria-pressed="'+agg+'">Par agglo.</button>'+(AXES.length?'<button data-path="axe" aria-pressed="'+axe+'">Par axe</button>':'')+'</div>':'';
  const pool=filtered().length,hint=pKnown&&!PERSO.places.length?'<div class="hintP"><span>Temps de trajet : ajoute tes lieux (maison, travail…) pour les voir sur chaque fiche.</span><button id="addPl">Ajouter un lieu</button></div>':'';
  homeEl.innerHTML='<div class="hp" data-pg="play">'+PZ.homeTop(k)+'</div><div class="hp" data-pg="modes">'
- +'<div class="mdh"><h2>Modes</h2><button id="cfgBtn" class="mini">'+pl(pool,'commune')+ico('sliders',17,'currentColor',2.8)+'</button></div><div class="modes">'+[...(G&&G.live?[['route','','L’itinéraire','Une vraie route, commune après commune']]:[]),['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°',KLqd(),'À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].filter(m=>m[0]!=='dept'||!one1()).map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
+ +'<div class="mdh"><h2>Modes</h2></div><div class="modes">'+[...(G&&G.live?[['route','','L’itinéraire','Une vraie route, commune après commune']]:[]),['trouve','pin','Trouve la commune','Un nom, tu touches la carte'],['tel','phone','Au téléphone','« J’habite à… » : c’est où ?'],['qcm','?','Quelle commune ?','Un point, quatre noms'],['ecris','pencil','Écris le nom','Un point, à toi d’écrire'],['temps','clock','Temps de trajet','Combien de minutes ?'],['dept','n°',KLqd(),'À toi de le trouver'],['chrono','60','Défi 60 secondes',P.best.c60?'Record : '+P.best.c60:'Contre la montre'],['remplis','check','Remplis la carte','Écris tous les noms'],['explore','search','Explorer la carte','Sans question']].filter(m=>m[0]!=='dept'||!one1()).map(([m,ic,t,d])=>'<button data-mode="'+m+'"><i class="pic">'+modePic(m,46)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
  +PZ.modesFoot()+(G&&G.live?'':hint)+'</div><div class="hp" data-pg="path">'+PZ.pathHead()+tabs+'<div class="lvs">'+(ring?KLringList():axe?axs:agg?hubs:lv)
  +'<h2>À réviser cette semaine</h2><div class="week">'+fc.map((n,x)=>'<div><b>'+n+'</b><i style="height:'+Math.round(n/mx*38)+'px"></i>'+(x?dn[(wd+x)%7]:'auj.')+'</div>').join('')+'</div>'
  +'<div class="row" style="margin-top:10px"><button id="stats">Statistiques</button></div></div></div>';
@@ -2033,7 +2033,7 @@ function renderHome(){const k=counts(),p=plan();
  $('#hStat').textContent=PZ.hst(k);homeEl.insertAdjacentHTML('beforeend',PZ.nav());PZ.pg();PZ.hdr()}
 homeEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='start'){PZ.prio=null;return PZ.play()}
- if(b.id==='cfgBtn')return openCfg();if(b.id==='stats')return openStats();if(b.id==='addPl')return startPick();
+ if(b.id==='cfgBtn')return window.KC&&KC.openZone?KC.openZone():openCfg();if(b.id==='stats')return openStats();if(b.id==='addPl')return startPick();
  if(b.dataset.mode)return PZ.pickMode(b.dataset.mode);if(b.dataset.test)return startPlacement(+b.dataset.test);if(b.dataset.pk)return openPackets(+b.dataset.pk);if(b.dataset.hpk)return openPackets(0,+b.dataset.hpk);
  if(b.dataset.apk)return openPackets(0,null,+b.dataset.apk);
  if(b.dataset.axe){P.set.axe=+b.dataset.axe;P.set.path='axe';P.set.ts=now();rem.dirtyM=true;dirty();return renderHome()}
@@ -2061,16 +2061,19 @@ function openPackets(L,h,ax){if(ax!=null){$('#pkT').textContent='Le long de '+ax
  $('#pkL').innerHTML=PK.map((p,k)=>{if(h!=null?(p.L||p.h!==h):p.L!==L)return'';const l=p.ids.filter(i=>getCard(i)).length,all=l===p.ids.length,s=!all?0:p.ids.every(i=>getCard(i).S>=SOLID)?3:p.ids.every(i=>Rnow(i)>=.85)?2:1;
   return'<div><span><b>'+esc(h!=null?cap(p.sub):'Autour '+de(p.n))+'</b>'+gaugeH(l,p.ids.length)+(s?'<i class="sts" role="img" aria-label="'+s+' étoiles sur 3">'+[1,2,3].map(x=>starSvg(17,x<=s)).join('')+'</i>':'')+'</span><button type="button" data-k="'+k+'">'+(all?'Réviser':'Apprendre')+'</button></div>'}).join('');$('#pkD').showModal()}
 $('#pkL').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){$('#pkD').close();return startPacket(+b.dataset.k)}const a=e.target.closest('[data-ak]');if(a){const[x,k]=a.dataset.ak.split('_').map(Number);$('#pkD').close();startIds(axParts(x)[k],{ax:x})}});
-function startIds(ids,q,lab){lab=lab||'Révision du tronçon';const nw=ids.filter(i=>!getCard(i)),zone=!!(q.zone||q.ax!=null);if(nw.length){PZ.prio={ids,pk:q.pk,ax:q.ax,zone};const g=nw.slice(0,nw.length<=3?nw.length:nw.length===4?2:3);g.pk=q.pk;g.ax=q.ax;return PZ.play({grp:g})}
+const inZ1=ids=>{const l=ids.filter(inZone);return l.length?l:ids};
+function startIds(ids,q,lab){ids=inZ1(ids);lab=lab||'Révision du tronçon';const nw=ids.filter(i=>!getCard(i)),zone=!!(q.zone||q.ax!=null);if(nw.length){PZ.prio={ids,pk:q.pk,ax:q.ax,zone};const g=nw.slice(0,nw.length<=3?nw.length:nw.length===4?2:3);g.pk=q.pk;g.ax=q.ax;return PZ.play({grp:g})}
  const qq=shuffle(ids.slice()).map(i=>({i,ph:'rev',ty:'find',scope:'zone',label:lab}));for(const i of shuffle(ids.slice())){if(qq.length>=10)break;qq.push({i,ph:'bonus',ty:qtOn('mcq')?'mcq':'find',scope:'free',label:lab})}startSession({kind:'ahead',pzone:zone,queue:qq})}
 const F=$('#cfgF');
-function poolN(){const d=new FormData(F),t=+d.get('ter'),p=+d.get('pop'),ds=d.getAll('dep');$('#poolN').textContent=pl(C.filter(c=>(!t||c.t===t)&&ds.includes(c.d)&&c.p>=p).length,'commune')+' dans la sélection'}
-function openCfg(){const t2=new Set(C.map(c=>c.t)).size>1;F.querySelector('fieldset').hidden=!t2;{const z=window.KC&&KC.state?KC.state().zone:null,l=z&&z.list;F.querySelector('legend').textContent=l?'Territoire':'Distance';F.querySelectorAll('.tri span').forEach((e,k)=>{e.textContent=(l?['Les deux','1er','2nd']:['Toutes','Proches','Plus loin'])[k]})}if(!t2)cfg.ter=0;F.ter.value=cfg.ter;F.pop.value=cfg.pop;F.hint.checked=cfg.hint;F.querySelectorAll('[name=dep]').forEach(x=>x.checked=!cfg.deps||cfg.deps.includes(x.value));poolN();$('#cfgD').showModal()}
+function cfgZ(){const d=new FormData(F),ds=d.getAll('dep');return{deps:ds.length===DEPS.length?null:ds,pop:+d.get('pop')||0,tmax:G1.zone&&G1.zone.tmax||0,ter:+d.get('ter')||0}}
+function poolN(){const s=PZ.zoneOf(cfgZ()),n=s?s.size:C.length;$('#poolN').textContent=n<10?pl(n,'commune')+' : il en faut au moins 10':pl(n,'commune')+' dans tout le jeu';$('#cfgF button.go').disabled=n<10}
+function openCfg(){const t2=new Set(C.map(c=>c.t)).size>1;F.querySelector('fieldset').hidden=!t2;{const z=window.KC&&KC.state?KC.state().zone:null,l=z&&z.list;F.querySelector('legend').textContent=l?'Territoire':'Distance';F.querySelectorAll('.tri span').forEach((e,k)=>{e.textContent=(l?['Les deux','1er','2nd']:['Toutes','Proches','Plus loin'])[k]})}const z1=G1.zone||{};F.ter.value=t2&&z1.ter||0;F.pop.value=z1.pop||0;F.querySelectorAll('[name=dep]').forEach(x=>x.checked=!z1.deps||z1.deps.includes(x.value));poolN();$('#cfgD').showModal()}
 F.addEventListener('change',poolN);
-$('#cfgD').addEventListener('close',()=>{if($('#cfgD').returnValue!=='go')return;const d=new FormData(F),ds=d.getAll('dep');cfg={ter:+d.get('ter'),pop:+d.get('pop'),len:10,hint:!!d.get('hint'),deps:ds.length===DEPS.length?null:ds};try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}renderHome()});
+$('#cfgD').addEventListener('close',()=>{if($('#cfgD').returnValue!=='go')return;const z=cfgZ();{const s=PZ.zoneOf(z);if(s&&s.size<10)return}PZ.zSave(z);renderHome()});
+$('#hintS').addEventListener('change',e=>{cfg.hint=e.target.checked;try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(x){}});
 const SF=$('#setD form');
 $('#setBtn').onclick=()=>{SF.quick.value=P.set.quick?1:0;SF.ch.checked=chOn();for(const k of['refs','pins','lim','mus','snd','vib','ani','rem'])SF[k].checked=!!P.set[k];
- $('#qtOpts').innerHTML=QT.map(([t,l])=>'<label><input type="checkbox" data-qt="'+t+'"'+(qtOn(t)?' checked':'')+(t==='find'?' disabled':'')+'> '+esc(l)+'</label>').join('');
+ $('#hintS').checked=!!cfg.hint;$('#qtOpts').innerHTML=QT.map(([t,l])=>'<label><input type="checkbox" data-qt="'+t+'"'+(qtOn(t)?' checked':'')+(t==='find'?' disabled':'')+'> '+esc(l)+'</label>').join('');
  $('#layerOpts').innerHTML=LAYERS.map((l,x)=>'<label><input type="checkbox" data-ly="'+x+'"'+(l.on?' checked':'')+'> '+esc(l.name)+'</label>').join('');
  plDraft=PERSO.places.map(p=>({...p}));plRender();
  const r=$('#resetP');r.textContent='Effacer mes communes apprises';delete r.dataset.sure;syncNote();$('#setD').showModal()};
@@ -2119,7 +2122,7 @@ function fix(o){const S=fresh();if(!o||typeof o!=='object')return S;
  if(o.st&&typeof o.st==='object'){S.st=Object.assign(S.st,o.st);for(const k of['n','best','last','pl'])S.st[k]=+S.st[k]||0}if(typeof o.name==='string')S.name=o.name.slice(0,20);
  if(o.day&&typeof o.day==='object'&&Array.isArray(o.day.ch)&&o.day.ch.length===3)S.day=o.day;
  if(o.wk&&typeof o.wk==='object')S.wk=o.wk;for(const k of['eb','no'])if(o[k]&&typeof o[k]==='object'&&o[k].J>0)S[k]={J:+o[k].J,o:o[k].o?1:0};if(o.lw&&typeof o.lw==='object'&&o.lw.id>0)S.lw={id:+o.lw.id,xp:+o.lw.xp||0};
- if(o.zone&&typeof o.zone==='object')S.zone={deps:Array.isArray(o.zone.deps)?o.zone.deps.filter(x=>typeof x==='string').slice(0,30):null,pop:Math.max(0,+o.zone.pop||0),tmax:Math.max(0,+o.zone.tmax||0)};if(o.bo&&o.bo.until>0&&o.bo.mul>1)S.bo={mul:+o.bo.mul,until:+o.bo.until};if(o.bn&&o.bn.min>0)S.bn=o.bn;
+ if(o.zone&&typeof o.zone==='object')S.zone={deps:Array.isArray(o.zone.deps)?o.zone.deps.filter(x=>typeof x==='string').slice(0,130):null,pop:Math.max(0,+o.zone.pop||0),tmax:Math.max(0,+o.zone.tmax||0),ter:[1,2].includes(+o.zone.ter)?+o.zone.ter:0,add:Array.isArray(o.zone.add)?o.zone.add.filter(x=>typeof x==='string'&&x.length===5).slice(0,4000):[]};if(o.bo&&o.bo.until>0&&o.bo.mul>1)S.bo={mul:+o.bo.mul,until:+o.bo.until};if(o.bn&&o.bn.min>0)S.bn=o.bn;
  sound(S);S.xp=clampN(Math.round(S.xp),0,1e9);S.coins=clampN(Math.round(S.coins),0,1e9);S.gels=clampN(Math.round(S.gels),0,2);S.R=clampN(S.R,.5,12);return S}
 /* the inside of a saved state, for a code damaged or made to trap: what is not of the right kind goes, the rest stays (test: kelcoin/test/t_piege.py) */
 function sound(S){const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<1e15,ob=v=>!!v&&typeof v==='object'&&!Array.isArray(v),nums=(o,ks)=>{for(const k of ks)if(o[k]!=null&&!n(o[k]))delete o[k];return o};
@@ -2434,13 +2437,25 @@ const gelsH=n=>'<span class="gels" role="img" aria-label="Gels de série : '+n+'
 const boostTxt=()=>{const m=PR.mult(G1,now());if(m<=1)return'';const s=Math.max(0,Math.round((G1.bo.until-now())/1000));return'×'+fx(m)+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const boostChip=()=>{const t=boostTxt();return t?'<span class="bchip'+(PZ.bfx>performance.now()?' pop':'')+'" role="img" aria-label="Booster d’XP '+t+'">'+ico('bolt',15,'currentColor',2.4)+'<b class="bct">'+t+'</b></span>':''};
 
-/* ----- the player's zone: the communes to learn, chosen by départements, population and drive time from a place (null: all) ----- */
-const ZC={key:'',set:null};
-PZ.zoneOf=z=>{if(!z||(!z.deps&&!z.pop&&!z.tmax))return null;const ap=z.tmax?activePlaces()[0]:null,s=new Set();
- for(let i=0;i<C.length;i++){const c=C[i];if(z.deps&&!z.deps.includes(c.d))continue;if(z.pop&&c.p<z.pop)continue;if(z.tmax&&ap){const m=ap.min(i);if(m==null||m>z.tmax)continue}s.add(i)}return s};
-PZ.zs=()=>{const z=G1.zone;if(!z||(!z.deps&&!z.pop&&!z.tmax))return null;const ap=z.tmax?activePlaces()[0]:null,key=JSON.stringify(z)+'|'+C.length+'|'+(ap?ap.id+(ap.approx?'~':'='):'-');if(ZC.key!==key){ZC.key=key;ZC.set=PZ.zoneOf(z)}return ZC.set};
+/* ----- the player's zone: the communes to learn, chosen by départements, population, distance and drive time from a place (null: all).
+   One choice for the whole game (29/12): the window « Mes communes » of the modes and « Jouer une partie seulement » write the same one. Before, the first
+   was kept apart (cfg) and followed only by « Ma sélection » in the modes, the second only by « Jouer »: a player asked for the communes of more than 2,000
+   people and went on being asked small ones. Every list of communes to ask goes through inZone. ----- */
+const ZC={key:'',set:null},zAny=z=>!!z&&!!(z.deps||z.pop||z.tmax||z.ter);
+PZ.zoneOf=z=>{if(!zAny(z))return null;const ap=z.tmax?activePlaces()[0]:null,s=new Set(),ad=new Set(z.add||[]);
+ for(let i=0;i<C.length;i++){const c=C[i];if(ad.has(c.c)){s.add(i);continue}if(z.deps&&!z.deps.includes(c.d))continue;if(z.pop&&c.p<z.pop)continue;if(z.ter&&c.t!==z.ter)continue;if(z.tmax&&ap){const m=ap.min(i);if(m==null||m>z.tmax)continue}s.add(i)}return s};
+PZ.zs=()=>{const z=G1.zone;if(!zAny(z))return null;const ap=z.tmax?activePlaces()[0]:null,key=JSON.stringify(z)+'|'+C.length+'|'+(ap?ap.id+(ap.approx?'~':'='):'-');if(ZC.key!==key){ZC.key=key;ZC.set=PZ.zoneOf(z);if(ZC.set&&ZC.set.size<10)ZC.set=null}return ZC.set};   // fewer than ten: a choice made for another zone, nothing to play with
 const inZone=i=>{const s=PZ.zs();return!s||s.has(i)};
 PZ.zc=()=>{const s=PZ.zs();let n=0,learned=0;for(let i=0;i<C.length;i++)if(!s||s.has(i)){n++;if(P.cards[C[i].c])learned++}return{n,learned,on:!!s}};
+PZ.said=t=>toast(t);
+/* smaller communes picked one by one at the end of a road join the choice (31/12): they are reviewed like the others */
+PZ.zAdd=l=>{const k=l.filter(i=>!inZone(i)).map(i=>C[i].c);if(k.length&&G1.zone)PZ.zSave({...G1.zone,add:[...new Set([...(G1.zone.add||[]),...k])]})};
+PZ.zSave=z=>{G1.zone=zAny(z)?z:null;G1.ts=now();ZC.key='';saveG();flush()};   // at once: another device of the player may open in a moment
+/* the choice that an older version kept for the modes alone joins the one of the whole game, once; what the player had chosen for « Jouer » comes first */
+PZ.cfgIn=()=>{if(!(cfg.pop||cfg.deps||cfg.ter)||!C.length||(G&&G.demo))return;const k=window.KC&&KC.state?KC.state():null;if(k&&((k.zone&&k.zone.prov)||(k.signed&&!k.lost&&!k.pulled&&navigator.onLine)))return;
+ const o=G1.zone||{},ds=cfg.deps?cfg.deps.filter(d=>DEPS.includes(d)):[],z={deps:o.deps||(ds.length&&ds.length<DEPS.length?ds:null),pop:o.pop||+cfg.pop||0,tmax:o.tmax||0,ter:o.ter||+cfg.ter||0,add:o.add||[]},s=PZ.zoneOf(z),n0=PZ.zc().n;
+ cfg.pop=0;cfg.deps=null;cfg.ter=0;try{localStorage.setItem(LSC,JSON.stringify(cfg))}catch(e){}
+ if(s&&s.size>=10&&s.size<n0){PZ.zSave(z);setTimeout(()=>toast('Ton choix de communes vaut maintenant dans tout le jeu : '+fmtN(s.size)+' communes.'),900)}};
 /* ----- what the rules need to know about the learning ----- */
 /* « presque acquise »: three good answers out of six, due today, not missed today: the next one takes it to « bon » */
 PZ.near=i=>{const c=getCard(i);return!!c&&c.k===3&&c.due<=today()&&c.md!==today()};
@@ -2458,7 +2473,7 @@ PZ.ctx=()=>{const d=today(),frag=[];let good=0,due=0;
 PZ.roll=()=>{if(!C.length)return;const T=T0(),j=G1.day&&G1.day.J;
  if(!G1.ts&&!G1.st.n&&!G1.lp){const n=streak();if(n>0){const v=P.days[T.J];G1.st.n=n;G1.st.best=n;G1.st.last=v&&(v[3]||v[0]>=20)?T.J:T.J-1}}   // a streak earned before Patelin is kept
  PR.roll(G1,T,PZ.ctx(),Math.random);const tk=PR.tick(G1,T);if(j!==G1.day.J||tk)try{localStorage.setItem(LSG,JSON.stringify(G1))}catch(e){}};
-PZ.fragIdx=()=>{const out=[];if(G1.day)for(const c of G1.day.ch)if(c.id==='frag'&&!c.o)for(const k of c.ids)if(!c.dn.includes(k)&&IDX[k]!=null&&getCard(IDX[k]))out.push(IDX[k]);return out};
+PZ.fragIdx=()=>{const out=[];if(G1.day)for(const c of G1.day.ch)if(c.id==='frag'&&!c.o)for(const k of c.ids)if(!c.dn.includes(k)&&IDX[k]!=null&&getCard(IDX[k])&&inZone(IDX[k]))out.push(IDX[k]);return out};
 
 /* the communes the mission « presque acquises » waits for come first in the reviews, like those of the mission above */
 PZ.goodIdx=()=>G1.day&&G1.day.ch.some(c=>c.id==='good'&&!c.o)?C.map((c,i)=>i).filter(i=>PZ.near(i)&&inZone(i)):[];
@@ -2489,7 +2504,7 @@ function practice(i,k,lab){if(C[i]&&C[i].st&&qtOn('dept')&&typeof KLdq==='functi
 function hard(i,lab){const t=['free','free'];if(qtOn('write'))t.push('write','write');if(qtOn('phoneRev'))t.push('phoneRev');if(qtOn('time')&&PZ.drive(i))t.push('time');
  const ty=t[Math.floor(Math.random()*t.length)];lab=lab||'Entraînement';return ty==='free'?{i,ty:'find',scope:'free',ph:'bonus',label:lab}:{i,ty,ph:'bonus',label:lab}}
 function fillers(n,q,focus,learning){const d=today(),busy=new Set(q.filter(it=>it.i!=null).map(it=>it.i)),out=[],has=i=>out.some(x=>x.i===i),known=C.map((c,i)=>i).filter(i=>getCard(i)&&!busy.has(i)&&inZone(i)),lab=focus?'On consolide':'';
- if(focus)for(const i of[...new Set((G1.day.bad||[]).map(k=>IDX[k]).filter(i=>i!=null&&!busy.has(i)))]){if(out.length>=n)break;out.push(practice(i,out.length,'On consolide'))}   // first the communes just missed
+ if(focus)for(const i of[...new Set((G1.day.bad||[]).map(k=>IDX[k]).filter(i=>i!=null&&!busy.has(i)&&inZone(i)))]){if(out.length>=n)break;out.push(practice(i,out.length,'On consolide'))}   // first the communes just missed
  /* then the communes that are not known for good yet, the least sure first, whether they were found or not. One that is due today
     is left alone: its question on the blank map must not be prepared by an easy one a minute before. */
  const lad=known.filter(i=>!has(i)&&getCard(i).k<KMAX&&getCard(i).due>d).sort((a,b)=>getCard(a).k-getCard(b).k||getCard(a).last-getCard(b).last);
@@ -2504,7 +2519,9 @@ function fillers(n,q,focus,learning){const d=today(),busy=new Set(q.filter(it=>i
 /* A manche. The questions on new communes never take more than half of it: the others go back over the communes of the manches before
    (those due on the blank map first, then easy questions on the ones still being learned), and the two kinds alternate. */
 function mkManche(o){o=o||{};const N=PZ.N(),one=PZ.first(),half=one?N:Math.ceil(N/2),d=today(),sv=loadSess(),ok=it=>it&&(it.ty==='disc'?Array.isArray(it.grp)&&it.grp.length>0&&it.grp.every(j=>C[j]):C[it.i]!=null&&(it.o==null||C[it.o]!=null));
- let carry=(sv?sv.queue:[]).filter(ok).map(qtKeep).filter(Boolean);const isNew=it=>it.ty==='disc'||it.ph==='new'||it.ph==='known',nQ=a=>a.filter(isQ).length,focus=!o.grp&&PZ.focus(),live=sess&&sess.cur&&sess.fresh?sess.fresh:{};
+ /* what an earlier manche left ready follows the choice of communes too: it may have changed since (a pack asked for by name stays) */
+ const inZ=i=>inZone(i)||!!(PZ.prio&&PZ.prio.ids.includes(i)),zKeep=it=>{if(it.ty!=='disc')return it.i==null||(inZ(it.i)&&(it.o==null||inZ(it.o)))?it:null;const g=it.grp.filter(inZ);return g.length===it.grp.length?it:g.length?{...it,grp:g}:null};
+ let carry=(sv?sv.queue:[]).filter(ok).map(zKeep).filter(Boolean).map(qtKeep).filter(Boolean);const isNew=it=>it.ty==='disc'||it.ph==='new'||it.ph==='known',nQ=a=>a.filter(isQ).length,focus=!o.grp&&PZ.focus(),live=sess&&sess.cur&&sess.fresh?sess.fresh:{};
  /* too many mistakes: a group of new communes that was waiting (not discovered yet) is put back for later, with its lessons;
     the lessons of communes already discovered go on */
  if(focus){const gone=new Set();for(const it of carry)if(it.ty==='disc')it.grp.forEach(j=>gone.add(j));carry=carry.filter(it=>it.ty!=='disc'&&!((it.ph==='new'||it.ph==='known')&&gone.has(it.i)))}
@@ -2681,14 +2698,14 @@ PZ.saveH=(n,k)=>'<div class="svS k'+k+'">'+ico('flame',38)+'<span><b>'+(k>1?'Sé
 /* the first page of the home: everything fits on a phone screen, nothing scrolls. One line of news at most, the most useful first. */
 /* every commune of the zone is learned: the home offers more of them (kc.js, openZone); an exact list stays as it is */
 PZ.allIn=zc=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null;return zc.n>0&&zc.learned>=zc.n&&!(z&&z.list)&&(zc.on||!!z)&&!(window.KC&&window.KC.full&&window.KC.full())};
-PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),mp=mkManche({dry:1}),ctx=PZ.ctx(),mo=S.mo[T.mon];
+PZ.homeTop=k=>{PZ.cfgIn();PZ.zBtn();PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.level(S.xp),mp=mkManche({dry:1}),ctx=PZ.ctx(),mo=S.mo[T.mon];
  const bits=[];if(mp.rev)bits.push(pl(mp.rev,'révision'));if(mp.nw)bits.push(mp.rev?pl(mp.nw,'nouvelle','nouvelles'):pl(mp.nw,'nouvelle commune','nouvelles communes'));if(mp.focus&&!mp.nw)bits.push('on consolide');if(!bits.length)bits.push(mp.carry?'la suite de tes communes':'entraînement');
  const N=(ic,col,t,id)=>id?'<button type="button" class="pnote hi" id="'+id+'">'+ico(ic,18,col)+'<span>'+t+'</span>'+ico('next',16)+'</button>':'<p class="pnote">'+ico(ic,18,col)+'<span>'+t+'</span></p>';
  const b=S.st.brk,nts=S.notes||[],gel=nts.find(n=>n.t==='gel'),brk=nts.find(n=>n.t==='brk');let nt='';
  const fresh=!d.man;   // once a manche is finished today, what happened to the streak before is over
  if(PZ.brk())nt=PZ.saveH(b.n,Math.min(1,d.man));
  else if(gel&&fresh&&!brk)nt=N('snow','#a9d4f5','Un gel a protégé ta série '+(gel.J===T.J-1?'hier':'pendant ton absence')+'.');
- else if(PZ.allIn(zc))nt=N('map','#ffcc00','Zone terminée. L’agrandir','nZone');
+ else if(PZ.allIn(zc))nt=N('map','#ffcc00','Tout est appris. En ajouter','nZone');
  else if(brk&&fresh)nt=N('flame','#ff7a3d','Ta série de '+brk.n+' jours est finie. On repart !');
  else if(PZ.gelTip())nt=N('snow','#a9d4f5','Protège ta série de '+S.st.n+' jours avec un gel.','nGel');
  /* one line of news, the button. No count of communes (it is in the profile), nothing about a booster that waits: it shows itself when the manche starts (PZ.boostGo) */
@@ -2697,6 +2714,8 @@ PZ.homeTop=k=>{PZ.roll();PZ.mend();const zc=PZ.zc(),T=T0(),S=G1,d=S.day,lv=PR.le
 /* a streak worth keeping, no freeze, and the coins to buy one: said once a week, for a day, after the manche of the day */
 PZ.gelTip=()=>{const T=T0(),S=G1;if(!(S.day&&S.day.man&&S.st.n>=3&&S.gels<1&&S.coins>=100))return false;let j=0;try{j=+localStorage.getItem('oukGel')||0}catch(e){}
  if(j&&j!==T.J&&T.J-j<7)return false;if(j!==T.J)try{localStorage.setItem('oukGel',T.J)}catch(e){}return true};
+/* the one door to what is learned, on the map that shows it: « Mes communes », where, how many (31/12) */
+PZ.zBtn=()=>{const e=$('#zBtn');if(!e)return;const z=window.KC&&window.KC.state?window.KC.state().zone:null,n=pl(PZ.zc().n,'commune'),w=z&&!z.list&&z.name?z.name:'';e.innerHTML='<span><b>Mes communes</b><small>'+(w?'<i>'+esc(w)+'</i> · '+fmtN(PZ.zc().n):n)+'</small></span>'+ico('sliders',20,'currentColor',2.8);e.setAttribute('aria-label','Mes communes : '+(w?w+', ':'')+n+'. Changer')};
 PZ.zname=()=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null;return z&&z.list?'Ma liste':z&&z.name?'Autour '+de(z.name):'Autour de Brive-la-Gaillarde'};
 /* the mission of the week, drawn as those of the day: the bag closed until it has been opened, then open with a tick */
 const whenH=t=>'<span class="wh">'+ico('clock',17,'currentColor',2.8)+t+'</span>';
@@ -2713,16 +2732,16 @@ PZ.bags=()=>{PZ.roll();if(!G1.day)return;PZ.mend();PZ.tab='bags';LG.open='';cons
   +'<section class="wkM"><h3>Cette semaine</h3>'+PZ.weekH()+'</section><section>'+soon+row(monSvg(T.mon,!!mo.ok,mo.n/mo.g*100),'Badge '+deMois(T.mon),bar(mo.n,mo.g))+'</div></section></div>')};
 PZ.hst=k=>{const z=PZ.zc();return(z.on?z.learned:k.learned)+' / '+fmtN(z.n)};
 /* the pages of the home panel (play, modes, paths): one at a time, so that nothing needs scrolling */
-PZ.modesFoot=()=>'<button type="button" class="ghost" data-pgo="path">'+modePic('parcours',34)+'<span>Parcours</span>'+ico('next',16)+'</button>';
-PZ.pathHead=()=>'<div class="hp-h"><button type="button" data-pgo="modes" aria-label="Retour aux modes de jeu">'+ico('left',20)+'</button><h2>Parcours</h2></div>';
+PZ.modesFoot=()=>'';   // Parcours, what is already learned, is in Profil (31/12)
+PZ.pathHead=()=>'<div class="hp-h"><button type="button" data-pgo="prof" aria-label="Retour au profil">'+ico('left',20)+'</button><h2>Parcours</h2></div>';
 PZ.pg=p=>{if(p)PZ.cur=p;const c=PZ.cur||'play';app.dataset.legacy=location.hash==='#nochest'?1:'';homeEl.dataset.pg=location.hash==='#nochest'?'all':c;app.dataset.hp=location.hash==='#nochest'?'':c;PZ.fit();
- homeEl.querySelectorAll('.pnav [data-nav]').forEach(b=>{if(b.dataset.nav===(c==='path'?'modes':c))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})};
+ homeEl.querySelectorAll('.pnav [data-nav]').forEach(b=>{if(b.dataset.nav===(c==='path'?'prof':c))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})};
 /* the mission « autour d'une ville »: a manche on the nearest town with something left to learn. The order the player chose does not change. */
 PZ.town=()=>{const L=HUBS.flatMap(h=>h.pk.map(q=>[h,q])),x=L.find(a=>PK[a[1]].ids.some(i=>!getCard(i)&&inZone(i)))||L[0];if(!x)return PZ.pg('path');startIds(PK[x[1]].ids,{pk:x[1],zone:true},'Autour '+de(x[0].n))};
 const homeTap=e=>{const m=e.target.closest('.mis'),b=e.target.closest('button')||(m&&m.querySelector('[data-go]'));if(!b)return;   // the whole line of a mission is its button
 const inD=PZ.tab==='bags'&&!$('#scr').hidden;if(inD&&b.dataset.go){PZ.scr('');renderHome()}
- if(b.dataset.pgo)return PZ.pg(b.dataset.pgo);
- if(b.id==='pend')return PZ.openPend();if(b.id==='nZone'){const z=window.KC&&window.KC.state().zone;return z&&!PZ.zc().on?window.KC.openZone(true):PZ.zone()}if(b.id==='nGel')return PZ.slide('prof',()=>PZ.profile('serie'));
+ if(b.dataset.pgo==='prof'){PZ.cur='play';return PZ.profile('moi')}if(b.dataset.pgo)return PZ.pg(b.dataset.pgo);
+ if(b.id==='pend')return PZ.openPend();if(b.id==='nZone'){const z=window.KC&&window.KC.state().zone;return z?window.KC.openZone(true):PZ.zone()}if(b.id==='nGel')return PZ.slide('prof',()=>PZ.profile('serie'));
  if(b.dataset.go){const g=b.dataset.go;if(g==='play'){PZ.prio=null;return PZ.play()}if(g==='chrono'||g==='rec60')return startChrono();if(g==='fiche')return startExplore();if(g==='zone')return PZ.town();return PZ.pickMode(g)}
  if(b.dataset.rr!=null){if(PZ.fresh())return;const k=+b.dataset.rr;if(G1.coins<20)return toast('Il faut 20 pièces pour changer une mission.');
   if(!(b._ok>performance.now())){b._ok=performance.now()+4000;b.classList.add('sure');b.innerHTML=ico('coin',16)+'<b>20</b>';return toast('Touche encore pour changer cette mission (20 pièces).')}
@@ -2749,8 +2768,7 @@ PZ.ptab='moi';
 PZ.profile=tab=>{PZ.tab='prof';LG.open='';if(tab)PZ.ptab=tab;PZ.roll();const T=T0(),S=G1,lv=PR.level(S.xp),k=counts(),m=PR.mult(S,T.ms),t=PZ.ptab,zc=PZ.zc();let body='';
  if(t==='moi')body='<div class="pfH"><button type="button" class="pfav" id="pfWear" aria-label="Changer de tenue">'+avatarSvg(132,S.av,'Mon avatar')+'<span class="pfL">'+lv.n+'</span><span class="pfT">'+ico('shirt',20)+'</span></button><form id="nmF"><input id="nmI" maxlength="20" autocomplete="off" enterkeyhint="done" aria-label="Mon pseudo" placeholder="Mon pseudo" value="'+esc(S.name)+'"></form><div class="pfX" role="img" aria-label="Niveau '+lv.n+' : '+fmtN(lv.got)+' XP sur '+fmtN(lv.need)+'">'+gaugeH(lv.got,lv.need,'','',fmtN(lv.got)+' / '+fmtN(lv.need)+' XP')+'</div></div>'
   +'<div class="tls"><div>'+ico('bolt',30,'#ffb000')+'<b>'+fmtN(S.xp)+'</b><span>XP</span></div><div>'+fireSvg(28,!S.st.n)+'<b>'+S.st.n+'</b><span>'+(S.st.n>1?'jours':'jour')+'</span></div><div>'+ico('check',30,'#3f9d2f',3.4)+'<b>'+fmtN(k.learned)+'</b><span>'+(k.learned>1?'apprises':'apprise')+'</span></div></div>'
-  +(PZ.zoneCard?PZ.zoneCard(k):'<div class="pcard zc"><div><b>Ma zone</b><span class="psub">'+(zc.on?fmtN(zc.n)+' communes choisies sur '+fmtN(C.length)+', dont '+zc.learned+' déjà vues.':fmtN(C.length)+' communes (toutes), dont '+k.learned+' déjà vues.')+'</span></div><button type="button" id="pfZone">Modifier</button></div>')
-  +'<div class="row pfb"><button type="button" class="ghost" id="pfStats">'+ico('chart',18)+'Statistiques</button><button type="button" class="ghost" id="pfSet">'+ico('sliders',18)+'Réglages</button></div>';
+  +'<div class="row pfb"><button type="button" class="ghost" id="pfStats">'+ico('chart',18)+'Statistiques</button><button type="button" class="ghost" id="pfPath">'+ico('map',18)+'Parcours</button></div><div class="row pfb"><button type="button" class="ghost" id="pfSet">'+ico('sliders',18)+'Réglages</button></div>';
  else if(t==='serie'){const cal=[],bo=[];for(let d=T.wk-28;d<T.wk+7;d++)cal.push('<i class="'+(S.d[d]&&S.d[d][0]>0?'on':S.fz[d]?'fz':'')+(d===T.J?' td':'')+(d>T.J?' ft':'')+'"></i>');
   if(m>1)bo.push('<p class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>Booster en cours : XP '+boostTxt()+'</span></p>');
   if(S.bn)bo.push('<p class="pnote">'+ico('bolt',18,'#ff9d00')+'<span>XP ×3 pendant '+S.bn.min+' min, dès ta première manche de '+(S.bn.J<T.J?'aujourd’hui':'demain')+'</span></p>');
@@ -2769,7 +2787,7 @@ $('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.dataset.pt)return PZ.profile(b.dataset.pt);
  if(b.id==='buyGel'){if(G1.coins<100)return toast('Il te manque '+(100-G1.coins)+' pièces.');if(PR.buyGel(G1,T0())){saveG();toast('Gel acheté.');PZ.profile();PZ.hdr()}return}
  if(b.dataset.res!=null){const r=PR.useRes(G1,T0(),+b.dataset.res);if(r){PZ.bfx=performance.now()+1600;saveG();toast(r.ext?'Booster prolongé : '+r.left+' min à ×'+fx(r.mul)+'.':'Booster XP ×'+fx(r.mul)+' lancé pour '+r.left+' min.');PZ.profile()}return}
- if(b.id==='pfStats')return openStats();if(b.id==='pfSet')return $('#setBtn').click()});
+ if(b.id==='pfStats')return openStats();if(b.id==='pfPath'){PZ.scr('');PZ.tab='prof';PZ.pg('path');return}if(b.id==='pfSet')return $('#setBtn').click()});
 $('#scr').addEventListener('submit',e=>{e.preventDefault();const i=$('#nmI');if(i)i.blur()});
 $('#scr').addEventListener('change',e=>{if(e.target.id==='nmI'){G1.name=e.target.value.trim().slice(0,20);G1.ts=now();saveG();toast(G1.name?'Pseudo enregistré.':'Pseudo effacé.');if(LG.open==='league')PZ.league(1)}});
 $('#pfBtn').onclick=()=>PZ.slide('prof',()=>PZ.profile('moi'));$('#chS').onclick=()=>PZ.slide('prof',()=>PZ.profile('serie'));$('#chC').onclick=()=>PZ.slide('prof',()=>PZ.wardrobe());$('#setBtn').innerHTML=ico('sliders',20);
@@ -2926,12 +2944,12 @@ const MODEN={trouve:'Trouve la commune',tel:'Au téléphone',qcm:'Quelle commune
  MODET={trouve:'Un nom, tu touches l’endroit sur la carte.',tel:'Tu situes une commune par rapport à une autre.',qcm:'Une commune est entourée, tu choisis son nom.',ecris:'Une commune est entourée, tu écris son nom.',temps:'Tu estimes le temps de trajet.',dept:'Tu donnes le département.',remplis:'Tu écris tous les noms que tu connais : la carte se remplit.'},
  MODEX={trouve:'find',tel:'phone',qcm:'mcq',ecris:'write',temps:'time',dept:'dept'};
 /* the communes being learned: every commune already met, whatever its state (fragile, to review, en cours, bon, solide) */
-const learning=()=>C.map((c,i)=>i).filter(i=>getCard(i));
+const learning=()=>C.map((c,i)=>i).filter(i=>getCard(i)&&inZone(i));
 PZ.pickMode=mode=>{PZ.tab='modes';if(!MODEN[mode]||location.hash==='#nochest')return startExam(mode);if(mode==='temps'&&!activePlaces().length)return startExam(mode);
  const lrn=learning(),sel=filtered(),whole=sel.length===C.length,rec=P.best['r_'+mode]|0,xp=MODEX[mode]?Math.round(10*(XPT[MODEX[mode]]||1)):0;
  PZ.scr('<div class="scr-h"><button type="button" id="scrX" aria-label="Retour">'+ico('left',22)+'</button><h2>'+esc(MODEN[mode])+'</h2></div><div class="scb pkm"><div class="pkH"><span class="pkI">'+modePic(mode,148)+'</span><p>'+MODET[mode]+'</p>'+(xp?'<span class="pkX">'+ico('bolt',20,'#ffb000')+'+'+xp+' XP</span>':'')+'</div>'
-  +(lrn.length?'<button type="button" class="cta" data-pm="lrn" data-m="'+mode+'"><b>Mes communes</b><span>'+pl(lrn.length,'apprise')+'</span></button>':'')
-  +'<button type="button" class="'+(lrn.length?'pkA':'cta')+'" data-pm="all" data-m="'+mode+'"'+(sel.length?'':' disabled')+'><b>'+(whole?'Toute ma zone':'Ma sélection')+'</b><span>'+pl(sel.length,'commune')+(rec&&whole?' · record '+rec+' %':'')+'</span></button></div>');LG.open=''};
+  +(lrn.length?'<button type="button" class="cta" data-pm="lrn" data-m="'+mode+'"><b>Déjà apprises</b><span>'+pl(lrn.length,'commune')+'</span></button>':'')
+  +'<button type="button" class="'+(lrn.length?'pkA':'cta')+'" data-pm="all" data-m="'+mode+'"'+(sel.length?'':' disabled')+'><b>'+'Mes communes'+'</b><span>'+pl(sel.length,'commune')+(rec&&whole?' · record '+rec+' %':'')+'</span></button></div>');LG.open=''};
 PZ.startMode=(mode,pm,rec)=>{startExam(mode,pm==='lrn'?learning():undefined);if(sess&&sess.kind==='exam'&&sess.mode===mode){sess.pm=pm;sess.rec=rec?1:0}};
 $('#scr').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b||b.disabled)return;const mode=b.dataset.m,pm=b.dataset.pm,rec=pm==='all'&&filtered().length===C.length;PZ.scr('');PZ.startMode(mode,pm,rec)});
 
@@ -2986,19 +3004,19 @@ $('#scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 /* ----- choosing the zone ----- */
 const ZPOP=[0,300,500,1000,2000,5000],ZT=[0,30,45,60,90,120];
 const zEst=n=>{const d=Math.round(n/5.2);return d<14?pl(Math.max(1,d),'jour'):d<60?pl(Math.round(d/7),'semaine'):Math.round(d/30)+' mois'};
-PZ.zone=()=>{PZ.tab='prof';const z=G1.zone||{deps:null,pop:0,tmax:0},ap=activePlaces()[0],cnt={};C.forEach(c=>{cnt[c.d]=(cnt[c.d]||0)+1});
+PZ.zone=()=>{if(window.KC&&KC.openZone)return KC.openZone();PZ.tab='prof';const z=G1.zone||{deps:null,pop:0,tmax:0},ap=activePlaces()[0],cnt={};C.forEach(c=>{cnt[c.d]=(cnt[c.d]||0)+1});
  PZ.scr('<div class="scr-h"><button type="button" id="scrP" aria-label="Retour au profil">'+ico('left',22)+'</button><h2>Ma zone de jeu</h2></div>'
   +'<form id="znF" class="scb"><div class="pcard zdeps"><h3>Départements</h3>'+DEPS.map(d=>'<label><input type="checkbox" name="dep" value="'+esc(d)+'"'+(!z.deps||z.deps.includes(d)?' checked':'')+'><span>'+esc(d)+' <small>'+cnt[d]+'</small></span></label>').join('')+'</div>'
   +'<div class="pcard zls"><label class="zl"><span>Population minimum</span><select name="pop">'+ZPOP.map(v=>'<option value="'+v+'"'+(z.pop===v?' selected':'')+'>'+(v?fmtN(v)+' habitants et plus':'Toutes les communes')+'</option>').join('')+'</select></label>'
   +(ap?'<label class="zl"><span>Trajet depuis « '+esc(ap.n)+' »</span><select name="tmax">'+ZT.map(v=>'<option value="'+v+'"'+(z.tmax===v?' selected':'')+'>'+(v?'à moins de '+fmtT(v)+(ap.approx?' environ':''):'Sans limite')+'</option>').join('')+'</select></label>':'')+'</div>'
   +(G1.zone?'<button type="button" class="ghost" id="znAll">Revenir à toutes les communes</button>':'')+'<button class="cta" id="znOk"><b>Enregistrer</b><span id="znP" role="status"></span></button></form>');
  LG.open='';PZ.zprev()};
-PZ.zread=()=>{const f=$('#znF');if(!f)return null;const d=new FormData(f),ds=d.getAll('dep');return{deps:ds.length===DEPS.length?null:ds,pop:+d.get('pop')||0,tmax:+d.get('tmax')||0}};
+PZ.zread=()=>{const f=$('#znF');if(!f)return null;const d=new FormData(f),ds=d.getAll('dep');return{deps:ds.length===DEPS.length?null:ds,pop:+d.get('pop')||0,tmax:+d.get('tmax')||0,ter:G1.zone&&G1.zone.ter||0}};
 PZ.zprev=()=>{const z=PZ.zread(),e=$('#znP');if(!z||!e)return 0;const s=PZ.zoneOf(z),n=s?s.size:C.length;
  e.textContent=n<10?pl(n,'commune')+' : il en faut au moins 10':fmtN(n)+' communes, environ '+zEst(n);$('#znOk').disabled=n<10;PZ.fit();return n};
 $('#scr').addEventListener('change',e=>{if(e.target.closest('#znF'))PZ.zprev()});
-$('#scr').addEventListener('submit',e=>{if(e.target.id!=='znF')return;e.preventDefault();const z=PZ.zread();if(PZ.zprev()<10)return;G1.zone=z.deps||z.pop||z.tmax?z:null;G1.ts=now();ZC.key='';saveG();toast(G1.zone?'Zone enregistrée : '+fmtN(PZ.zc().n)+' communes.':'Zone : toutes les communes.');PZ.profile()});
-$('#scr').addEventListener('click',e=>{if(e.target.closest('#znAll')){G1.zone=null;G1.ts=now();ZC.key='';saveG();toast('Zone : toutes les communes.');PZ.profile()}});
+$('#scr').addEventListener('submit',e=>{if(e.target.id!=='znF')return;e.preventDefault();const z=PZ.zread();if(PZ.zprev()<10)return;PZ.zSave(z);toast(G1.zone?'Zone enregistrée : '+fmtN(PZ.zc().n)+' communes.':'Zone : toutes les communes.');PZ.profile()});
+$('#scr').addEventListener('click',e=>{if(e.target.closest('#znAll')){PZ.zSave(null);toast('Zone : toutes les communes.');PZ.profile()}});
 
 /* ---------- movement (24/12/2026) ----------
    What moves always says something: where the answer is, what was won, how far the manche has gone, where the player's zone lies in France.
@@ -3113,7 +3131,7 @@ const KLsessK=window.KLsessK=()=>{try{const s=JSON.parse(localStorage.getItem('t
 async function KLgame(){try{let j=null;
  if(localStorage.getItem('kcZone')&&window.caches){const c=await caches.open('kc-zone'),f=await c.match('zone-full.json');
   // the full zone made while the player played on the first one: it takes its place now, before any saved manche is read
-  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));KLsessK();const n=j.G.communes.length;(window.OUKsp||Promise.resolve()).then(()=>setTimeout(()=>{try{toast('Ta zone complète est chargée : '+fmtN(n)+' communes.')}catch(e){}},700))}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
+  if(f){try{j=await f.json();await c.put('zone.json',new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}));KLsessK();const n=j.G.communes.length;if(localStorage.getItem('kcWideQ'))localStorage.removeItem('kcWideQ');else(window.OUKsp||Promise.resolve()).then(()=>setTimeout(()=>{try{toast('Toutes tes communes sont là : '+fmtN(n)+'.')}catch(e){}},700))}catch(e){j=null}try{await c.delete('zone-full.json')}catch(e){}}
   if(!j){const r=await c.match('zone.json');if(r)j=await r.json()}}
  if(!j||!j.G){const r=await fetch('fr/demo1.json');if(!r.ok)return null;j=await r.json();j.demo=1;
   if(!localStorage.getItem('kcDemo1')){KLsessK();try{if(G1&&G1.zone){G1.zone=null;saveG()}}catch(e){}localStorage.setItem('kcDemo1','1')}}
@@ -3337,7 +3355,7 @@ function KLeditStart(o){if(!G||!G.live||!C.length)return;
  $('#edC').onclick=()=>goHome();
  $('#edOk').onclick=async()=>{if(!KLE||KLE.busy)return;if(KLkey(KLE.add,KLE.del)===KLE.k0){goHome();return}
   KLE.busy=true;$('#edOk').disabled=$('#edC').disabled=true;
-  try{await o.onOk([...KLE.add],[...KLE.del],t=>fb(t))}catch(e){fb(e&&e.message?e.message:'La zone n’a pas pu être construite.')}
+  try{await o.onOk([...KLE.add],[...KLE.del],t=>fb(t))}catch(e){fb(e&&e.message?e.message:'Tes communes n’ont pas pu être chargées.')}
   if(KLE){KLE.busy=false;$('#edOk').disabled=$('#edC').disabled=false}};
  H={async tapAt(mx,my){if(KLE&&!KLE.busy)await KLeditTap(mx,my)}};
  requestAnimationFrame(()=>{if(sess&&sess.kind==='edit')go(base,.04,true)});
@@ -3356,7 +3374,7 @@ async function KLeditTap(mx,my){if(!POLY)await needPoly();if(!KLE)return;const j
  const ctx=KLhit||(KLhit=document.createElement('canvas').getContext('2d'));
  const near=KLE.out.filter(o=>Math.abs(o.x-mx)<500&&Math.abs(o.y-my)<500).sort((a,b)=>Math.hypot(a.x-mx,a.y-my)-Math.hypot(b.x-mx,b.y-my));
  const o=near.slice(0,40).find(o=>ctx.isPointInPath(KLop(o),mx,my,'evenodd'));
- if(!o){fb(KLE.out.length?'Pas de commune ici : touche une commune de ta zone ou autour.':'Chargement des communes autour…');return}
+ if(!o){fb(KLE.out.length?'Pas de commune ici : touche une de tes communes ou une voisine.':'Chargement des communes autour…');return}
  if(KLeditIn(o)){KLE.add.delete(o.c);if(KLE.del0.has(o.c))KLE.del.add(o.c);fb(esc(o.n)+' reste hors de la zone.')}
  else if(KLE.del.has(o.c)){KLE.del.delete(o.c);if(KLE.add0.has(o.c))KLE.add.add(o.c);fb(esc(o.n)+' revient dans la zone.')}
  else{KLE.add.add(o.c);fb(esc(o.n)+' sera ajoutée.')}
@@ -3506,18 +3524,15 @@ function KLringList(){const f=KLfrom(),t=KLtimes(f)?KLhome.t:null,B=new Map();
 window.KLringSrcT=()=>KLringSrc()||[];   // for the tests
 /* what the window of the order (kc.js, openOrder) needs: the choice, and the communes in the order a choice would bring them */
 window.KLorder=()=>{const f=KLfrom();return{path:KLnear()?'ring':'lvl',from:C[KLnear()?f:KLhomeI()].c,learned:C.reduce((n,c)=>n+(P.cards[c.c]?1:0),0)}};
-window.KLorderIds=(path,code)=>path==='ring'?KLnearIds(IDX[code]!=null?IDX[code]:KLhomeI()):PK.filter(p=>p.L>0).flatMap(p=>p.ids);
+window.KLorderIds=(path,code)=>path==='ring'?KLnearIds(IDX[code]!=null?IDX[code]:KLhomeI()):PK.filter(p=>p.L>0).flatMap(p=>p.ids);{const f=window.KLorderIds;window.KLorderIds=(p,c)=>f(p,c).filter(inZone)}
 /* the same words on the home, on the page Parcours and in the window */
 const KLde=()=>de(C[KLfrom()].n).replace(/'/g,'’'),KLordT=()=>KLnear()?'Les plus proches '+KLde():'Les plus grandes';
-const KLordCard=()=>'<div class="ordC">'+modePic(KLnear()?'proches':'grandes',50)+'<div><span>D’abord</span><b>'+esc(KLordT())+'</b></div><button type="button" data-kcord="1">Changer</button></div>';
+const KLordCard=()=>'<div class="ordC">'+modePic(KLnear()?'proches':'grandes',50)+'<div><span>D’abord</span><b>'+esc(KLordT())+'</b></div></div>';
 /* on the home, once the first communes are learned and as long as some are left */
 /* the home panel: the full zone in the making (kc.js, KC.full()), above the other notes */
 PZ.extNote=()=>{const b=window.KC&&window.KC.full?window.KC.full():null;if(!b)return'';const id=b.st==='ready'?'kcFullGo':b.st==='set'?'kcFullSet':'';
  return id?'<button type="button" class="pnote hi" id="'+id+'">'+ico('map',18,'#ffcc00')+'<span>'+esc(b.t)+'</span>'+ico('next',16)+'</button>':'<p class="pnote" id="kcFull">'+ico('map',18)+'<span>'+esc(b.t)+'</span></p>'};
 window.KLrenderHome=()=>{try{if(app.dataset.view==='home'&&$('#scr').hidden&&C.length)renderHome()}catch(e){}};
-/* Profil › Ma zone: the zone of the account (kc.js), not only the game's own filter */
-PZ.zoneCard=k=>{const z=window.KC&&window.KC.state?window.KC.state().zone:null,zc=PZ.zc();
- return '<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" transform="translate(0 6)" fill="#2f7d24"/><path d="M8 33c-2-12 8-17 17-19s14-9 23-6 14 14 11 23-9 17-21 18S10 45 8 33z" fill="#9ad65c" stroke="#fff" stroke-width="3.500"/><path d="M33 36c-3-6-9-9-9-15a9 9 0 0 1 18 0c0 6-6 9-9 15z" fill="#ff4d5e" stroke="#fff" stroke-width="2.400"/><circle cx="33" cy="21" r="3.200" fill="#fff"/></svg><div><b>'+(z?esc(z.name):'Ma zone')+'</b><span class="psub">'+fmtN(zc.on?zc.n:C.length)+' communes</span></div><button type="button" data-kczone="1" id="pfZoneA">Changer</button></div>'+(z&&z.deps?'<div class="pcard zc"><svg class="znI" viewBox="0 0 64 60" width="58" height="54" aria-hidden="true"><path d="M14 28h36v27H14z" fill="#a9d3df"/><path d="M14 28h36v22H14z" fill="#d9eef4"/><path d="M4 32L32 7l28 25z" fill="#c9301a"/><path d="M4 28L32 3l28 25z" fill="#ff5a3c"/><path d="M27 36h10v19H27z" fill="#e28a00"/></svg><div><b>'+(z.home?esc(z.hn||'Mon domicile'):'Mon domicile')+'</b><span class="psub">'+(z.home?KLhome&&KLhome.on?'mon domicile':'trop loin pour les temps de trajet':'pour les temps de trajet')+'</span></div><button type="button" data-kchome="1">'+(z.home?'Changer':'Ajouter')+'</button></div>':'')};
 /* sets the order. Nothing learned moves, nor the lessons begun; only a group that waited, not yet discovered, gives way to the new order */
 window.KLsetPath=(v,from)=>{if(!P||!P.set||!C.length||!['lvl','ring','agg'].includes(v))return false;if(v==='agg')v='ring';
  const was=window.KLorder(),h=C[KLhomeI()].c;from=v==='ring'&&from&&from!==h&&IDX[from]!=null?from:null;
@@ -3581,11 +3596,12 @@ const lerp=(a,b,t)=>a+(b-a)*t,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,bk=t=>t<
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const lonlat=q=>{const X=q.x+G.live.ox,Y=q.y+G.live.oy;return[X/W0*360-180,Math.atan(Math.sinh(Math.PI*(1-2*Y/W0)))*180/Math.PI]};
 const xy=(lo,la)=>{const r=la*Math.PI/180;return[(lo+180)/360*W0-G.live.ox,(1-Math.asinh(Math.tan(r))/Math.PI)/2*W0-G.live.oy]};
-const load_=()=>{let o={};try{o=JSON.parse(localStorage.getItem('oukRoute')||'{}')||{}}catch(e){}return{hard:o.hard?1:0,all:o.all?1:0,last:Array.isArray(o.last)?o.last.slice(0,12):[]}},keep=()=>{try{localStorage.setItem('oukRoute',JSON.stringify(opt))}catch(e){}};
+const load_=()=>{let o={};try{o=JSON.parse(localStorage.getItem('oukRoute')||'{}')||{}}catch(e){}return{hard:o.hard?1:0,all:o.all===2?2:o.all?1:0,last:Array.isArray(o.last)?o.last.slice(0,12):[]}},keep=()=>{try{localStorage.setItem('oukRoute',JSON.stringify(opt))}catch(e){}};
 
 /* ----- the road ----- */
 const usable=i=>!C[i].om&&!KLcty(C[i]);
-const poolOf=all=>C.map((q,i)=>i).filter(i=>usable(i)&&(all||getCard(i)));
+/* all: 0 the communes learned, 1 those of the player's own choice (« Mes communes », 2 000 + for example), 2 every commune of the road. Without a choice, 1 and 2 are the same */
+const prog=()=>!!PZ.zs(),poolOf=all=>C.map((q,i)=>i).filter(i=>usable(i)&&(all===2||(inZone(i)&&(all||getCard(i)))));
 /* pairs of towns with a good number of communes to ask in between, as the crow flies: the best first, with some luck and without the last ones played */
 function pairs(pool){const T=C.map((q,i)=>i).filter(usable).sort((a,b)=>C[b].p-C[a].p).slice(0,70),o=[],w=1.8/KMU;
  for(let n=0;n<900&&T.length>1;n++){const a=T[Math.random()*T.length|0],b=T[Math.random()*T.length|0];if(a===b)continue;const A=C[a],B=C[b],km=kmB(A,B);if(km<9||km>62)continue;
@@ -3749,10 +3765,10 @@ function size(){if(!D||!D.open)return;const vv=window.visualViewport,h=Math.roun
 const X_=()=>'<button type="button" class="rtX" data-rt="x" aria-label="Quitter">'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'+'</button>',$r=q=>D.querySelector(q);
 const top=h=>{$r('.rtT').innerHTML=h},bot=(h,cl)=>{const b=$r('.rtB');b.className='rtB '+(cl||'');b.innerHTML=h;if(S&&S.r)room();else $r('.rtZ').hidden=true};
 const sg=(i,k)=>k&&typeof k==='string'?'<button type="button" class="rtS" data-rt="'+k+'" aria-label="'+(k==='A'?'Départ : ':'Arrivée : ')+esc(C[i].n)+'">'+esc(C[i].n)+'</button>':'<span class="rtS">'+esc(C[i].n)+'</span>';
-R.open=()=>{if(!D){D=document.createElement('dialog');D.id='rtD';D.innerHTML='<canvas></canvas><div class="rtT"></div><div class="rtZ"><button type="button" data-rt="zr" aria-label="Voir toute la zone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></div><div class="rtM" role="status"></div><div class="rtB"></div>';document.body.append(D);cv=D.querySelector('canvas');c=cv.getContext('2d',{alpha:false});hands();
+R.open=()=>{if(!D){D=document.createElement('dialog');D.id='rtD';D.innerHTML='<canvas></canvas><div class="rtT"></div><div class="rtZ"><button type="button" data-rt="zr" aria-label="Voir toute la carte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></div><div class="rtM" role="status"></div><div class="rtB"></div>';document.body.append(D);cv=D.querySelector('canvas');c=cv.getContext('2d',{alpha:false});hands();
   D.addEventListener('click',tap);D.addEventListener('close',()=>{if(S&&!S.keep)leave()});D.addEventListener('submit',e=>{e.preventDefault();if(S&&S.send)return S.send();const w=$r('#rtNo');if(S&&w){const t=w.value.trim();w.blur();if(t)byNo(t)}});
   if(window.visualViewport)visualViewport.addEventListener('resize',size);addEventListener('resize',size);if(document.fonts&&document.fonts.load){document.fonts.load('400 17px "Lilita One"').then(()=>dirty_=true);document.fonts.load('800 13px Nunito').then(()=>dirty_=true)}}
- opt=load_();const n=poolOf(0).length;if(n<8)opt.all=1;
+ opt=load_();const n=poolOf(0).length;if(n<8&&!opt.all)opt.all=1;
  snd('');sess={kind:'route',st:{t0:now()},fresh:{},stop:()=>{run++;if(S&&D.open){S=null;cancelAnimationFrame(raf);TL.clear();D.close()}}};PZ.table();S={};if(!D.open)D.showModal();W=0;size();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);R.start()};
 function leave(){run++;cancelAnimationFrame(raf);S=null;top('');bot('');TL.clear();if(D.open)D.close();goHome();PZ.pg('modes')}
 function tap(e){const b=e.target.closest('[data-rt]');if(!b||b.disabled||!S)return;const k=b.dataset.rt;snd('tap');vib(8);
@@ -3763,14 +3779,14 @@ function tap(e){const b=e.target.closest('[data-rt]');if(!b||b.disabled||!S)retu
 const say=(t,bad)=>{const m=$r('.rtM');clearTimeout(say.t);m.textContent=t;m.className='rtM on'+(bad?' bad':'');say.t=setTimeout(()=>m.className='rtM',1900)};
 
 /* before leaving: the road, the two choices */
-const start_=()=>{const r=S.busy?null:S.r,n=r?r.ask.length:0,m=poolOf(0).length,seg=(k,a,b,off)=>'<div class="rtG" role="group">'+[a,b].map((t,v)=>'<button type="button" data-rt="'+k+'" data-v="'+v+'" aria-pressed="'+(opt[k]===v)+'"'+(off&&!v?' disabled':'')+'>'+t+'</button>').join('')+'</div>';
+const start_=()=>{const r=S.busy?null:S.r,n=r?r.ask.length:0,m=poolOf(0).length,seg=(k,l,off)=>'<div class="rtG'+(l.length>2?' t3':'')+'" role="group">'+l.map((t,v)=>'<button type="button" data-rt="'+k+'" data-v="'+v+'" aria-pressed="'+(Math.min(opt[k],l.length-1)===v)+'"'+(off&&!v?' disabled':'')+'>'+t+'</button>').join('')+'</div>';
  const nb=r?mainNo(1):'';
  top('<div class="rtR">'+X_()+(S.err?'':'<form class="rtNo"><input id="rtNo" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="9" placeholder="Touche une route, ou D1089" aria-label="Numéro d’une route"></form>')+'</div>');
- bot((r?'<div class="rtA'+(C[r.A].n.length+C[r.B].n.length+5>25?' s'+(C[r.A].n.length+C[r.B].n.length>31?'s':''):'')+'">'+sg(r.A,'A')+'<span class="rtL">'+nb+'<button type="button" class="rtSw" data-rt="swap" aria-label="Inverser départ et arrivée"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button></span>'+sg(r.B,'B')+'</div><p>'+Math.round(r.km)+' km · '+(n?pl(n,'commune')+' à retrouver':'aucune commune '+(opt.all?'entre les deux':'apprise'))+'</p>':S.err?'<p class="rtE">'+S.err+'</p>':'<div class="rtW"><i></i></div><p>'+(S.busy?'On trace ta route…':'On cherche une belle route…')+'</p>')
-  +seg('hard','Facile','Difficile')+seg('all','Déjà apprises','Toutes',m<8)
+ bot((r?'<div class="rtA'+(C[r.A].n.length+C[r.B].n.length+5>25?' s'+(C[r.A].n.length+C[r.B].n.length>31?'s':''):'')+'">'+sg(r.A,'A')+'<span class="rtL">'+nb+'<button type="button" class="rtSw" data-rt="swap" aria-label="Inverser départ et arrivée"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button></span>'+sg(r.B,'B')+'</div><p>'+Math.round(r.km)+' km · '+(n?pl(n,'commune')+' à retrouver':'aucune commune '+(opt.all===1&&prog()?'parmi tes communes':opt.all?'entre les deux':'apprise'))+'</p>':S.err?'<p class="rtE">'+S.err+'</p>':'<div class="rtW"><i></i></div><p>'+(S.busy?'On trace ta route…':'On cherche une belle route…')+'</p>')
+  +seg('hard',['Facile','Difficile'])+seg('all',prog()?['Apprises','Mes communes','Toutes']:['Déjà apprises','Toutes'],m<8)
   +'<div class="rtF"><button type="button" class="cta" data-rt="'+(S.err?'other':'go')+'"'+((r&&n)||S.err?'':' disabled')+'><b>'+(S.err?'Réessayer':'Démarrer')+'</b></button>'+(S.err?'':'<button type="button" class="ghost" data-rt="other" aria-label="Autre trajet"'+(r?'':' disabled')+'><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3c6 0 5 10 11 10h2M4 17h3c2 0 3-1 4-2.500M14 9c1-1.300 2-2 4-2h2M17.500 4l3 3-3 3M17.500 14l3 3-3 3"/></svg></button>')+'</div>')};
 R.start=async()=>{const my=++run;S={};$r('.rtZ').hidden=true;c.setTransform(1,0,0,1,0,0);c.fillStyle='#e6edcb';c.fillRect(0,0,cv.width,cv.height);start_();
- let r=null;const t0=Date.now();try{r=await make(my);if(my!==run)return;if(!r)S.err=opt.all?'Pas de route assez longue dans ta zone.':'Pas encore assez de communes apprises pour une route. Choisis « Toutes ».'}catch(e){await new Promise(f=>setTimeout(f,Math.max(0,700-Date.now()+t0)));if(my!==run)return;S.err='Il faut une connexion pour tracer une route.'}
+ let r=null;const t0=Date.now();try{r=await make(my);if(my!==run)return;if(!r)S.err=opt.all===1&&prog()?'Trop peu de communes parmi tes communes sur une même route. Choisis « Toutes ».':opt.all?'Pas de route assez longue entre tes communes.':'Pas encore assez de communes apprises pour une route. Choisis « Toutes ».'}catch(e){await new Promise(f=>setTimeout(f,Math.max(0,700-Date.now()+t0)));if(my!==run)return;S.err='Il faut une connexion pour tracer une route.'}
  if(!r)return start_();
  show(r)};
 function show(r,v0,still){if(!S.F)S.F={P:r.P,len:r.len,km:r.km,sh:r.sh,x:r.x};r.path=line(r,r.len);for(const t of r.x){t.up=t.c===C[r.A].c?1:0;t.bad=0}
@@ -3845,7 +3861,7 @@ async function pickAt(x,y){const s=S,my=++run,ok=()=>my===run&&S===s;s.busy=1;s.
   for(let n=0;n<l.length&&!best;n+=4){const rs=await Promise.all(l.slice(n,n+4).map(q=>road(q.a,q.b).then(r=>({...r,q}),()=>{net++;return null})));if(!ok())return;
    for(const r of rs)if(r&&gap(r,p)<(h?.45:1.2)){r.x=await crossed(r);if(!ok())return;const ask=asked(r,r.q,inP);if(ask.length<(opt.all?3:2))continue;const w=Math.abs(ask.length-7)+(r.len*KMU>60?4:0);if(!best||w<best.w)best={...r,w,ask,A:r.q.a,B:r.q.b,id:r.q.id}}}
   if(best)try{const r=await Promise.race([road(best.A,best.B,1),wait(7000).then(()=>{throw 0})]);r.x=await crossed(r);const ask=asked(r,{a:best.A,b:best.B},inP);if(ask.length>=2&&gap(r,p)<1.2)best={...best,...r,ask}}catch(e){}}catch(e){net=9}
- if(!ok())return;s.busy=0;if(!best){s.spot=null;start_();dirty_=true;return say(net>3?'Il faut une connexion.':opt.all?'Pas de trajet ici.':'Pas assez de communes apprises ici.',1)}
+ if(!ok())return;s.busy=0;if(!best){s.spot=null;start_();dirty_=true;return say(net>3?'Il faut une connexion.':opt.all===1&&prog()?'Trop peu de communes parmi tes communes ici.':opt.all?'Pas de trajet ici.':'Pas assez de communes apprises ici.',1)}
  const v=s.v;S={spot:s.spot};show(best,v)}
 
 /* ----- the memory and the points ----- */
@@ -3857,7 +3873,7 @@ function count(i,ok,w,hint){const s=S,k=getCard(i),first=ok&&!hint;s.q++;bump(0)
  else if(!ok&&k&&k.due>today()){k.due=today();putCard(i,k)}
  const xp=ok?Math.round(PR.xpBase(true,hint?1:0)*(w?2:.8)*PR.mult(G1,now())):0;s.xp+=xp;if(ok)s.good++;send(i,w?'nom':'choix',ok?(w?norm(C[i].n):C[i].c):'',ok?(hint?1:0):1);dirty();return xp}
 /* a long road brings many new communes: they come back four a day */
-const learn=l=>{l.forEach((i,n)=>{if(getCard(i))return;graduate(i,3);const q=getCard(i);if(n>=4&&q){q.due+=Math.floor(n/4);putCard(i,q)}});dirty();flush()};
+const learn=l=>{PZ.zAdd(l);l.forEach((i,n)=>{if(getCard(i))return;graduate(i,3);const q=getCard(i);if(n>=4&&q){q.due+=Math.floor(n/4);putCard(i,q)}});dirty();flush()};
 R.play=()=>{const my=++run,r=S.r;S.pick=null;S.spot=null;S.own=0;for(const t of r.x){t.up=t.c===C[r.A].c?1:0;t.bad=0}Object.assign(S,{fin:0,q:0,good:0,xp:0,neu:[],seq:[],rev:[],miss:[],big:null,op:null,done:0,conf:null});return opt.hard?hard(my):easy(my)};
 /* exactly the same trip once more: same ends, same communes, only the wrong names change */
 const again=()=>{const r=S.r;Object.assign(S,{car:Math.min(4,r.len/20),lay:null,big:null,mov:0,next:null});R.play()};
